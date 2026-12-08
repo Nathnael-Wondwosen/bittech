@@ -50,6 +50,15 @@ class PublicSiteTest extends TestCase
         $this->get('/privacy')->assertOk()->assertSee('What we collect');
     }
 
+    public function test_testimonials_show_only_when_added_in_admin(): void
+    {
+        $this->get('/')->assertOk()->assertDontSee('What Our Customers Say');
+
+        \App\Models\Setting::put('testimonials', [['name' => 'Hana T.', 'origin' => 'Addis Ababa', 'rating' => 5, 'quote' => 'Clean car and quick confirmation.']]);
+
+        $this->get('/')->assertSee('What Our Customers Say')->assertSee('Clean car and quick confirmation.');
+    }
+
     public function test_security_headers_are_sent(): void
     {
         $this->get('/')

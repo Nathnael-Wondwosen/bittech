@@ -1,34 +1,34 @@
 @php
     use Illuminate\Support\Number;
 
-    $heroTitle = (string) setting('hero_title', 'Rent the right car in Addis Ababa');
-    $words = explode(' ', $heroTitle);
-    $accent = implode(' ', array_splice($words, -2));
-    $lead = implode(' ', $words);
-    $heroMedia = $heroVehicle?->getFirstMedia(\App\Models\Vehicle::MEDIA_GALLERY);
-    $hours = (array) setting('opening_hours', []);
+    $heroImage = setting_image('hero_image');
+    $aboutImage = setting_image('about_image');
+    $social = array_filter((array) setting('social', []));
+    $testimonials = array_values(array_filter((array) setting('testimonials', []), fn ($t) => filled($t['quote'] ?? null)));
+    $phone = setting('phone');
+    $wa = whatsapp_url('Hello BitTech, I would like to rent a car.');
 
-    $steps = [
-        ['icon' => 'heroicon-o-magnifying-glass', 'title' => 'Choose your car', 'text' => 'Browse the fleet and compare prices, seats and features in seconds.'],
-        ['icon' => 'heroicon-o-calendar-days', 'title' => 'Pick your dates', 'text' => 'See the exact total instantly — with or without a driver.'],
-        ['icon' => 'heroicon-o-phone-arrow-down-left', 'title' => 'We confirm by phone', 'text' => 'Leave your name and number. Our team calls you to confirm. Done.'],
+    $plans = [
+        ['no' => '01', 'title' => 'Daily Rental', 'text' => 'Perfect for meetings, airport runs, weddings and short trips around Addis Ababa.'],
+        ['no' => '02', 'title' => 'Weekly Rental', 'text' => 'Seven days or more? A lower daily rate is applied automatically.'],
+        ['no' => '03', 'title' => 'Monthly Rental', 'text' => 'The best value for projects, NGOs and long stays: our lowest daily rate.'],
     ];
 
     $reasons = [
-        ['icon' => 'heroicon-o-shield-check', 'title' => 'Well-maintained fleet', 'text' => 'Every vehicle is serviced and cleaned before each rental.'],
-        ['icon' => 'heroicon-o-receipt-percent', 'title' => 'Clear, fair pricing', 'text' => 'The price you see is the price you pay — and it drops for weekly and monthly rentals.'],
-        ['icon' => 'heroicon-o-user-circle', 'title' => 'Professional drivers', 'text' => 'Prefer not to drive? Add an experienced local driver to any booking.'],
-        ['icon' => 'heroicon-o-building-office-2', 'title' => 'Business & NGO ready', 'text' => 'Long-term and fleet arrangements for companies, projects and organisations.'],
-        ['icon' => 'heroicon-o-bolt', 'title' => 'Fast response', 'text' => 'Book online in under a minute and get a quick call back from our team.'],
-        ['icon' => 'heroicon-o-map-pin', 'title' => 'Local & accessible', 'text' => 'Centrally located in Addis Ababa, easy to reach for pickup and return.'],
+        ['icon' => 'heroicon-o-calendar-days', 'title' => 'Flexible Rentals', 'text' => 'Rent by the day, week or month, self-drive or with an experienced driver.'],
+        ['icon' => 'heroicon-o-bolt', 'title' => 'Easy Booking', 'text' => 'Pick your dates, see the price and send your request in under a minute.'],
+        ['icon' => 'heroicon-o-squares-2x2', 'title' => 'Wide Selection', 'text' => 'Sedans, SUVs, pickups and minibuses for every trip and team size.'],
+        ['icon' => 'heroicon-o-shield-check', 'title' => 'Well-Maintained', 'text' => 'Every vehicle is serviced and cleaned before each rental.'],
+        ['icon' => 'heroicon-o-receipt-percent', 'title' => 'Clear Pricing', 'text' => 'The total is shown before you book, with no hidden extras.'],
+        ['icon' => 'heroicon-o-building-office-2', 'title' => 'Business Ready', 'text' => 'Long-term and fleet arrangements for companies and organisations.'],
     ];
 
     $faqs = [
         ['q' => 'What do I need to rent a car?', 'a' => setting('booking_notice', 'A valid ID or passport and driving licence are required at pickup.')],
-        ['q' => 'Can I rent a car with a driver?', 'a' => 'Yes. Just switch on “Add a driver” when booking and the driver fee is added to your total. Some larger vehicles always come with a driver.'],
-        ['q' => 'Are there discounts for longer rentals?', 'a' => 'Yes. Many vehicles have a lower daily rate for rentals of 7 days or more, and again for 30 days or more. The booking form applies it automatically.'],
-        ['q' => 'Do I pay online?', 'a' => 'No online payment is needed. You send a booking request, our team calls you to confirm the details and explains how to complete payment.'],
-        ['q' => 'Can I change or cancel my booking?', 'a' => 'Of course — just call or WhatsApp us with your booking reference and we will help you.'],
+        ['q' => 'Can I rent a car with a driver?', 'a' => 'Yes. Switch on “Add a driver” when booking and the driver fee is added to your total. Some larger vehicles always come with a driver.'],
+        ['q' => 'Are there discounts for longer rentals?', 'a' => 'Yes. Many vehicles have a lower daily rate for 7 days or more, and again for 30 days or more. The booking form applies it automatically.'],
+        ['q' => 'Do I pay online?', 'a' => 'No. You send a booking request, our team confirms it with you and explains how to pay.'],
+        ['q' => 'Can I change or cancel my booking?', 'a' => 'Yes. Call or WhatsApp us with your booking reference and we will help you.'],
     ];
 @endphp
 
@@ -51,214 +51,273 @@
     </x-slot:head>
 
     {{-- ================================================================ HERO --}}
-    <section class="relative -mt-[72px] overflow-hidden pt-[72px]">
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-50/80 via-white to-white"></div>
-        <div class="pointer-events-none absolute inset-0 bg-grid mask-fade-b opacity-60"></div>
-        <div class="pointer-events-none absolute -top-32 -right-32 size-[34rem] rounded-full bg-brand-300/30 blur-3xl"></div>
-        <div class="pointer-events-none absolute top-40 -left-40 size-[26rem] rounded-full bg-amber-200/30 blur-3xl"></div>
+    <section class="relative overflow-hidden bg-hero text-white">
+        <div class="pointer-events-none absolute inset-0 bg-grid-light opacity-40 mask-fade-b"></div>
 
-        <div class="container-x relative grid items-center gap-12 pt-10 pb-12 sm:pt-16 lg:grid-cols-12 lg:gap-8 lg:pt-20 lg:pb-16">
-            <div class="lg:col-span-6">
-                <p class="eyebrow animate-fade-up">
-                    <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-brand-500 opacity-60"></span><span class="relative inline-flex size-2 rounded-full bg-brand-600"></span></span>
-                    Car rental · Addis Ababa
-                </p>
-                <h1 class="h-display mt-6 animate-fade-up [animation-delay:80ms]">
-                    {{ $lead }}
-                    <span class="bg-gradient-to-r from-brand-600 via-brand-500 to-sky-500 bg-clip-text text-transparent">{{ $accent }}</span>
+        @if ($social)
+            <div class="container-x relative hidden pt-6 lg:block">
+                <div class="flex items-center gap-3 text-xs font-semibold text-white/80">
+                    Follow us
+                    @foreach ($social as $network => $url)
+                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($network) }}"
+                           class="flex size-7 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold uppercase ring-1 ring-white/20 transition hover:bg-white hover:text-brand-600">{{ substr($network, 0, 2) }}</a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
+        <div class="container-x relative grid items-center gap-10 pt-10 pb-28 sm:pb-32 lg:grid-cols-2 lg:gap-6 lg:pt-12 lg:pb-40">
+            {{-- Cars --}}
+            <x-car-visual :image="$heroImage" :vehicle="$heroVehicle" pair eager
+                          class="order-2 mx-auto w-full max-w-xl animate-fade-up [animation-delay:200ms] lg:order-1 lg:-ml-6 lg:max-w-none" />
+
+            {{-- Copy --}}
+            <div class="order-1 text-center lg:order-2 lg:pl-6">
+                <p class="animate-fade-up text-sm font-semibold tracking-[0.35em] text-white/90 uppercase sm:text-base">Welcome to</p>
+                <h1 class="mt-2 animate-fade-up text-4xl leading-[1.02] font-extrabold tracking-tight uppercase [animation-delay:60ms] sm:text-5xl xl:text-6xl">
+                    {{ setting('hero_title', 'BitTech Car Rental') }}
                 </h1>
-                <p class="mt-6 max-w-xl animate-fade-up text-lg leading-relaxed text-ink-600 [animation-delay:160ms]">
+                @if ($script = setting('hero_script'))
+                    <p class="mt-1 animate-fade-up font-script text-4xl font-bold text-gold-300 [animation-delay:120ms] sm:text-5xl">{{ $script }}</p>
+                @endif
+                <p class="mx-auto mt-4 max-w-md animate-fade-up text-sm leading-relaxed text-white/85 [animation-delay:160ms] sm:text-[15px]">
                     {{ setting('hero_subtitle') }}
                 </p>
-                <div class="mt-9 flex animate-fade-up flex-col gap-3 [animation-delay:240ms] sm:flex-row">
-                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg">
-                        Browse vehicles <x-heroicon-m-arrow-right class="size-5" />
-                    </a>
-                    <a href="{{ route('services') }}" wire:navigate class="btn btn-light btn-lg">Explore services</a>
-                </div>
 
-                <dl class="mt-12 grid max-w-lg animate-fade-up grid-cols-3 gap-4 sm:gap-6 [animation-delay:320ms]">
-                    <div>
-                        <dt class="text-xs font-medium text-ink-500">Vehicles</dt>
-                        <dd class="mt-1 text-xl font-extrabold text-ink-950 sm:text-2xl">{{ $fleetCount }}+</dd>
-                    </div>
-                    <div class="border-l border-ink-200 pl-4 sm:pl-6">
-                        <dt class="text-xs font-medium text-ink-500">From</dt>
-                        <dd class="mt-1 text-xl font-extrabold text-ink-950 sm:text-2xl">{{ Number::abbreviate((float) $lowestRate) }} <span class="text-sm font-bold text-ink-500">ETB</span></dd>
-                    </div>
-                    <div class="border-l border-ink-200 pl-4 sm:pl-6">
-                        <dt class="text-xs font-medium text-ink-500">Driver</dt>
-                        <dd class="mt-1 text-xl font-extrabold text-ink-950 sm:text-2xl">Optional</dd>
-                    </div>
-                </dl>
-            </div>
+                <ul class="mx-auto mt-6 grid w-max animate-fade-up gap-2 text-left text-sm text-white/90 [animation-delay:200ms]">
+                    @foreach (['Car rental, self-drive', 'Car rental with driver', 'Weekly & monthly rates', 'Vehicles for sale'] as $line)
+                        <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full border-2 border-white/90"></span>{{ $line }}</li>
+                    @endforeach
+                </ul>
 
-            {{-- Visual --}}
-            <div class="relative lg:col-span-6">
-                <div class="relative overflow-hidden rounded-[2.5rem] bg-ink-950 p-6 shadow-lift sm:p-10">
-                    <div class="pointer-events-none absolute inset-0 bg-grid-light"></div>
-                    <div class="pointer-events-none absolute -bottom-24 left-1/2 h-64 w-[120%] -translate-x-1/2 rounded-[100%] bg-brand-600/50 blur-3xl"></div>
-                    <div class="relative flex aspect-[4/3] items-center justify-center">
-                        @if ($heroMedia)
-                            <img src="{{ $heroMedia->getUrl('large') }}" srcset="{{ $heroMedia->getUrl('card') }} 800w, {{ $heroMedia->getUrl('large') }} 1600w"
-                                 sizes="(min-width: 1024px) 600px, 100vw" width="1600" height="1067" fetchpriority="high"
-                                 alt="{{ $heroVehicle->full_name }}" class="size-full rounded-3xl object-cover">
-                        @else
-                            <x-vehicle-illustration :category="$heroVehicle?->category" class="w-full max-w-lg animate-float drop-shadow-2xl" />
-                        @endif
-                    </div>
-                </div>
-
-                @if ($heroVehicle)
-                    <a href="{{ route('vehicles.show', $heroVehicle) }}" wire:navigate
-                       class="absolute -bottom-6 left-4 flex items-center gap-4 rounded-2xl bg-white/95 p-4 pr-6 shadow-lift ring-1 ring-ink-100 backdrop-blur transition hover:-translate-y-0.5 sm:left-8">
-                        <span class="flex size-11 items-center justify-center rounded-xl bg-brand-600 text-white"><x-heroicon-o-key class="size-5" /></span>
-                        <span>
-                            <span class="block text-sm font-bold text-ink-950">{{ $heroVehicle->name }}</span>
-                            <span class="block text-xs text-ink-500">{{ Number::format((float) $heroVehicle->daily_rate) }} ETB / day</span>
-                        </span>
-                    </a>
-                @endif
-                <div class="absolute -top-4 right-4 hidden items-center gap-2 rounded-2xl bg-white/95 px-4 py-3 shadow-lift ring-1 ring-ink-100 backdrop-blur sm:flex">
-                    <span class="flex size-8 items-center justify-center rounded-full bg-emerald-50"><x-heroicon-s-check-badge class="size-5 text-emerald-600" /></span>
-                    <span class="text-sm font-bold text-ink-900">Book in under a minute</span>
+                <div class="mt-8 flex animate-fade-up flex-wrap justify-center gap-3 [animation-delay:240ms]">
+                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg ring-2 ring-white/20">Booking Now</a>
+                    @if ($phone)
+                        <a href="{{ tel_href($phone) }}" class="btn btn-lg bg-white/10 text-white ring-1 ring-white/40 hover:bg-white/20">
+                            <x-heroicon-o-phone class="size-5" /> {{ $phone }}
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>
 
-        {{-- Quick search --}}
-        <div class="container-x relative pb-16 sm:pb-20">
-            <form action="{{ route('vehicles.index') }}" method="get" class="card grid gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end" data-reveal>
-                <div class="rounded-2xl px-3 py-2 transition hover:bg-ink-50">
-                    <label for="s-from" class="block text-xs font-bold text-ink-500">Pickup date</label>
+        {{-- White sweep --}}
+        <svg class="absolute inset-x-0 bottom-0 h-16 w-full text-white sm:h-24 lg:h-32" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 160V96C320 170 760 120 1080 56 1240 24 1360 8 1440 0v160Z" fill="currentColor" />
+        </svg>
+    </section>
+
+    {{-- ================================================================ WELCOME + QUICK LINKS --}}
+    <section class="relative bg-white">
+        <div class="container-x">
+            <p class="-mt-4 mb-6 hidden text-right text-xs font-medium text-ink-500 lg:block">
+                <x-heroicon-s-map-pin class="mr-1 inline size-3.5 text-brand-600" />{{ setting('address') }}
+            </p>
+
+            <div class="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+                <div data-reveal>
+                    <h2 class="text-2xl font-extrabold text-navy-900 sm:text-3xl">Welcome to <span class="text-brand-600">BitTech</span></h2>
+                    <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-500">
+                        <span class="inline-flex items-center gap-1.5"><x-heroicon-o-globe-alt class="size-4 text-brand-600" />{{ str(config('app.url'))->after('://') }}</span>
+                        @if ($phone)
+                            <a href="{{ tel_href($phone) }}" class="inline-flex items-center gap-1.5 hover:text-brand-600"><x-heroicon-o-phone class="size-4 text-brand-600" />{{ $phone }}</a>
+                        @endif
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                    @foreach ([
+                        ['icon' => 'heroicon-o-key', 'label' => 'Rental Car', 'sub' => 'Self-drive', 'href' => route('vehicles.index')],
+                        ['icon' => 'heroicon-o-user-circle', 'label' => 'With Driver', 'sub' => 'Chauffeured', 'href' => route('vehicles.index')],
+                        ['icon' => 'heroicon-o-tag', 'label' => 'Cars for Sale', 'sub' => 'Buy a vehicle', 'href' => route('vehicles.index', ['listing' => 'sale'])],
+                    ] as $i => $q)
+                        <a href="{{ $q['href'] }}" wire:navigate data-reveal style="--reveal-delay: {{ $i * 90 }}ms"
+                           class="group flex w-full flex-col items-center justify-center rounded-2xl bg-white px-3 py-5 text-center shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 hover:ring-brand-200 sm:w-36">
+                            <x-dynamic-component :component="$q['icon']" class="size-6 text-brand-600 transition group-hover:scale-110" />
+                            <span class="mt-2.5 text-[13px] font-bold text-navy-900">{{ $q['label'] }}</span>
+                            <span class="text-[11px] text-ink-500">{{ $q['sub'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Quick availability search --}}
+            <form action="{{ route('vehicles.index') }}" method="get" data-reveal
+                  class="mt-10 grid gap-2 rounded-3xl bg-navy-800 p-2.5 text-white shadow-lift sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
+                <div class="rounded-2xl px-4 py-2.5 transition hover:bg-white/5">
+                    <label for="s-from" class="block text-[11px] font-bold tracking-wider text-navy-200 uppercase">Pickup date</label>
                     <input id="s-from" name="from" type="date" min="{{ today()->toDateString() }}" value="{{ today()->addDay()->toDateString() }}"
-                           class="mt-1 w-full border-0 bg-transparent p-0 text-base font-semibold text-ink-950 focus:ring-0 focus:outline-none">
+                           class="mt-0.5 w-full border-0 bg-transparent p-0 text-base font-semibold text-white [color-scheme:dark] focus:ring-0 focus:outline-none">
                 </div>
-                <div class="rounded-2xl px-3 py-2 transition hover:bg-ink-50 lg:border-l lg:border-ink-100">
-                    <label for="s-to" class="block text-xs font-bold text-ink-500">Return date</label>
+                <div class="rounded-2xl px-4 py-2.5 transition hover:bg-white/5 lg:border-l lg:border-white/10">
+                    <label for="s-to" class="block text-[11px] font-bold tracking-wider text-navy-200 uppercase">Return date</label>
                     <input id="s-to" name="to" type="date" min="{{ today()->toDateString() }}" value="{{ today()->addDays(4)->toDateString() }}"
-                           class="mt-1 w-full border-0 bg-transparent p-0 text-base font-semibold text-ink-950 focus:ring-0 focus:outline-none">
+                           class="mt-0.5 w-full border-0 bg-transparent p-0 text-base font-semibold text-white [color-scheme:dark] focus:ring-0 focus:outline-none">
                 </div>
-                <div class="rounded-2xl px-3 py-2 transition hover:bg-ink-50 sm:col-span-2 lg:col-span-1 lg:border-l lg:border-ink-100">
-                    <label for="s-cat" class="block text-xs font-bold text-ink-500">Vehicle type</label>
-                    <select id="s-cat" name="category" class="mt-1 w-full border-0 bg-transparent p-0 text-base font-semibold text-ink-950 focus:ring-0 focus:outline-none">
-                        <option value="">Any type</option>
+                <div class="rounded-2xl px-4 py-2.5 transition hover:bg-white/5 sm:col-span-2 lg:col-span-1 lg:border-l lg:border-white/10">
+                    <label for="s-cat" class="block text-[11px] font-bold tracking-wider text-navy-200 uppercase">Vehicle type</label>
+                    <select id="s-cat" name="category" class="mt-0.5 w-full border-0 bg-transparent p-0 text-base font-semibold text-white focus:ring-0 focus:outline-none">
+                        <option value="" class="text-ink-900">Any type</option>
                         @foreach ($categories as $cat)
-                            <option value="{{ $cat->slug }}">{{ $cat->name }}</option>
+                            <option value="{{ $cat->slug }}" class="text-ink-900">{{ $cat->name }}</option>
                         @endforeach
                     </select>
                 </div>
-                <button type="submit" class="btn btn-primary btn-lg sm:col-span-2 lg:col-span-1 lg:h-full">
+                <button type="submit" class="btn btn-primary btn-lg sm:col-span-2 lg:col-span-1">
                     <x-heroicon-o-magnifying-glass class="size-5" /> Find available cars
                 </button>
             </form>
         </div>
     </section>
 
-    {{-- ================================================================ HOW IT WORKS --}}
-    <section class="section pt-8 sm:pt-10 lg:pt-12">
-        <div class="container-x">
-            <div class="mx-auto max-w-2xl text-center" data-reveal>
-                <p class="eyebrow">Simple booking</p>
-                <h2 class="h-section mt-4">Your car in three easy steps</h2>
-                <p class="mt-4 text-lg text-ink-600">No accounts, no online payment, no paperwork online. Just choose, request and drive.</p>
+    {{-- ================================================================ ABOUT --}}
+    <section id="about" class="section scroll-mt-20">
+        <div class="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
+            {{-- Visual block --}}
+            <div class="relative mx-auto w-full max-w-lg" data-reveal>
+                <div class="relative z-10 max-w-[45%]">
+                    <p class="text-3xl leading-tight font-extrabold text-navy-900 sm:text-4xl">BitTech<br><span class="text-brand-600">Car Rental</span></p>
+                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-xs mt-3 bg-navy-50 text-navy-800 ring-1 ring-navy-100 hover:bg-navy-100">Booking now</a>
+                </div>
+                <div class="relative -mt-20 aspect-[5/4] w-full sm:-mt-24">
+                    <div class="absolute top-0 right-0 h-full w-[60%] rounded-l-[999px] rounded-r-[2rem] bg-navy-800"></div>
+                    <div class="absolute top-[8%] right-[6%] flex items-center gap-2 text-white">
+                        <svg viewBox="0 0 24 24" class="size-6" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.36A9.9 9.9 0 1 0 12.04 2Zm0 18.1a8.2 8.2 0 0 1-4.2-1.15l-.3-.18-3.08.8.82-3-.2-.31a8.2 8.2 0 1 1 6.96 3.84Z"/></svg>
+                        <span class="leading-tight">
+                            <span class="block text-[10px] text-navy-200">WhatsApp</span>
+                            <span class="block text-xs font-bold">{{ $phone }}</span>
+                        </span>
+                    </div>
+
+                    <x-car-visual :image="$aboutImage" :vehicle="$featured->get(1) ?? $heroVehicle" category="sedan"
+                                  class="absolute bottom-[6%] left-[-6%] w-[88%]" />
+
+                    <span class="eyebrow-red absolute right-[22%] bottom-[2%]">Addis Ababa</span>
+                </div>
             </div>
-            <ol class="relative mt-14 grid gap-6 md:grid-cols-3">
-                <div class="pointer-events-none absolute top-10 right-[16%] left-[16%] hidden h-px border-t-2 border-dashed border-ink-200 md:block" aria-hidden="true"></div>
-                @foreach ($steps as $i => $step)
-                    <li class="relative card p-7 text-center transition hover:-translate-y-1 hover:shadow-lift" data-reveal style="--reveal-delay: {{ $i * 120 }}ms">
-                        <div class="relative mx-auto flex size-16 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-glow">
-                            <x-dynamic-component :component="$step['icon']" class="size-7" />
-                            <span class="absolute -top-2 -right-2 flex size-7 items-center justify-center rounded-full bg-ink-950 text-xs font-bold text-white ring-4 ring-white">{{ $i + 1 }}</span>
-                        </div>
-                        <h3 class="mt-6 text-lg font-bold text-ink-950">{{ $step['title'] }}</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-ink-600">{{ $step['text'] }}</p>
-                    </li>
-                @endforeach
-            </ol>
+
+            {{-- Copy --}}
+            <div data-reveal style="--reveal-delay: 120ms">
+                <p class="eyebrow">About us</p>
+                <h2 class="h-section mt-4">Rent Cars in Addis Ababa, With or Without a Driver</h2>
+                <p class="mt-5 text-[15px] leading-relaxed text-ink-600">{{ setting('about') }}</p>
+
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-navy">Booking Now <x-heroicon-m-arrow-right class="size-4" /></a>
+                    @if ($phone)
+                        <a href="{{ tel_href($phone) }}" class="btn btn-outline"><x-heroicon-o-phone class="size-4" /> Telephone</a>
+                    @endif
+                </div>
+
+                <dl class="mt-9 grid max-w-md grid-cols-3 gap-4">
+                    <div>
+                        <dd class="text-3xl font-extrabold text-navy-900">{{ $fleetCount }}+</dd>
+                        <dt class="mt-1 text-xs text-ink-500">Rental vehicles</dt>
+                    </div>
+                    <div>
+                        <dd class="text-3xl font-extrabold text-navy-900">{{ $services->count() }}</dd>
+                        <dt class="mt-1 text-xs text-ink-500">Business sectors</dt>
+                    </div>
+                    <div>
+                        <dd class="text-3xl font-extrabold text-navy-900">{{ Number::abbreviate((float) $lowestRate) }}</dd>
+                        <dt class="mt-1 text-xs text-ink-500">ETB / day, from</dt>
+                    </div>
+                </dl>
+            </div>
         </div>
     </section>
 
-    {{-- ================================================================ FEATURED VEHICLES --}}
-    <section class="section bg-ink-50/70">
-        <div class="container-x">
-            <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between" data-reveal>
-                <div class="max-w-2xl">
-                    <p class="eyebrow">Our fleet</p>
-                    <h2 class="h-section mt-4">Featured vehicles for rent</h2>
-                    <p class="mt-4 text-lg text-ink-600">From economical sedans to rugged pickups and group minibuses.</p>
+    {{-- ================================================================ SERVICES BAND --}}
+    <section class="relative bg-navy-band pt-0 pb-28 text-white sm:pb-36">
+        <div class="container-x relative">
+            <div class="relative -top-10 flex flex-col justify-between gap-3 rounded-2xl bg-white px-6 py-5 text-navy-900 shadow-lift sm:flex-row sm:items-center sm:px-8" data-reveal>
+                <div>
+                    <p class="text-[10px] font-bold tracking-[0.2em] text-brand-600 uppercase">Services</p>
+                    <p class="mt-1 text-lg font-extrabold">BitTech Car Rental</p>
                 </div>
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-dark shrink-0">
-                    View all vehicles <x-heroicon-m-arrow-right class="size-4" />
-                </a>
+                <p class="text-sm text-ink-500">Daily, weekly &amp; monthly car rental in Addis Ababa</p>
             </div>
 
-            <div class="-mx-4 mt-8 flex gap-2 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0" data-reveal>
+            <div class="mx-auto max-w-2xl pt-4 text-center" data-reveal>
+                <h2 class="text-3xl leading-tight font-extrabold sm:text-4xl">Affordable Car Rental<br class="hidden sm:block"> in Addis Ababa</h2>
+                <div class="mt-6 flex justify-center gap-2">
+                    @foreach (['Daily', 'Weekly', 'Monthly'] as $p)
+                        <span class="rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold ring-1 ring-white/25">{{ $p }}</span>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+        <x-car-visual :vehicle="$featured->get(2)" category="suv"
+                      class="absolute -bottom-24 left-[5%] z-10 w-[min(580px,82%)] sm:-bottom-32" />
+    </section>
+
+    {{-- ================================================================ RENTAL OPTIONS --}}
+    <section class="section pt-36 sm:pt-44">
+        <div class="container-x grid items-center gap-10 lg:grid-cols-[0.8fr_2fr]">
+            <div data-reveal>
+                <h2 class="h-section">Flexible Rental Options</h2>
+                <p class="mt-2 text-xs font-bold tracking-[0.2em] text-brand-600 uppercase">BitTech Car Rental</p>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+                @foreach ($plans as $i => $plan)
+                    <div class="rounded-2xl bg-white p-6 shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1" data-reveal style="--reveal-delay: {{ $i * 100 }}ms">
+                        <p class="text-3xl font-extrabold text-navy-100">{{ $plan['no'] }}</p>
+                        <h3 class="mt-2 font-extrabold text-navy-900">{{ $plan['title'] }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-ink-500">{{ $plan['text'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- ================================================================ FLEET --}}
+    <section class="section bg-navy-50/60">
+        <div class="container-x">
+            <div class="mx-auto max-w-xl text-center" data-reveal>
+                <h2 class="h-section">Our Car Fleet</h2>
+                <p class="mt-3 text-ink-500">Comfortable and reliable vehicles for every journey in and around Addis Ababa.</p>
+            </div>
+
+            <div class="mt-6 flex justify-center gap-2 overflow-x-auto pb-1 no-scrollbar" data-reveal>
                 @foreach ($categories as $cat)
                     <a href="{{ route('vehicles.index', ['category' => $cat->slug]) }}" wire:navigate
-                       class="chip shrink-0 bg-white px-4 py-2 text-sm text-ink-700 ring-1 ring-ink-200 transition hover:text-brand-700 hover:ring-brand-300">
+                       class="chip shrink-0 bg-white px-4 py-2 text-sm text-navy-800 ring-1 ring-navy-100 transition hover:text-brand-600 hover:ring-brand-200">
                         {{ $cat->name }} <span class="text-ink-400">{{ $cat->vehicles_count }}</span>
                     </a>
                 @endforeach
             </div>
 
-            <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($featured as $i => $vehicle)
                     <x-vehicle-card :vehicle="$vehicle" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms" />
                 @endforeach
             </div>
-        </div>
-    </section>
 
-    {{-- ================================================================ WHY US --}}
-    <section class="relative overflow-hidden bg-ink-950 py-16 text-white sm:py-20 lg:py-28">
-        <div class="pointer-events-none absolute inset-0 bg-grid-light"></div>
-        <div class="pointer-events-none absolute -top-40 -right-20 size-[30rem] rounded-full bg-brand-600/30 blur-3xl"></div>
-        <div class="container-x relative">
-            <div class="grid gap-12 lg:grid-cols-12">
-                <div class="lg:col-span-4" data-reveal>
-                    <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold tracking-wider text-brand-200 uppercase ring-1 ring-white/10">Why Bittech</p>
-                    <h2 class="mt-4 text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl">Driving made dependable</h2>
-                    <p class="mt-4 text-lg leading-relaxed text-ink-300">
-                        We keep things simple: good cars, honest prices and people who pick up the phone.
-                    </p>
-                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg mt-8">Find your car</a>
-                </div>
-                <div class="grid gap-4 sm:grid-cols-2 lg:col-span-8">
-                    @foreach ($reasons as $i => $reason)
-                        <div class="rounded-3xl bg-white/[0.04] p-6 ring-1 ring-white/10 transition hover:bg-white/[0.07]" data-reveal style="--reveal-delay: {{ ($i % 2) * 100 }}ms">
-                            <div class="flex size-12 items-center justify-center rounded-2xl bg-brand-600/20 text-brand-300 ring-1 ring-brand-400/20">
-                                <x-dynamic-component :component="$reason['icon']" class="size-6" />
-                            </div>
-                            <h3 class="mt-5 text-lg font-bold">{{ $reason['title'] }}</h3>
-                            <p class="mt-2 text-sm leading-relaxed text-ink-300">{{ $reason['text'] }}</p>
-                        </div>
-                    @endforeach
-                </div>
+            <div class="mt-10 text-center">
+                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-navy btn-lg">View all vehicles <x-heroicon-m-arrow-right class="size-5" /></a>
             </div>
         </div>
     </section>
 
-    {{-- ================================================================ SERVICES --}}
+    {{-- ================================================================ OTHER BUSINESS SECTORS --}}
     <section class="section">
         <div class="container-x">
-            <div class="mx-auto max-w-2xl text-center" data-reveal>
-                <p class="eyebrow">What we do</p>
-                <h2 class="h-section mt-4">More than car rental</h2>
-                <p class="mt-4 text-lg text-ink-600">{{ setting('company_name') }} works across four business sectors.</p>
+            <div class="relative overflow-hidden rounded-3xl bg-navy-800 px-7 py-8 text-white shadow-lift sm:px-10" data-reveal>
+                <div class="pointer-events-none absolute -right-10 -bottom-24 size-72 rounded-full bg-brand-600/30 blur-3xl"></div>
+                <p class="relative text-xl font-extrabold sm:text-2xl">More from {{ setting('company_name') }}</p>
+                <p class="relative mt-1 text-sm text-navy-200">Explore our other business sectors</p>
             </div>
-            <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+
+            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($services as $i => $service)
-                    <a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate
-                       class="group card relative flex flex-col overflow-hidden p-7 transition hover:-translate-y-1 hover:shadow-lift hover:ring-brand-200"
-                       data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
-                        <div class="absolute -top-10 -right-10 size-32 rounded-full bg-brand-50 transition group-hover:scale-125"></div>
-                        <div class="relative flex size-14 items-center justify-center rounded-2xl bg-ink-950 text-white transition group-hover:bg-brand-600">
-                            <x-dynamic-component :component="$service->icon ?: 'heroicon-o-briefcase'" class="size-7" />
-                        </div>
-                        <h3 class="relative mt-6 text-lg font-bold text-ink-950">{{ $service->title }}</h3>
-                        <p class="relative mt-2 flex-1 text-sm leading-relaxed text-ink-600">{{ $service->summary }}</p>
-                        <span class="relative mt-6 inline-flex items-center gap-1.5 text-sm font-bold text-brand-700">
+                    <a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate data-reveal style="--reveal-delay: {{ $i * 90 }}ms"
+                       class="group flex flex-col rounded-2xl bg-white p-6 shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 hover:ring-brand-200">
+                        <span class="flex size-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
+                            <x-dynamic-component :component="$service->icon ?: 'heroicon-o-briefcase'" class="size-6" />
+                        </span>
+                        <h3 class="mt-5 font-extrabold text-navy-900">{{ $service->title }}</h3>
+                        <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-500">{{ $service->summary }}</p>
+                        <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-brand-600">
                             Learn more <x-heroicon-m-arrow-right class="size-4 transition group-hover:translate-x-1" />
                         </span>
                     </a>
@@ -267,56 +326,116 @@
         </div>
     </section>
 
-    {{-- ================================================================ ABOUT --}}
-    <section id="about" class="section bg-ink-50/70">
-        <div class="container-x grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-            <div class="relative" data-reveal>
-                <div class="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand-600 to-brand-900 p-10 text-white shadow-lift sm:p-12">
-                    <div class="pointer-events-none absolute inset-0 bg-grid-light"></div>
-                    <x-heroicon-o-building-office-2 class="relative size-12 text-brand-200" />
-                    <p class="relative mt-8 text-2xl leading-snug font-bold sm:text-3xl">“{{ setting('vision') }}”</p>
-                    <p class="relative mt-6 text-sm font-semibold text-brand-200">Our vision</p>
-                </div>
-                <div class="absolute -right-2 -bottom-8 max-w-[16rem] rounded-2xl bg-white p-5 shadow-lift ring-1 ring-ink-100 sm:-right-6">
-                    <p class="text-xs font-bold tracking-wider text-ink-500 uppercase">Registered company</p>
-                    <p class="mt-1 font-mono text-sm font-bold text-ink-950">{{ setting('registration_no') }}</p>
-                </div>
+    {{-- ================================================================ RELIABLE CARS --}}
+    <section class="pb-16 sm:pb-20">
+        <div class="container-x grid items-center gap-10 lg:grid-cols-[1fr_1.4fr_1fr]">
+            <h2 class="text-4xl leading-[1.05] font-extrabold text-navy-900 sm:text-5xl" data-reveal>Reliable<br>Cars &amp;<br><span class="text-brand-600">Drivers</span></h2>
+            <x-car-visual :vehicle="$featured->get(3)" category="pickup" class="mx-auto w-full max-w-lg" data-reveal />
+            <p class="text-sm leading-relaxed text-ink-500 lg:text-right" data-reveal>
+                Affordable car rental in Addis Ababa, with professional local drivers available for every booking.
+            </p>
+        </div>
+    </section>
+
+    {{-- ================================================================ WHY CHOOSE --}}
+    <section class="relative overflow-hidden bg-navy-band py-16 text-white sm:py-20 lg:py-24">
+        <div class="pointer-events-none absolute inset-0 bg-grid-light opacity-50"></div>
+        <div class="container-x relative">
+            <div class="text-center" data-reveal>
+                <span class="eyebrow-red">Why choose us</span>
+                <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Why Choose BitTech Rental?</h2>
             </div>
-            <div data-reveal style="--reveal-delay: 120ms">
-                <p class="eyebrow">About us</p>
-                <h2 class="h-section mt-4">{{ setting('company_name') }}</h2>
-                <p class="mt-6 text-lg leading-relaxed text-ink-600">{{ setting('about') }}</p>
-                <div class="mt-8 rounded-3xl bg-white p-6 ring-1 ring-ink-100">
-                    <div class="flex items-start gap-4">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700"><x-heroicon-o-flag class="size-5" /></span>
-                        <div>
-                            <h3 class="font-bold text-ink-950">Our mission</h3>
-                            <p class="mt-1 text-sm leading-relaxed text-ink-600">{{ setting('mission') }}</p>
-                        </div>
+            <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($reasons as $i => $reason)
+                    <div class="rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/10 transition hover:bg-white/[0.1]" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms">
+                        <span class="flex size-11 items-center justify-center rounded-xl bg-brand-600 text-white shadow-glow">
+                            <x-dynamic-component :component="$reason['icon']" class="size-5" />
+                        </span>
+                        <h3 class="mt-5 font-extrabold">{{ $reason['title'] }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-navy-200">{{ $reason['text'] }}</p>
                     </div>
-                </div>
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('contact') }}" wire:navigate class="btn btn-dark">Get in touch</a>
-                    <a href="{{ route('services') }}" wire:navigate class="btn btn-light">Our services</a>
-                </div>
+                @endforeach
             </div>
         </div>
     </section>
 
-    {{-- ================================================================ FAQ --}}
+    {{-- ================================================================ GALLERY (only with real photos) --}}
+    @if ($gallery->count() >= 4)
+        <section class="section">
+            <div class="container-x">
+                <h2 class="text-center text-3xl font-extrabold text-brand-600 sm:text-4xl" data-reveal>Our Gallery</h2>
+                <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    @foreach ($gallery->take(8) as $i => $photo)
+                        <img src="{{ $photo->getUrl('card') }}" alt="BitTech fleet photo {{ $i + 1 }}" width="800" height="533" loading="lazy" decoding="async"
+                             class="aspect-[4/5] w-full rounded-2xl object-cover shadow-card transition duration-500 hover:scale-[1.02]" data-reveal style="--reveal-delay: {{ ($i % 4) * 80 }}ms">
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ================================================================ TESTIMONIALS (only real ones, from the admin) --}}
+    @if ($testimonials)
+        <section class="section bg-navy-50/60">
+            <div class="container-x">
+                <div class="text-center" data-reveal>
+                    <span class="eyebrow-red">Testimonial</span>
+                    <h2 class="mt-4 text-3xl font-extrabold text-brand-600 sm:text-4xl">What Our Customers Say</h2>
+                </div>
+                <div class="mt-12 grid gap-5 md:grid-cols-3">
+                    @foreach (array_slice($testimonials, 0, 9) as $i => $t)
+                        <figure class="flex flex-col rounded-2xl bg-white p-6 shadow-card ring-1 ring-navy-100" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms">
+                            <div class="flex gap-0.5 text-gold-400" aria-label="{{ (int) ($t['rating'] ?? 5) }} out of 5 stars">
+                                @for ($s = 0; $s < (int) ($t['rating'] ?? 5); $s++)
+                                    <x-heroicon-s-star class="size-4" />
+                                @endfor
+                            </div>
+                            <blockquote class="mt-4 flex-1 text-sm leading-relaxed text-ink-600">“{{ $t['quote'] }}”</blockquote>
+                            <figcaption class="mt-5">
+                                <p class="text-sm font-extrabold text-navy-900">{{ $t['name'] }}</p>
+                                @if (! empty($t['origin']))<p class="text-xs text-ink-500">{{ $t['origin'] }}</p>@endif
+                            </figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ================================================================ YOUR RIDE --}}
     <section class="section">
+        <div class="container-x grid items-center gap-12 lg:grid-cols-2">
+            <div data-reveal>
+                <p class="eyebrow">Booking now</p>
+                <h2 class="mt-4 text-4xl leading-tight font-extrabold text-navy-900 sm:text-5xl">Your Ride,<br>Your Addis Journey</h2>
+                <p class="mt-5 max-w-md text-[15px] leading-relaxed text-ink-600">
+                    Choose your car, pick your dates and send your request. Our team confirms it with you quickly by phone or SMS.
+                </p>
+                <div class="mt-7 flex flex-wrap gap-3">
+                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-navy">Booking Now <x-heroicon-m-arrow-right class="size-4" /></a>
+                    @if ($phone)
+                        <a href="{{ tel_href($phone) }}" class="btn btn-outline"><x-heroicon-o-phone class="size-4" /> Telephone</a>
+                    @endif
+                </div>
+            </div>
+            <x-car-visual :vehicle="$featured->get(4)" category="sedan" class="mx-auto w-full max-w-xl" data-reveal />
+        </div>
+    </section>
+
+    {{-- ================================================================ FAQ --}}
+    <section class="section bg-navy-50/60">
         <div class="container-x grid gap-12 lg:grid-cols-12">
             <div class="lg:col-span-4" data-reveal>
                 <p class="eyebrow">FAQ</p>
                 <h2 class="h-section mt-4">Good to know</h2>
-                <p class="mt-4 text-lg text-ink-600">Can't find your answer? Call or WhatsApp us — we're happy to help.</p>
+                <p class="mt-4 text-ink-600">Can't find your answer? Call or WhatsApp us and we'll help.</p>
             </div>
-            <div class="divide-y divide-ink-100 rounded-3xl ring-1 ring-ink-100 lg:col-span-8" x-data="{ open: 0 }" data-reveal>
+            <div class="divide-y divide-navy-100 overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-navy-100 lg:col-span-8" x-data="{ open: 0 }" data-reveal>
                 @foreach ($faqs as $i => $faq)
                     <div>
                         <button type="button" class="flex w-full items-center justify-between gap-6 px-6 py-5 text-left" @click="open = open === {{ $i }} ? null : {{ $i }}" :aria-expanded="(open === {{ $i }}).toString()">
-                            <span class="font-bold text-ink-950">{{ $faq['q'] }}</span>
-                            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-ink-50 transition" :class="open === {{ $i }} && 'rotate-45 bg-brand-600 text-white'">
+                            <span class="font-bold text-navy-900">{{ $faq['q'] }}</span>
+                            <span class="flex size-8 shrink-0 items-center justify-center rounded-full bg-navy-50 text-navy-800 transition" :class="open === {{ $i }} && 'rotate-45 !bg-brand-600 !text-white'">
                                 <x-heroicon-m-plus class="size-4" />
                             </span>
                         </button>
@@ -329,53 +448,21 @@
         </div>
     </section>
 
-    {{-- ================================================================ CTA --}}
-    <section class="pb-16 sm:pb-20 lg:pb-28">
-        <div class="container-x">
-            <div class="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand-600 via-brand-700 to-brand-900 px-6 py-14 text-center text-white shadow-lift sm:px-12 sm:py-20" data-reveal>
-                <div class="pointer-events-none absolute inset-0 bg-grid-light"></div>
-                <div class="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-white/20 blur-3xl"></div>
-                <h2 class="relative text-3xl font-extrabold tracking-tight sm:text-5xl">Need a car today?</h2>
-                <p class="relative mx-auto mt-4 max-w-xl text-lg text-brand-100">Call us, message us on WhatsApp, or book online in under a minute.</p>
-                <div class="relative mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-lg bg-white text-ink-950 hover:-translate-y-0.5 hover:bg-ink-50">Book online</a>
-                    <a href="{{ tel_href(setting('phone')) }}" class="btn btn-lg bg-white/10 text-white ring-1 ring-white/30 hover:bg-white/20"><x-heroicon-o-phone class="size-5" /> {{ setting('phone') }}</a>
-                    @if ($wa = whatsapp_url('Hello Bittech, I would like to rent a car.'))
-                        <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">WhatsApp</a>
+    {{-- ================================================================ BOTTOM BANNER --}}
+    <section class="relative overflow-hidden bg-hero py-16 text-white sm:py-20">
+        <div class="pointer-events-none absolute inset-0 bg-grid-light opacity-40"></div>
+        <div class="container-x relative grid items-center gap-10 lg:grid-cols-2">
+            <div class="text-center lg:text-left" data-reveal>
+                <p class="font-script text-5xl font-bold text-white sm:text-6xl">BitTech Rental</p>
+                <p class="mt-2 text-white/85">Your ride, your Addis Ababa adventure.</p>
+                <div class="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-lg bg-white text-brand-700 hover:-translate-y-0.5 hover:bg-brand-50">Book Now</a>
+                    @if ($wa)
+                        <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">WhatsApp us</a>
                     @endif
                 </div>
             </div>
-        </div>
-    </section>
-
-    {{-- ================================================================ CONTACT STRIP --}}
-    <section class="border-t border-ink-100 bg-white py-16">
-        <div class="container-x grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            @php
-                $contacts = [
-                    ['icon' => 'heroicon-o-map-pin', 'title' => 'Visit us', 'lines' => [setting('address')]],
-                    ['icon' => 'heroicon-o-phone', 'title' => 'Call us', 'lines' => [setting('phone')], 'href' => tel_href(setting('phone'))],
-                    ['icon' => 'heroicon-o-envelope', 'title' => 'Email us', 'lines' => [setting('email')], 'href' => 'mailto:'.setting('email')],
-                    ['icon' => 'heroicon-o-clock', 'title' => 'Opening hours', 'lines' => collect($hours)->map(fn ($h) => ($h['days'] ?? '').': '.($h['hours'] ?? ''))->all()],
-                ];
-            @endphp
-            @foreach ($contacts as $i => $c)
-                <div class="flex gap-4" data-reveal style="--reveal-delay: {{ $i * 80 }}ms">
-                    <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
-                        <x-dynamic-component :component="$c['icon']" class="size-6" />
-                    </span>
-                    <div class="min-w-0">
-                        <h3 class="font-bold text-ink-950">{{ $c['title'] }}</h3>
-                        @foreach ($c['lines'] as $line)
-                            @if (isset($c['href']))
-                                <a href="{{ $c['href'] }}" class="mt-1 block text-sm break-words text-ink-600 hover:text-brand-700">{{ $line }}</a>
-                            @else
-                                <p class="mt-1 text-sm text-ink-600">{{ $line }}</p>
-                            @endif
-                        @endforeach
-                    </div>
-                </div>
-            @endforeach
+            <x-car-visual :image="$heroImage" :vehicle="$heroVehicle" pair class="mx-auto w-full max-w-lg" data-reveal />
         </div>
     </section>
 </x-layouts.app>

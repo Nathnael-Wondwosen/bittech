@@ -1,19 +1,19 @@
-@props(['dark' => false])
+{{--
+    BitTech Trading P.L.C. wordmark: white heavy italic type on the brand red, as on the company sign.
+    Pure HTML/CSS (uses the site font), so it is crisp at any size and needs no image request.
+    $compact: smaller version for tight spaces.
+--}}
+@props(['compact' => false])
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5']) }}>
-    <svg viewBox="0 0 40 40" class="size-9 shrink-0" aria-hidden="true">
-        <defs>
-            <linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#3768f5" />
-                <stop offset="1" stop-color="#1c2fae" />
-            </linearGradient>
-        </defs>
-        <rect width="40" height="40" rx="11" fill="url(#logo-g)" />
-        <path d="M13 10.5h8.2c4.1 0 6.5 2 6.5 5.1 0 2-1.1 3.4-2.9 4 2.3.5 3.7 2.1 3.7 4.4 0 3.4-2.6 5.5-6.9 5.5H13V10.5Z" fill="#fff" />
-        <path d="M17.2 14.1v4.4h3.5c1.6 0 2.5-.8 2.5-2.2s-.9-2.2-2.5-2.2h-3.5Zm0 7.8v4.6h3.9c1.7 0 2.7-.8 2.7-2.3s-1-2.3-2.7-2.3h-3.9Z" fill="url(#logo-g)" />
-    </svg>
-    <span class="leading-none">
-        <span @class(['block text-lg font-extrabold tracking-tight', 'text-white' => $dark, 'text-ink-950' => ! $dark])>Bittech</span>
-        <span @class(['block text-[10px] font-semibold tracking-[0.18em] uppercase', 'text-ink-300' => $dark, 'text-ink-500' => ! $dark])>General Trading</span>
-    </span>
+<span {{ $attributes->merge(['class' => 'inline-flex select-none flex-col items-start justify-center rounded-lg bg-brand-600 shadow-[0_6px_16px_-8px_rgb(227_30_36/0.8)] '.($compact ? 'px-2.5 py-1.5' : 'px-3 py-1.5 sm:px-3.5 sm:py-2')]) }}>
+    <span @class([
+        'block font-black italic leading-[0.9] tracking-[-0.04em] text-white',
+        'text-lg' => $compact,
+        'text-[1.45rem] sm:text-[1.65rem]' => ! $compact,
+    ])>BitTech</span>
+    <span @class([
+        'mt-0.5 block font-extrabold leading-none tracking-[0.06em] text-white',
+        'text-[7.5px]' => $compact,
+        'text-[8.5px] sm:text-[9.5px]' => ! $compact,
+    ])>TRADING P.L.C</span>
 </span>

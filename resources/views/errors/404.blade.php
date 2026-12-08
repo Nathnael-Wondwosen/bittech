@@ -1,6 +1,6 @@
 <x-layouts.app title="Page not found" noindex>
-    <section class="relative -mt-[72px] overflow-hidden pt-[72px]">
-        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-50/80 to-white"></div>
+    <section class="relative overflow-hidden">
+        <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-navy-50 to-white"></div>
         <div class="pointer-events-none absolute inset-0 bg-grid mask-fade-b opacity-50"></div>
         <div class="container-x relative flex flex-col items-center py-20 text-center sm:py-28">
             <div class="w-64 sm:w-80"><x-vehicle-illustration class="animate-float" /></div>

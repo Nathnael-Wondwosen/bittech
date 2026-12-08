@@ -1,4 +1,5 @@
 @import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource-variable/dancing-script';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -13,18 +14,37 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-    /* Brand blue */
-    --color-brand-50: #eef4ff;
-    --color-brand-100: #dae6ff;
-    --color-brand-200: #bdd3ff;
-    --color-brand-300: #90b6fd;
-    --color-brand-400: #5c8ffa;
-    --color-brand-500: #3768f5;
-    --color-brand-600: #2149ea;
-    --color-brand-700: #1a37d7;
-    --color-brand-800: #1c2fae;
-    --color-brand-900: #1d2e89;
-    --color-brand-950: #161e53;
+    --font-script: 'Dancing Script Variable', 'Segoe Script', cursive;
+
+    /* Bittech red (logo) */
+    --color-brand-50: #fff1f1;
+    --color-brand-100: #ffe0e0;
+    --color-brand-200: #ffc6c7;
+    --color-brand-300: #ff9ea0;
+    --color-brand-400: #fb6468;
+    --color-brand-500: #f2363b;
+    --color-brand-600: #e31e24;
+    --color-brand-700: #bf151b;
+    --color-brand-800: #9e161b;
+    --color-brand-900: #83191d;
+    --color-brand-950: #470709;
+
+    /* Navy for dark bands, cards and headings */
+    --color-navy-50: #f1f5fb;
+    --color-navy-100: #e2e9f6;
+    --color-navy-200: #c6d3ec;
+    --color-navy-300: #9db2dc;
+    --color-navy-400: #6d89c6;
+    --color-navy-500: #4b69af;
+    --color-navy-600: #3a5393;
+    --color-navy-700: #2c4580;
+    --color-navy-800: #1f3567;
+    --color-navy-900: #182a55;
+    --color-navy-950: #0f1b38;
+
+    /* Accent for the script tagline */
+    --color-gold-300: #f8d77a;
+    --color-gold-400: #f3c14b;
 
     /* Deep navy for text and dark sections */
     --color-ink-50: #f4f6fb;
@@ -43,7 +63,8 @@
 
     --shadow-soft: 0 1px 2px rgb(10 16 34 / 0.04), 0 8px 24px -8px rgb(10 16 34 / 0.10);
     --shadow-lift: 0 2px 4px rgb(10 16 34 / 0.04), 0 24px 48px -16px rgb(10 16 34 / 0.18);
-    --shadow-glow: 0 10px 30px -10px rgb(33 73 234 / 0.55);
+    --shadow-glow: 0 10px 28px -10px rgb(227 30 36 / 0.6);
+    --shadow-card: 0 1px 2px rgb(15 27 56 / 0.05), 0 12px 32px -12px rgb(15 27 56 / 0.18);
 
     --animate-float: float 6s ease-in-out infinite;
     --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -97,7 +118,7 @@
 
     /* Buttons */
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold whitespace-nowrap
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap
             transition duration-200 ease-out select-none
             disabled:pointer-events-none disabled:opacity-60 active:scale-[0.98];
     }
@@ -105,10 +126,19 @@
         @apply px-6 py-3.5 text-base;
     }
     .btn-sm {
-        @apply rounded-lg px-3.5 py-2 text-sm;
+        @apply px-4 py-2 text-sm;
+    }
+    .btn-xs {
+        @apply px-3.5 py-1.5 text-xs font-bold tracking-wide uppercase;
     }
     .btn-primary {
         @apply bg-brand-600 text-white shadow-glow hover:bg-brand-700 hover:-translate-y-0.5;
+    }
+    .btn-navy {
+        @apply bg-navy-800 text-white hover:bg-navy-900 hover:-translate-y-0.5;
+    }
+    .btn-outline {
+        @apply bg-white text-navy-800 ring-1 ring-navy-200 hover:ring-navy-400 hover:bg-navy-50;
     }
     .btn-dark {
         @apply bg-ink-950 text-white hover:bg-ink-800 hover:-translate-y-0.5;
@@ -147,7 +177,10 @@
         @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
     }
     .eyebrow {
-        @apply inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1.5 text-xs font-bold tracking-wider text-brand-700 uppercase;
+        @apply inline-flex items-center gap-2 rounded-full bg-navy-50 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-navy-700 uppercase ring-1 ring-navy-100;
+    }
+    .eyebrow-red {
+        @apply inline-flex items-center gap-2 rounded-full bg-brand-600 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-white uppercase;
     }
     .section {
         @apply py-16 sm:py-20 lg:py-28;
@@ -156,7 +189,7 @@
         @apply text-4xl leading-[1.05] font-extrabold tracking-tight text-ink-950 sm:text-5xl lg:text-6xl;
     }
     .h-section {
-        @apply text-3xl leading-tight font-extrabold tracking-tight text-ink-950 sm:text-4xl;
+        @apply text-3xl leading-tight font-extrabold tracking-tight text-navy-900 sm:text-4xl;
     }
 
     /* Rich text from the admin (sanitised server-side) */
@@ -192,6 +225,17 @@
             linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
         background-size: 44px 44px;
     }
+    /* Red → navy sweep used by the hero and inner page headers */
+    .bg-hero {
+        background-image:
+            radial-gradient(60% 80% at 8% 20%, rgb(255 255 255 / 0.10), transparent 60%),
+            linear-gradient(112deg, #b3141a 0%, #e31e24 22%, #8e1b3d 44%, #2a3d78 66%, #182a55 84%, #0f1b38 100%);
+    }
+    .bg-navy-band {
+        background-image:
+            radial-gradient(50% 70% at 85% 0%, rgb(227 30 36 / 0.18), transparent 70%),
+            linear-gradient(180deg, #1f3567, #182a55);
+    }
     .mask-fade-b {
         mask-image: linear-gradient(to bottom, black 55%, transparent);
     }
@@ -220,7 +264,8 @@
     html {
         scroll-behavior: auto;
     }
-    [data-reveal] {
+    [data-reveal],
+    .js-reveal [data-reveal]:not(.is-visible) {
         opacity: 1;
         transform: none;
         transition: none;

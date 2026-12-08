@@ -8,7 +8,7 @@
 
 @php
     $company = setting('company_name', config('app.name'));
-    $pageTitle = $title ? $title.' | Bittech Car Rental' : 'Car Rental in Addis Ababa | '.$company;
+    $pageTitle = $title ? $title.' | BitTech Car Rental' : 'Car Rental in Addis Ababa | '.$company;
     $metaDescription = $description ?: setting('hero_subtitle');
     $ogImage = $image;
 @endphp
@@ -24,7 +24,7 @@
     @if ($noindex)
         <meta name="robots" content="noindex, nofollow">
     @endif
-    <meta name="theme-color" content="#2149ea">
+    <meta name="theme-color" content="#e31e24">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $company }}">

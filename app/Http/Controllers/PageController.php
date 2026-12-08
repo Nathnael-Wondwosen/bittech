@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Support\LegalText;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -28,7 +29,17 @@ class PageController extends Controller
                 );
             }
 
+            // Gallery: latest photos of published vehicles (section is hidden until there are enough).
+            $gallery = Media::query()
+                ->where('model_type', (new Vehicle)->getMorphClass())
+                ->where('collection_name', Vehicle::MEDIA_GALLERY)
+                ->whereIn('model_id', Vehicle::query()->published()->select('id'))
+                ->latest('id')
+                ->limit(8)
+                ->get();
+
             return [
+                'gallery' => $gallery,
                 'featured' => $featured,
                 'heroVehicle' => $featured->first(fn (Vehicle $v) => $v->hasMedia(Vehicle::MEDIA_GALLERY)) ?? $featured->first(),
                 'categories' => VehicleCategory::active()->withCount(['vehicles' => fn ($q) => $q->published()->forRent()])->get(),

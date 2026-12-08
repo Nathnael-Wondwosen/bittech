@@ -28,23 +28,29 @@
 
 <svg viewBox="0 0 420 190" {{ $attributes->merge(['class' => 'h-auto w-full']) }} role="img" aria-label="Vehicle illustration">
     <defs>
+        {{-- Pearl-white body, like the white fleet cars in the brand imagery --}}
         <linearGradient id="{{ $id }}-b" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#5c8ffa" />
-            <stop offset="1" stop-color="#1c2fae" />
+            <stop offset="0" stop-color="#ffffff" />
+            <stop offset=".55" stop-color="#eef1f6" />
+            <stop offset="1" stop-color="#c3cad6" />
         </linearGradient>
         <linearGradient id="{{ $id }}-w" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stop-color="#e8f0ff" />
-            <stop offset="1" stop-color="#a9c3fb" />
+            <stop offset="0" stop-color="#3b4866" />
+            <stop offset="1" stop-color="#141c30" />
         </linearGradient>
     </defs>
-    <ellipse cx="210" cy="172" rx="180" ry="10" fill="#0a1022" opacity=".10" />
-    <path d="{{ $body }}" fill="url(#{{ $id }}-b)" />
+    <ellipse cx="210" cy="172" rx="182" ry="11" fill="#0f1b38" opacity=".22" />
+    <path d="{{ $body }}" fill="url(#{{ $id }}-b)" stroke="#9aa4b6" stroke-width="2" />
+    <path d="M40 118h340" stroke="#cdd3dd" stroke-width="2" opacity=".8" />
     @foreach ($windows as $w)
-        <path d="{{ $w }}" fill="url(#{{ $id }}-w)" opacity=".92" />
+        <path d="{{ $w }}" fill="url(#{{ $id }}-w)" opacity=".95" />
     @endforeach
+    {{-- head- and tail-lights --}}
+    <rect x="372" y="108" width="16" height="7" rx="3.5" fill="#f8d77a" />
+    <rect x="28" y="108" width="12" height="7" rx="3.5" fill="#e31e24" />
     @foreach ($wheels as $cx)
-        <circle cx="{{ $cx }}" cy="142" r="28" fill="#0a1022" />
-        <circle cx="{{ $cx }}" cy="142" r="15" fill="#cdd5e6" />
-        <circle cx="{{ $cx }}" cy="142" r="5" fill="#52658c" />
+        <circle cx="{{ $cx }}" cy="142" r="28" fill="#141c30" />
+        <circle cx="{{ $cx }}" cy="142" r="16" fill="#d5dae3" />
+        <circle cx="{{ $cx }}" cy="142" r="6" fill="#56627c" />
     @endforeach
 </svg>

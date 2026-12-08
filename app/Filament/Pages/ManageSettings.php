@@ -5,7 +5,9 @@ namespace App\Filament\Pages;
 use App\Models\Setting;
 use BackedEnum;
 use App\Support\LegalText;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -42,6 +44,7 @@ class ManageSettings extends Page
         'company_name', 'registration_no', 'tagline', 'hero_title', 'hero_subtitle',
         'phone', 'whatsapp', 'email', 'address', 'opening_hours', 'map_latitude', 'map_longitude',
         'about', 'vision', 'mission', 'booking_notice', 'social', 'terms', 'privacy',
+        'hero_script', 'hero_image', 'about_image', 'testimonials',
     ];
 
     private const LEGAL_TOOLBAR = [['bold', 'italic', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList'], ['undo', 'redo']];
@@ -117,8 +120,26 @@ class ManageSettings extends Page
                         ->icon(Heroicon::OutlinedHome)
                         ->schema([
                             TextInput::make('hero_title')->label('Headline')->required()->maxLength(80),
+                            TextInput::make('hero_script')
+                                ->label('Handwritten line')
+                                ->helperText('Short phrase shown in script under the company name, e.g. "Drive with confidence".')
+                                ->maxLength(32),
                             Textarea::make('hero_subtitle')->label('Sub-headline')->rows(2)->maxLength(240),
                             TextInput::make('tagline')->maxLength(120),
+                            FileUpload::make('hero_image')
+                                ->label('Hero image (cars)')
+                                ->helperText('Shown on the left of the home page banner. Best: a PNG of one or two cars with a transparent background, about 1400 px wide. Leave empty to show the featured car.')
+                                ->image()
+                                ->disk('public')->directory('site')->visibility('public')
+                                ->maxSize(3072)
+                                ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg']),
+                            FileUpload::make('about_image')
+                                ->label('About section image')
+                                ->helperText('Cars shown on the curved shape in the About section. Transparent PNG recommended.')
+                                ->image()
+                                ->disk('public')->directory('site')->visibility('public')
+                                ->maxSize(3072)
+                                ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg']),
                             Textarea::make('booking_notice')
                                 ->label('Booking requirements notice')
                                 ->helperText('Shown on the booking page, e.g. documents needed at pickup.')
@@ -132,6 +153,25 @@ class ManageSettings extends Page
                             TextInput::make('social.telegram')->label('Telegram')->url()->maxLength(255),
                             TextInput::make('social.instagram')->label('Instagram')->url()->maxLength(255),
                             TextInput::make('social.linkedin')->label('LinkedIn')->url()->maxLength(255),
+                        ]),
+                    Tab::make('Testimonials')
+                        ->icon(Heroicon::OutlinedChatBubbleLeftRight)
+                        ->schema([
+                            Repeater::make('testimonials')
+                                ->label('Customer reviews')
+                                ->helperText('Only add real reviews from real customers, with their permission. The section is hidden on the website while this list is empty.')
+                                ->schema([
+                                    TextInput::make('name')->required()->maxLength(60),
+                                    TextInput::make('origin')->label('Company or city')->maxLength(60),
+                                    Select::make('rating')->options([5 => '★★★★★', 4 => '★★★★☆', 3 => '★★★☆☆'])->default(5)->required(),
+                                    Textarea::make('quote')->required()->rows(3)->maxLength(400)->columnSpanFull(),
+                                ])
+                                ->columns(3)
+                                ->reorderable()
+                                ->collapsible()
+                                ->itemLabel(fn (array $state) => $state['name'] ?? null)
+                                ->maxItems(9)
+                                ->defaultItems(0),
                         ]),
                     Tab::make('Legal')
                         ->icon(Heroicon::OutlinedScale)

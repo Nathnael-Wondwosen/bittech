@@ -7,7 +7,7 @@
 
 <div id="book" class="card overflow-hidden" x-data @booking-step-changed.window="$el.scrollIntoView({ behavior: 'smooth', block: 'start' })">
     {{-- Header --}}
-    <div class="relative overflow-hidden bg-ink-950 px-6 py-5 text-white">
+    <div class="relative overflow-hidden bg-navy-800 px-6 py-5 text-white">
         <div class="pointer-events-none absolute -top-16 -right-10 size-40 rounded-full bg-brand-600/40 blur-2xl"></div>
         <p class="relative text-xs font-semibold tracking-wider text-ink-300 uppercase">Daily rate</p>
         <p class="relative mt-1 text-3xl font-extrabold">

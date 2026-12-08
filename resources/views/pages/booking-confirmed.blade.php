@@ -6,7 +6,7 @@
 @endphp
 
 <x-layouts.app title="Booking request received" noindex>
-    <section class="relative -mt-[72px] overflow-hidden pt-[72px]">
+    <section class="relative overflow-hidden">
         <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-emerald-50/70 via-white to-white"></div>
         <div class="pointer-events-none absolute inset-0 bg-grid mask-fade-b opacity-50"></div>
 
@@ -25,13 +25,13 @@
             </div>
 
             <div class="mt-10 card animate-fade-up overflow-hidden [animation-delay:200ms]">
-                <div class="flex flex-col items-center justify-between gap-2 bg-ink-950 px-6 py-5 text-white sm:flex-row">
+                <div class="flex flex-col items-center justify-between gap-2 bg-navy-800 px-6 py-5 text-white sm:flex-row">
                     <p class="text-sm text-ink-300">Booking reference</p>
                     <p class="font-mono text-2xl font-extrabold tracking-wider">{{ $booking->reference }}</p>
                 </div>
 
                 <div class="grid gap-6 p-6 sm:grid-cols-[180px_1fr] sm:p-8">
-                    <div class="overflow-hidden rounded-2xl bg-gradient-to-br from-ink-50 to-brand-50">
+                    <div class="overflow-hidden rounded-2xl bg-gradient-to-br from-white to-navy-50">
                         @if ($media)
                             <img src="{{ $media->getUrl('thumb') }}" width="480" height="320" alt="{{ $v->full_name }}" class="aspect-[3/2] w-full object-cover">
                         @else

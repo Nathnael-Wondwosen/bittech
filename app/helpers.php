@@ -39,6 +39,20 @@ if (! function_exists('safe_html')) {
     }
 }
 
+if (! function_exists('setting_image')) {
+    /** Public URL of an image uploaded in Website settings, or null. */
+    function setting_image(string $key): ?string
+    {
+        $path = setting($key);
+
+        if (! is_string($path) || $path === '' || ! \Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            return null;
+        }
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->url($path);
+    }
+}
+
 if (! function_exists('tel_href')) {
     function tel_href(?string $phone): string
     {

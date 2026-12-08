@@ -37,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->brandName('Bittech Admin')
             ->colors([
-                'primary' => Color::Blue,
+                'primary' => Color::hex('#e31e24'), // BitTech red
                 'gray' => Color::Slate,
             ])
             ->spa()                   // faster navigation between admin pages

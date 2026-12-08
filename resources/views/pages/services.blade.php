@@ -33,7 +33,7 @@
                                 <div @class([
                                     'relative flex aspect-[16/10] items-center justify-center bg-gradient-to-br',
                                     'from-brand-600 to-brand-900' => $i % 2 === 0,
-                                    'from-ink-800 to-ink-950' => $i % 2 === 1,
+                                    'from-navy-700 to-navy-900' => $i % 2 === 1,
                                 ])>
                                     <div class="pointer-events-none absolute inset-0 bg-grid-light"></div>
                                     <div class="pointer-events-none absolute -bottom-20 -left-10 size-72 rounded-full bg-white/10 blur-3xl"></div>

@@ -18,7 +18,7 @@ class SettingSeeder extends Seeder
             'company_name' => 'Bittech General Trading P.L.C.',
             'registration_no' => 'YK/AA/2/0014942/2014',
             'tagline' => 'Reliable cars. Simple booking. Trusted partner.',
-            'hero_title' => 'Rent the right car in Addis Ababa',
+            'hero_title' => 'BitTech Car Rental',
             'hero_subtitle' => 'Well-maintained SUVs, sedans, pickups and commercial vehicles — with or without a driver. Book in under a minute.',
 
             'phone' => '+251 900 000 000',          // TODO: real number
@@ -39,6 +39,11 @@ class SettingSeeder extends Seeder
 
             'booking_notice' => 'A valid ID or passport and driving licence are required at pickup. A refundable security deposit may apply.',
             'social' => ['facebook' => null, 'telegram' => null, 'instagram' => null, 'linkedin' => null],
+
+            'hero_script' => 'Drive with confidence',
+            'hero_image' => null,
+            'about_image' => null,
+            'testimonials' => [],
 
             'terms' => LegalText::terms(),
             'privacy' => LegalText::privacy(),

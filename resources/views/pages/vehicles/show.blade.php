@@ -49,7 +49,7 @@
         </script>
     </x-slot:head>
 
-    <div class="relative -mt-[72px] bg-gradient-to-b from-brand-50/70 to-white pt-[72px]">
+    <div class="relative bg-gradient-to-b from-navy-50 to-white">
         <div class="container-x pt-8 pb-6">
             <nav aria-label="Breadcrumb">
                 <ol class="flex flex-wrap items-center gap-1.5 text-sm text-ink-500">
@@ -68,7 +68,7 @@
                 {{-- Gallery --}}
                 <div x-data="{ active: 0, count: {{ max(1, $gallery->count()) }},
                         go(i) { this.active = (i + this.count) % this.count; this.$refs.track.scrollTo({ left: this.$refs.track.clientWidth * this.active, behavior: 'smooth' }) } }">
-                    <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-ink-50 via-white to-brand-50 ring-1 ring-ink-100">
+                    <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white to-navy-50 ring-1 ring-ink-100">
                         @if ($gallery->isNotEmpty())
                             <div x-ref="track" class="flex aspect-[3/2] snap-x snap-mandatory overflow-x-auto no-scrollbar"
                                  @scroll.debounce.80ms="active = Math.round($el.scrollLeft / $el.clientWidth)">
@@ -84,7 +84,7 @@
                             @if ($gallery->count() > 1)
                                 <button type="button" @click="go(active - 1)" class="absolute top-1/2 left-4 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-lift backdrop-blur transition hover:scale-105" aria-label="Previous photo"><x-heroicon-m-chevron-left class="size-5" /></button>
                                 <button type="button" @click="go(active + 1)" class="absolute top-1/2 right-4 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 shadow-lift backdrop-blur transition hover:scale-105" aria-label="Next photo"><x-heroicon-m-chevron-right class="size-5" /></button>
-                                <span class="absolute right-4 bottom-4 chip bg-ink-950/70 text-white backdrop-blur" x-text="(active + 1) + ' / ' + count"></span>
+                                <span class="absolute right-4 bottom-4 chip bg-navy-900/70 text-white backdrop-blur" x-text="(active + 1) + ' / ' + count"></span>
                             @endif
                         @else
                             <div class="flex aspect-[3/2] items-center justify-center p-10 sm:p-16">
