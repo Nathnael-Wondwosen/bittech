@@ -1,7 +1,21 @@
 <?php
 
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\PageController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [PageController::class, 'home'])->name('home');
+Route::get('/services', [PageController::class, 'services'])->name('services');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+
+Route::get('/vehicles', [VehicleController::class, 'index'])->name('vehicles.index');
+Route::get('/vehicles/{vehicle:slug}', [VehicleController::class, 'show'])->name('vehicles.show');
+
+// Signed link: only the customer who just booked can see their booking summary.
+Route::get('/booking/{booking:reference}/confirmed', [BookingController::class, 'confirmed'])
+    ->middleware('signed')
+    ->name('booking.confirmed');
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');

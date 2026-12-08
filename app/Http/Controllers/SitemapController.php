@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Vehicle;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Cache;
+
+class SitemapController extends Controller
+{
+    public function __invoke(): Response
+    {
+        $xml = Cache::remember('sitemap.xml', 3600, function () {
+            $urls = [
+                ['loc' => route('home'), 'priority' => '1.0'],
+                ['loc' => route('vehicles.index'), 'priority' => '0.9'],
+                ['loc' => route('services'), 'priority' => '0.7'],
+                ['loc' => route('contact'), 'priority' => '0.6'],
+            ];
+
+            Vehicle::published()->get(['id', 'slug', 'updated_at'])->each(function (Vehicle $v) use (&$urls) {
+                $urls[] = ['loc' => route('vehicles.show', $v), 'priority' => '0.8', 'lastmod' => $v->updated_at?->toAtomString()];
+            });
+
+            return view('sitemap', ['urls' => $urls])->render();
+        });
+
+        return response($xml, 200, ['Content-Type' => 'application/xml']);
+    }
+}

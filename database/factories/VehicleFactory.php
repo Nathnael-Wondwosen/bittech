@@ -16,7 +16,7 @@ class VehicleFactory extends Factory
     public function definition(): array
     {
         return [
-            'vehicle_category_id' => VehicleCategory::query()->value('id')
+            'vehicle_category_id' => VehicleCategory::query()->orderBy('id')->value('id')
                 ?? VehicleCategory::create(['name' => 'SUV', 'slug' => 'suv'])->id,
             'make' => fake()->randomElement(['Toyota', 'Hyundai', 'Nissan', 'Isuzu']),
             'model' => fake()->unique()->bothify('Model ??-##'),

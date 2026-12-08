@@ -1,11 +1,234 @@
+@import '@fontsource-variable/plus-jakarta-sans';
 @import 'tailwindcss';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/livewire/src/Features/SupportPagination/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+@source '../../app/Livewire/**/*.php';
+@source '../../app/View/**/*.php';
 
+/* ------------------------------------------------------------------ Design tokens */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+    /* Brand blue */
+    --color-brand-50: #eef4ff;
+    --color-brand-100: #dae6ff;
+    --color-brand-200: #bdd3ff;
+    --color-brand-300: #90b6fd;
+    --color-brand-400: #5c8ffa;
+    --color-brand-500: #3768f5;
+    --color-brand-600: #2149ea;
+    --color-brand-700: #1a37d7;
+    --color-brand-800: #1c2fae;
+    --color-brand-900: #1d2e89;
+    --color-brand-950: #161e53;
+
+    /* Deep navy for text and dark sections */
+    --color-ink-50: #f4f6fb;
+    --color-ink-100: #e8ecf5;
+    --color-ink-200: #cdd5e6;
+    --color-ink-300: #a3b0cb;
+    --color-ink-400: #7385a9;
+    --color-ink-500: #52658c;
+    --color-ink-600: #3f5073;
+    --color-ink-700: #33415e;
+    --color-ink-800: #1f2943;
+    --color-ink-900: #121a30;
+    --color-ink-950: #0a1022;
+
+    --radius-4xl: 2rem;
+
+    --shadow-soft: 0 1px 2px rgb(10 16 34 / 0.04), 0 8px 24px -8px rgb(10 16 34 / 0.10);
+    --shadow-lift: 0 2px 4px rgb(10 16 34 / 0.04), 0 24px 48px -16px rgb(10 16 34 / 0.18);
+    --shadow-glow: 0 10px 30px -10px rgb(33 73 234 / 0.55);
+
+    --animate-float: float 6s ease-in-out infinite;
+    --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    @keyframes fade-up {
+        from { opacity: 0; transform: translateY(18px); }
+        to { opacity: 1; transform: none; }
+    }
+}
+
+/* ------------------------------------------------------------------ Base */
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-tap-highlight-color: transparent;
+        text-rendering: optimizeLegibility;
+    }
+
+    body {
+        @apply bg-white font-sans text-ink-800 antialiased;
+    }
+
+    ::selection {
+        @apply bg-brand-600 text-white;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-2 outline-brand-500;
+    }
+
+    input[type='date']::-webkit-calendar-picker-indicator {
+        opacity: 0.55;
+        cursor: pointer;
+    }
+}
+
+/* ------------------------------------------------------------------ Components */
+@layer components {
+    .container-x {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    /* Buttons */
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold whitespace-nowrap
+            transition duration-200 ease-out select-none
+            disabled:pointer-events-none disabled:opacity-60 active:scale-[0.98];
+    }
+    .btn-lg {
+        @apply px-6 py-3.5 text-base;
+    }
+    .btn-sm {
+        @apply rounded-lg px-3.5 py-2 text-sm;
+    }
+    .btn-primary {
+        @apply bg-brand-600 text-white shadow-glow hover:bg-brand-700 hover:-translate-y-0.5;
+    }
+    .btn-dark {
+        @apply bg-ink-950 text-white hover:bg-ink-800 hover:-translate-y-0.5;
+    }
+    .btn-light {
+        @apply bg-white text-ink-900 ring-1 ring-ink-200 hover:ring-ink-300 hover:bg-ink-50;
+    }
+    .btn-ghost {
+        @apply text-ink-700 hover:bg-ink-100 hover:text-ink-950;
+    }
+    .btn-whatsapp {
+        @apply bg-[#25D366] text-white hover:bg-[#1ebe5b] hover:-translate-y-0.5;
+    }
+
+    /* Forms */
+    .label {
+        @apply mb-1.5 block text-sm font-semibold text-ink-800;
+    }
+    .input {
+        @apply block w-full rounded-xl border-0 bg-white px-4 py-3 text-[15px] text-ink-900 ring-1 ring-ink-200
+            placeholder:text-ink-400 transition
+            hover:ring-ink-300 focus:ring-2 focus:ring-brand-500 focus:outline-none;
+    }
+    .input-error {
+        @apply ring-red-400 focus:ring-red-500;
+    }
+    .field-error {
+        @apply mt-1.5 flex items-center gap-1 text-sm text-red-600;
+    }
+
+    /* Surfaces */
+    .card {
+        @apply rounded-3xl bg-white ring-1 ring-ink-100 shadow-soft;
+    }
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold;
+    }
+    .eyebrow {
+        @apply inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1.5 text-xs font-bold tracking-wider text-brand-700 uppercase;
+    }
+    .section {
+        @apply py-16 sm:py-20 lg:py-28;
+    }
+    .h-display {
+        @apply text-4xl leading-[1.05] font-extrabold tracking-tight text-ink-950 sm:text-5xl lg:text-6xl;
+    }
+    .h-section {
+        @apply text-3xl leading-tight font-extrabold tracking-tight text-ink-950 sm:text-4xl;
+    }
+
+    /* Rich text from the admin (sanitised server-side) */
+    .prose-content {
+        @apply space-y-4 leading-relaxed text-ink-600;
+    }
+    .prose-content h2,
+    .prose-content h3 {
+        @apply pt-2 text-lg font-bold text-ink-900;
+    }
+    .prose-content ul {
+        @apply list-disc space-y-1 pl-5;
+    }
+    .prose-content ol {
+        @apply list-decimal space-y-1 pl-5;
+    }
+    .prose-content a {
+        @apply font-semibold text-brand-700 underline underline-offset-2;
+    }
+}
+
+/* ------------------------------------------------------------------ Utilities */
+@layer utilities {
+    .bg-grid {
+        background-image:
+            linear-gradient(to right, rgb(10 16 34 / 0.05) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(10 16 34 / 0.05) 1px, transparent 1px);
+        background-size: 44px 44px;
+    }
+    .bg-grid-light {
+        background-image:
+            linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+        background-size: 44px 44px;
+    }
+    .mask-fade-b {
+        mask-image: linear-gradient(to bottom, black 55%, transparent);
+    }
+    .no-scrollbar {
+        scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+/* ------------------------------------------------------------------ Scroll reveal (see app.js) */
+/* Only hidden once JS has confirmed it can reveal them — content is never lost if JS fails. */
+.js-reveal [data-reveal] {
+    transition:
+        opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+.js-reveal [data-reveal]:not(.is-visible) {
+    opacity: 0;
+    transform: translateY(22px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }
