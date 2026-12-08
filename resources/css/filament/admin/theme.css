@@ -1,0 +1,63 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/* Compile Tailwind classes used by our own admin pages, widgets and the shared logo. */
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/components/logo.blade.php';
+
+/* BitTech palette for custom admin views (fleet calendar, dashboard header, checklist). */
+@theme {
+    --color-navy-50: #f1f5fb;
+    --color-navy-100: #e2e9f6;
+    --color-navy-200: #c6d3ec;
+    --color-navy-300: #9db2dc;
+    --color-navy-400: #6d89c6;
+    --color-navy-500: #4b69af;
+    --color-navy-600: #3a5393;
+    --color-navy-700: #2c4580;
+    --color-navy-800: #1f3567;
+    --color-navy-900: #182a55;
+    --color-navy-950: #0f1b38;
+    --color-brand-50: #fff1f1;
+    --color-brand-100: #ffe0e0;
+    --color-brand-500: #f2363b;
+    --color-brand-600: #e31e24;
+    --color-brand-700: #bf151b;
+}
+
+/* ---- Overall feel: soft tinted canvas, rounder cards, branded sidebar --------------------- */
+:root:not(.dark) .fi-body {
+    background-color: #f4f6fb;
+}
+
+.fi-section,
+.fi-wi-stats-overview-stat,
+.fi-ta-ctn {
+    border-radius: 1rem;
+}
+
+:root:not(.dark) .fi-sidebar {
+    background-color: #ffffff;
+    box-shadow: 1px 0 0 rgb(15 27 56 / 0.06);
+}
+
+.fi-sidebar-group-label {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+}
+
+/* Stat cards: brand-coloured top accent */
+.fi-wi-stats-overview-stat {
+    position: relative;
+    overflow: hidden;
+}
+.fi-wi-stats-overview-stat::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, #e31e24, #1f3567);
+    opacity: 0.85;
+}

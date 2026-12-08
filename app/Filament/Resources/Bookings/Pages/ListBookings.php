@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Bookings\Pages;
 
 use App\Enums\BookingStatus;
+use App\Filament\Resources\Bookings\BookingExport;
 use App\Filament\Resources\Bookings\BookingResource;
 use App\Models\Booking;
 use Filament\Actions\CreateAction;
@@ -17,6 +18,7 @@ class ListBookings extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            BookingExport::action(),
             CreateAction::make()->label('New booking'),
         ];
     }

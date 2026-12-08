@@ -8,11 +8,13 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets\AccountWidget;
+use App\Filament\Pages\Dashboard;
+use Filament\FontProviders\LocalFontProvider;
+use Filament\Support\Enums\Width;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -35,13 +37,23 @@ class AdminPanelProvider extends PanelProvider
                 // Optional two-step login with an authenticator app; set up under Profile.
                 AppAuthentication::make()->brandName('Bittech Admin')->recoverable(),
             ])
-            ->brandName('Bittech Admin')
+            ->brandName('BitTech Admin')
+            ->brandLogo(fn () => view('filament.brand'))
+            ->brandLogoHeight('2.6rem')
+            ->favicon(asset('favicon.svg'))
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
             ->colors([
                 'primary' => Color::hex('#e31e24'), // BitTech red
                 'gray' => Color::Slate,
+                'info' => Color::hex('#1f3567'),     // BitTech navy
             ])
             ->spa()                   // faster navigation between admin pages
             ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('17rem')
+            ->maxContentWidth(Width::Full)
+            ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.view-site-link'))
             ->navigationGroups([
                 NavigationGroup::make('Rentals'),
                 NavigationGroup::make('Fleet'),
@@ -54,9 +66,7 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            ->widgets([])
             ->middleware([
                 DisableBladeIconComponents::class,
                 EncryptCookies::class,

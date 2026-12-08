@@ -5,6 +5,9 @@ namespace App\Filament\Pages;
 use App\Models\Setting;
 use BackedEnum;
 use App\Support\LegalText;
+use App\Support\SiteCache;
+use Filament\Actions\Action;
+use Illuminate\Support\Facades\Cache;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -189,6 +192,29 @@ class ManageSettings extends Page
                         ]),
                 ]),
             ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('viewWebsite')
+                ->label('View website')
+                ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                ->color('gray')
+                ->url(route('home'), shouldOpenInNewTab: true),
+            Action::make('refreshCache')
+                ->label('Refresh website cache')
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->color('gray')
+                ->requiresConfirmation()
+                ->modalDescription('The website caches pages for speed and refreshes them automatically when you save changes. Use this if something still looks out of date.')
+                ->action(function () {
+                    SiteCache::flush();
+                    Cache::forget(Setting::CACHE_KEY);
+
+                    Notification::make()->success()->title('Website cache refreshed')->send();
+                }),
+        ];
     }
 
     public function save(): void

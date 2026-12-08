@@ -13,11 +13,11 @@ use Illuminate\Database\Eloquent\Builder;
 /** Cars going out (confirmed pickups) and coming back (returns) in the next 3 days. */
 class UpcomingMovements extends TableWidget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 5;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = ['md' => 2, 'xl' => 2];
 
-    protected static ?string $heading = 'Pickups & returns — next 3 days';
+    protected static ?string $heading = 'Pickups and returns, next 3 days';
 
     public function table(Table $table): Table
     {

@@ -7,55 +7,109 @@ use App\Enums\VehicleStatus;
 use App\Filament\Resources\Bookings\BookingResource;
 use App\Filament\Resources\Messages\MessageResource;
 use App\Filament\Resources\Vehicles\VehicleResource;
+use App\Filament\Support\DashboardPeriod;
 use App\Models\Booking;
 use App\Models\Message;
 use App\Models\Vehicle;
 use Filament\Support\Icons\Heroicon;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Illuminate\Support\Number;
 
+/** Key numbers for the selected period, each compared with the period before it. */
 class RentalStatsOverview extends StatsOverviewWidget
 {
+    use InteractsWithPageFilters;
+
     protected static ?int $sort = 1;
 
     protected ?string $pollingInterval = '60s';
 
+    protected int|string|array $columnSpan = 'full';
+
+    protected function getColumns(): int|array
+    {
+        return ['md' => 3, 'xl' => 6];
+    }
+
     protected function getStats(): array
     {
-        $pending = Booking::where('status', BookingStatus::Pending)->count();
-        $onRent = Booking::where('status', BookingStatus::Active)->count();
+        $period = DashboardPeriod::fromFilters($this->pageFilters);
 
+        // --- Revenue (booking value by pickup date) -----------------------------------------
+        $revenueRows = Booking::query()
+            ->whereIn('status', DashboardPeriod::EARNING)
+            ->whereBetween('pickup_date', [$period->start->toDateString(), $period->end->toDateString()])
+            ->get(['pickup_date', 'total']);
+        $revenue = (float) $revenueRows->sum('total');
+        $revenueBefore = DashboardPeriod::revenueBetween($period->previousStart, $period->previousEnd);
+
+        // --- Booking requests received ---------------------------------------------------------
+        $requests = DashboardPeriod::bookingsBetween($period->start, $period->end)->get(['created_at', 'status']);
+        $requestsBefore = DashboardPeriod::bookingsBetween($period->previousStart, $period->previousEnd)->count();
+        $cancelled = $requests->where('status', BookingStatus::Cancelled)->count();
+
+        // --- Fleet use today -----------------------------------------------------------------
         $fleet = Vehicle::published()->forRent()->count();
-        $available = Vehicle::published()->forRent()->where('status', VehicleStatus::Available)->count();
+        $onRent = Vehicle::published()->forRent()->where('status', VehicleStatus::Rented)->count();
+        $maintenance = Vehicle::published()->forRent()->where('status', VehicleStatus::Maintenance)->count();
+        $utilisation = $fleet ? round($onRent / $fleet * 100) : 0;
 
+        // --- Needs attention -----------------------------------------------------------------
+        $pending = Booking::where('status', BookingStatus::Pending)->orderBy('created_at')->get(['created_at']);
         $unread = Message::unread()->count();
-
-        $monthRevenue = (float) Booking::query()
-            ->whereIn('status', [BookingStatus::Confirmed, BookingStatus::Active, BookingStatus::Completed])
-            ->whereBetween('pickup_date', [now()->startOfMonth(), now()->endOfMonth()])
-            ->sum('total');
+        $average = $revenueRows->count() ? $revenue / $revenueRows->count() : 0;
 
         return [
-            Stat::make('Pending requests', $pending)
-                ->description($pending ? 'Waiting for your confirmation' : 'All caught up')
-                ->descriptionIcon(Heroicon::OutlinedClock)
-                ->color($pending ? 'warning' : 'success')
-                ->url(BookingResource::getUrl('index', ['tab' => 'pending'])),
-            Stat::make('Cars on rent', $onRent)
-                ->description("{$available} of {$fleet} available now")
+            $this->trend(
+                Stat::make('Revenue', Number::abbreviate($revenue, maxPrecision: 1).' ETB'),
+                DashboardPeriod::change($revenue, $revenueBefore),
+            )
+                ->chart($period->buckets($revenueRows->map(fn ($b) => [$b->pickup_date, $b->total])))
+                ->url(BookingResource::getUrl('index')),
+
+            $this->trend(
+                Stat::make('Booking requests', $requests->count()),
+                DashboardPeriod::change($requests->count(), $requestsBefore),
+            )
+                ->chart($period->buckets($requests->map(fn ($b) => [$b->created_at, 1])))
+                ->url(BookingResource::getUrl('index')),
+
+            Stat::make('Average booking', Number::format($average, maxPrecision: 0).' ETB')
+                ->description($cancelled ? "{$cancelled} cancelled in period" : 'No cancellations')
+                ->descriptionIcon($cancelled ? Heroicon::OutlinedXCircle : Heroicon::OutlinedCheckCircle)
+                ->color($cancelled ? 'warning' : 'success'),
+
+            Stat::make('Fleet in use', $utilisation.'%')
+                ->description("{$onRent} on rent · ".($fleet - $onRent - $maintenance).' free'.($maintenance ? " · {$maintenance} in service" : ''))
                 ->descriptionIcon(Heroicon::OutlinedKey)
-                ->color('primary')
+                ->color($utilisation >= 70 ? 'success' : 'primary')
                 ->url(VehicleResource::getUrl('index')),
-            Stat::make('Bookings value this month', Number::format($monthRevenue).' ETB')
-                ->description('Confirmed, on rent and completed')
-                ->descriptionIcon(Heroicon::OutlinedBanknotes)
-                ->color('success'),
+
+            Stat::make('Pending requests', $pending->count())
+                ->description($pending->isEmpty() ? 'All caught up' : 'Oldest waiting '.$pending->first()->created_at->diffForHumans(short: true, syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE))
+                ->descriptionIcon(Heroicon::OutlinedClock)
+                ->color($pending->isEmpty() ? 'success' : 'warning')
+                ->url(BookingResource::getUrl('index', ['tab' => 'pending'])),
+
             Stat::make('Unread messages', $unread)
                 ->description($unread ? 'Reply soon' : 'Inbox clear')
                 ->descriptionIcon(Heroicon::OutlinedInbox)
                 ->color($unread ? 'danger' : 'gray')
                 ->url(MessageResource::getUrl('index')),
         ];
+    }
+
+    private function trend(Stat $stat, ?float $change): Stat
+    {
+        if ($change === null) {
+            return $stat->description('No data for previous period')->color('gray');
+        }
+
+        return $stat
+            ->description(($change >= 0 ? '+' : '').$change.'% vs previous period')
+            ->descriptionIcon($change >= 0 ? Heroicon::ArrowTrendingUp : Heroicon::ArrowTrendingDown)
+            ->color($change >= 0 ? 'success' : 'danger');
     }
 }

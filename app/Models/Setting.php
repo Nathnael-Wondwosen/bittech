@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Cache;
  */
 class Setting extends Model
 {
+    use LogsActivity;
+
     public const CACHE_KEY = 'settings.all';
 
     protected $fillable = ['key', 'value'];
