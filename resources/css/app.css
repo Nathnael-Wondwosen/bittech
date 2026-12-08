@@ -226,10 +226,19 @@
         background-size: 44px 44px;
     }
     /* Red → navy sweep used by the hero and inner page headers */
+    /* Calm deep-navy hero; red is used only for accents (buttons, rule). */
     .bg-hero {
+        background-color: #0d1730;
         background-image:
-            radial-gradient(60% 80% at 8% 20%, rgb(255 255 255 / 0.10), transparent 60%),
-            linear-gradient(112deg, #b3141a 0%, #e31e24 22%, #8e1b3d 44%, #2a3d78 66%, #182a55 84%, #0f1b38 100%);
+            radial-gradient(55% 75% at 78% 55%, rgb(54 82 156 / 0.45), transparent 70%),
+            radial-gradient(35% 45% at 100% 100%, rgb(227 30 36 / 0.16), transparent 70%),
+            linear-gradient(180deg, #13244b 0%, #0d1730 100%);
+    }
+    /* Over a photo: solid enough on the left for text, opening up towards the cars. */
+    .hero-photo-shade {
+        background-image:
+            linear-gradient(90deg, rgb(10 18 40 / 0.94) 0%, rgb(10 18 40 / 0.82) 38%, rgb(10 18 40 / 0.35) 68%, rgb(10 18 40 / 0.15) 100%),
+            linear-gradient(0deg, rgb(10 18 40 / 0.55) 0%, transparent 35%);
     }
     .bg-navy-band {
         background-image:

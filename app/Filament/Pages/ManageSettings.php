@@ -130,11 +130,13 @@ class ManageSettings extends Page
                             Textarea::make('hero_subtitle')->label('Sub-headline')->rows(2)->maxLength(240),
                             TextInput::make('tagline')->maxLength(120),
                             FileUpload::make('hero_image')
-                                ->label('Hero image (cars)')
-                                ->helperText('Shown on the left of the home page banner. Best: a PNG of one or two cars with a transparent background, about 1400 px wide. Leave empty to show the featured car.')
+                                ->label('Hero photo')
+                                ->helperText('Full-width background of the home page banner. Use a wide landscape photo of your cars (at least 1920 × 1080), with the cars on the right half: the left side is darkened for the text. Leave empty to show the featured car on a plain navy background.')
                                 ->image()
+                                ->imageEditor()
+                                ->imageEditorAspectRatios(['16:9'])
                                 ->disk('public')->directory('site')->visibility('public')
-                                ->maxSize(3072)
+                                ->maxSize(5120)
                                 ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg']),
                             FileUpload::make('about_image')
                                 ->label('About section image')

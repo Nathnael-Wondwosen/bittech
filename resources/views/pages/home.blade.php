@@ -51,54 +51,73 @@
     </x-slot:head>
 
     {{-- ================================================================ HERO --}}
-    <section class="relative overflow-hidden bg-hero text-white">
-        <div class="pointer-events-none absolute inset-0 bg-grid-light opacity-40 mask-fade-b"></div>
-
-        @if ($social)
-            <div class="container-x relative hidden pt-6 lg:block">
-                <div class="flex items-center gap-3 text-xs font-semibold text-white/80">
-                    Follow us
-                    @foreach ($social as $network => $url)
-                        <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($network) }}"
-                           class="flex size-7 items-center justify-center rounded-full bg-white/15 text-[10px] font-bold uppercase ring-1 ring-white/20 transition hover:bg-white hover:text-brand-600">{{ substr($network, 0, 2) }}</a>
-                    @endforeach
-                </div>
-            </div>
+    <section @class(['relative overflow-hidden text-white', 'bg-hero' => ! $heroImage, 'bg-navy-950' => $heroImage])>
+        @if ($heroImage)
+            {{-- Real photo, uploaded under Website settings → Home page → Hero photo --}}
+            <img src="{{ $heroImage }}" alt="" fetchpriority="high" decoding="async"
+                 class="absolute inset-0 size-full object-cover object-[70%_center]">
+            <div class="hero-photo-shade absolute inset-0"></div>
+        @else
+            <div class="pointer-events-none absolute inset-0 bg-grid-light opacity-[0.12] mask-fade-b"></div>
         @endif
 
-        <div class="container-x relative grid items-center gap-10 pt-10 pb-28 sm:pb-32 lg:grid-cols-2 lg:gap-6 lg:pt-12 lg:pb-40">
-            {{-- Cars --}}
-            <x-car-visual :image="$heroImage" :vehicle="$heroVehicle" pair eager
-                          class="order-2 mx-auto w-full max-w-xl animate-fade-up [animation-delay:200ms] lg:order-1 lg:-ml-6 lg:max-w-none" />
-
+        <div @class([
+            'container-x relative grid items-center gap-12 pt-14 pb-28 sm:pb-32 lg:pt-20 lg:pb-40',
+            'lg:grid-cols-[1.05fr_1fr]' => ! $heroImage,
+            'min-h-[560px] lg:min-h-[640px]' => $heroImage,
+        ])>
             {{-- Copy --}}
-            <div class="order-1 text-center lg:order-2 lg:pl-6">
-                <p class="animate-fade-up text-sm font-semibold tracking-[0.35em] text-white/90 uppercase sm:text-base">Welcome to</p>
-                <h1 class="mt-2 animate-fade-up text-4xl leading-[1.02] font-extrabold tracking-tight uppercase [animation-delay:60ms] sm:text-5xl xl:text-6xl">
+            <div class="max-w-xl text-center lg:text-left">
+                <p class="inline-flex animate-fade-up items-center gap-3 text-xs font-bold tracking-[0.3em] text-white/75 uppercase sm:text-sm">
+                    <span class="h-0.5 w-8 rounded-full bg-brand-500"></span>Welcome to
+                </p>
+                <h1 class="mt-4 animate-fade-up text-4xl leading-[1.05] font-extrabold tracking-tight [animation-delay:60ms] sm:text-5xl xl:text-[3.6rem]">
                     {{ setting('hero_title', 'BitTech Car Rental') }}
                 </h1>
                 @if ($script = setting('hero_script'))
-                    <p class="mt-1 animate-fade-up font-script text-4xl font-bold text-gold-300 [animation-delay:120ms] sm:text-5xl">{{ $script }}</p>
+                    <p class="mt-2 animate-fade-up font-script text-3xl font-bold text-gold-300 [animation-delay:120ms] sm:text-4xl">{{ $script }}</p>
                 @endif
-                <p class="mx-auto mt-4 max-w-md animate-fade-up text-sm leading-relaxed text-white/85 [animation-delay:160ms] sm:text-[15px]">
+                <p class="mx-auto mt-5 max-w-lg animate-fade-up text-base leading-relaxed text-white/75 [animation-delay:160ms] lg:mx-0">
                     {{ setting('hero_subtitle') }}
                 </p>
 
-                <ul class="mx-auto mt-6 grid w-max animate-fade-up gap-2 text-left text-sm text-white/90 [animation-delay:200ms]">
-                    @foreach (['Car rental, self-drive', 'Car rental with driver', 'Weekly & monthly rates', 'Vehicles for sale'] as $line)
-                        <li class="flex items-center gap-2.5"><span class="size-2.5 rounded-full border-2 border-white/90"></span>{{ $line }}</li>
+                <ul class="mt-7 flex animate-fade-up flex-wrap justify-center gap-2 text-sm text-white/90 [animation-delay:200ms] lg:justify-start">
+                    @foreach (['Self-drive', 'With driver', 'Weekly & monthly rates', 'Vehicles for sale'] as $line)
+                        <li class="inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3.5 py-1.5 ring-1 ring-white/15 backdrop-blur-sm">
+                            <x-heroicon-s-check-circle class="size-4 text-brand-400" />{{ $line }}
+                        </li>
                     @endforeach
                 </ul>
 
-                <div class="mt-8 flex animate-fade-up flex-wrap justify-center gap-3 [animation-delay:240ms]">
-                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg ring-2 ring-white/20">Booking Now</a>
+                <div class="mt-9 flex animate-fade-up flex-wrap justify-center gap-3 [animation-delay:240ms] lg:justify-start">
+                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
+                        Book a car <x-heroicon-m-arrow-right class="size-5" />
+                    </a>
                     @if ($phone)
-                        <a href="{{ tel_href($phone) }}" class="btn btn-lg bg-white/10 text-white ring-1 ring-white/40 hover:bg-white/20">
+                        <a href="{{ tel_href($phone) }}" class="btn btn-lg bg-white/[0.06] text-white ring-1 ring-white/25 backdrop-blur-sm hover:bg-white/15">
                             <x-heroicon-o-phone class="size-5" /> {{ $phone }}
                         </a>
                     @endif
                 </div>
+
+                @if ($social)
+                    <div class="mt-8 hidden items-center gap-3 text-xs font-semibold text-white/60 lg:flex">
+                        Follow us
+                        @foreach ($social as $network => $url)
+                            <a href="{{ $url }}" target="_blank" rel="noopener" aria-label="{{ ucfirst($network) }}"
+                               class="flex size-7 items-center justify-center rounded-full bg-white/10 text-[10px] font-bold uppercase ring-1 ring-white/20 transition hover:bg-white hover:text-brand-600">{{ substr($network, 0, 2) }}</a>
+                        @endforeach
+                    </div>
+                @endif
             </div>
+
+            {{-- Cars (only without a photo) --}}
+            @unless ($heroImage)
+                <div class="relative animate-fade-up [animation-delay:200ms]">
+                    <div class="absolute inset-x-6 bottom-6 h-1/2 rounded-full bg-navy-500/30 blur-3xl"></div>
+                    <x-car-visual :vehicle="$heroVehicle" pair eager class="relative mx-auto w-full max-w-xl lg:max-w-none" />
+                </div>
+            @endunless
         </div>
 
         {{-- White sweep --}}
