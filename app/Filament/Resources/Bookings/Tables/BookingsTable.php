@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Filament\Resources\Bookings\Tables;
+
+use App\Enums\BookingStatus;
+use App\Filament\Resources\Bookings\BookingStatusActions;
+use App\Models\Booking;
+use Filament\Actions\ActionGroup;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+
+class BookingsTable
+{
+    public static function configure(Table $table): Table
+    {
+        return $table
+            ->defaultSort('created_at', 'desc')
+            ->columns([
+                TextColumn::make('reference')
+                    ->searchable()
+                    ->copyable()
+                    ->weight('medium'),
+                TextColumn::make('customer_name')
+                    ->label('Customer')
+                    ->description(fn (Booking $record) => $record->customer_phone)
+                    ->searchable(['customer_name', 'customer_phone', 'customer_email']),
+                TextColumn::make('vehicle.model')
+                    ->label('Vehicle')
+                    ->formatStateUsing(fn (Booking $record) => $record->vehicle?->name),
+                TextColumn::make('pickup_date')
+                    ->label('Dates')
+                    ->formatStateUsing(fn (Booking $record) => $record->pickup_date->format('M j').' → '.$record->return_date->format('M j, Y'))
+                    ->description(fn (Booking $record) => $record->days.' day(s)')
+                    ->sortable(),
+                IconColumn::make('with_driver')
+                    ->label('Driver')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-user')
+                    ->falseIcon('heroicon-o-minus')
+                    ->toggleable(),
+                TextColumn::make('total')
+                    ->money('ETB')
+                    ->sortable(),
+                TextColumn::make('status')
+                    ->badge(),
+                TextColumn::make('created_at')
+                    ->label('Requested')
+                    ->since()
+                    ->sortable()
+                    ->toggleable(),
+            ])
+            ->filters([
+                SelectFilter::make('status')
+                    ->options(BookingStatus::class)
+                    ->multiple(),
+                SelectFilter::make('vehicle_id')
+                    ->label('Vehicle')
+                    ->relationship('vehicle', 'model')
+                    ->searchable()
+                    ->preload(),
+                Filter::make('dates')
+                    ->schema([
+                        DatePicker::make('from')->label('Rental on or after'),
+                        DatePicker::make('until')->label('Rental on or before'),
+                    ])
+                    ->query(fn (Builder $query, array $data) => $query
+                        ->when($data['from'] ?? null, fn (Builder $q, $d) => $q->whereDate('return_date', '>=', $d))
+                        ->when($data['until'] ?? null, fn (Builder $q, $d) => $q->whereDate('pickup_date', '<=', $d))),
+            ])
+            ->recordActions([
+                ActionGroup::make([
+                    ViewAction::make(),
+                    ...BookingStatusActions::make(),
+                    EditAction::make(),
+                ]),
+            ])
+            ->recordUrl(fn (Booking $record) => route('filament.admin.resources.bookings.view', $record));
+    }
+}

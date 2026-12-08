@@ -8,7 +8,6 @@ use App\Models\Booking;
 use App\Models\Vehicle;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * Creates a pending booking request.
