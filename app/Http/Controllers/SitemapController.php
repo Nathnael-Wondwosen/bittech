@@ -16,6 +16,8 @@ class SitemapController extends Controller
                 ['loc' => route('vehicles.index'), 'priority' => '0.9'],
                 ['loc' => route('services'), 'priority' => '0.7'],
                 ['loc' => route('contact'), 'priority' => '0.6'],
+                ['loc' => route('terms'), 'priority' => '0.3'],
+                ['loc' => route('privacy'), 'priority' => '0.3'],
             ];
 
             Vehicle::published()->get(['id', 'slug', 'updated_at'])->each(function (Vehicle $v) use (&$urls) {

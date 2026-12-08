@@ -69,7 +69,11 @@
 
         <div class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-8 text-xs text-ink-400 sm:flex-row sm:items-center sm:justify-between">
             <p>&copy; {{ date('Y') }} {{ setting('company_name') }}. All rights reserved.</p>
-            <p>Addis Ababa, Ethiopia</p>
+            <nav aria-label="Legal" class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <a href="{{ route('terms') }}" wire:navigate class="transition hover:text-white">Rental terms</a>
+                <a href="{{ route('privacy') }}" wire:navigate class="transition hover:text-white">Privacy policy</a>
+                <span>Addis Ababa, Ethiopia</span>
+            </nav>
         </div>
     </div>
 </footer>

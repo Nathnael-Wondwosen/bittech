@@ -4,7 +4,9 @@ namespace App\Filament\Pages;
 
 use App\Models\Setting;
 use BackedEnum;
+use App\Support\LegalText;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -39,8 +41,10 @@ class ManageSettings extends Page
     private const KEYS = [
         'company_name', 'registration_no', 'tagline', 'hero_title', 'hero_subtitle',
         'phone', 'whatsapp', 'email', 'address', 'opening_hours', 'map_latitude', 'map_longitude',
-        'about', 'vision', 'mission', 'booking_notice', 'social',
+        'about', 'vision', 'mission', 'booking_notice', 'social', 'terms', 'privacy',
     ];
+
+    private const LEGAL_TOOLBAR = [['bold', 'italic', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList'], ['undo', 'redo']];
 
     /** @var array<string, mixed> */
     public ?array $data = [];
@@ -52,7 +56,11 @@ class ManageSettings extends Page
 
     public function mount(): void
     {
-        $this->form->fill(array_intersect_key(Setting::allCached(), array_flip(self::KEYS)));
+        $this->form->fill([
+            'terms' => LegalText::terms(),
+            'privacy' => LegalText::privacy(),
+            ...array_filter(array_intersect_key(Setting::allCached(), array_flip(self::KEYS)), fn ($v) => $v !== null),
+        ]);
     }
 
     public function form(Schema $schema): Schema
@@ -124,6 +132,20 @@ class ManageSettings extends Page
                             TextInput::make('social.telegram')->label('Telegram')->url()->maxLength(255),
                             TextInput::make('social.instagram')->label('Instagram')->url()->maxLength(255),
                             TextInput::make('social.linkedin')->label('LinkedIn')->url()->maxLength(255),
+                        ]),
+                    Tab::make('Legal')
+                        ->icon(Heroicon::OutlinedScale)
+                        ->schema([
+                            RichEditor::make('terms')
+                                ->label('Rental terms & conditions')
+                                ->helperText('Shown at /terms and linked from the booking form. Have this reviewed by your lawyer.')
+                                ->toolbarButtons(self::LEGAL_TOOLBAR)
+                                ->required(),
+                            RichEditor::make('privacy')
+                                ->label('Privacy policy')
+                                ->helperText('Shown at /privacy.')
+                                ->toolbarButtons(self::LEGAL_TOOLBAR)
+                                ->required(),
                         ]),
                 ]),
             ]);

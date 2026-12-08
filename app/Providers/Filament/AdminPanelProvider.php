@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -29,6 +30,11 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()                 // built-in login is rate limited (5 attempts / minute)
             ->profile(isSimple: false) // staff can change their own name & password
+            ->passwordReset()         // "Forgot password?" link (needs working e-mail)
+            ->multiFactorAuthentication([
+                // Optional two-step login with an authenticator app; set up under Profile.
+                AppAuthentication::make()->brandName('Bittech Admin')->recoverable(),
+            ])
             ->brandName('Bittech Admin')
             ->colors([
                 'primary' => Color::Blue,

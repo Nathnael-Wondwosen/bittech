@@ -173,7 +173,7 @@ class BookingForm extends Component
 
         $booking->setRelation('vehicle', $this->vehicle);
         Notify::office(new BookingRequested($booking));
-        Notify::email($booking->customer_email, new BookingReceived($booking));
+        Notify::customer($booking, new BookingReceived($booking));
 
         $this->redirect(URL::temporarySignedRoute('booking.confirmed', now()->addDays(7), ['booking' => $booking]), navigate: true);
     }

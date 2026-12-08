@@ -5,6 +5,8 @@ namespace App\Actions\Bookings;
 use App\Enums\BookingStatus;
 use App\Enums\VehicleStatus;
 use App\Models\Booking;
+use App\Notifications\BookingStatusChanged;
+use App\Support\Notify;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -21,7 +23,7 @@ class TransitionBooking
             throw new InvalidArgumentException("A {$booking->status->getLabel()} booking cannot be moved to {$to->getLabel()}.");
         }
 
-        return DB::transaction(function () use ($booking, $to, $note) {
+        $booking = DB::transaction(function () use ($booking, $to, $note) {
             $booking->status = $to;
 
             match ($to) {
@@ -57,5 +59,12 @@ class TransitionBooking
 
             return $booking;
         });
+
+        // Only after the change is committed: tell the customer (e-mail and/or SMS).
+        if (in_array($to, BookingStatusChanged::NOTIFIES, true)) {
+            Notify::customer($booking, new BookingStatusChanged($booking));
+        }
+
+        return $booking;
     }
 }

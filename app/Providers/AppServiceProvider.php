@@ -7,6 +7,10 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Support\SiteCache;
+use App\Support\Sms\LogSmsGateway;
+use App\Support\Sms\NullSmsGateway;
+use App\Support\Sms\SmsGateway;
+use InvalidArgumentException;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -20,7 +24,12 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(SmsGateway::class, fn () => match (config('services.sms.driver')) {
+            'null', null, '' => new NullSmsGateway,
+            'log' => new LogSmsGateway,
+            // 'provider' => new ProviderSmsGateway(config('services.sms.token'), config('services.sms.sender')),
+            default => throw new InvalidArgumentException('Unknown SMS_DRIVER: '.config('services.sms.driver')),
+        });
     }
 
     public function boot(): void

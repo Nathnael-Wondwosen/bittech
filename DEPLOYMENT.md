@@ -1,6 +1,9 @@
 # Deployment guide
 
-This guide assumes a Linux server (VPS or a cPanel host with SSH) running PHP-FPM and Nginx or Apache.
+This guide covers two setups:
+
+- **A server with SSH access** (VPS, or cPanel with Terminal/SSH): sections 1–4.
+- **cPanel without SSH or Node:** build a zip on your PC and upload it. See [Deploying on cPanel](#deploying-on-cpanel-zip-upload).
 
 ## 1. Server requirements
 
@@ -69,8 +72,8 @@ Then get a certificate with `sudo certbot --nginx -d your-domain.com -d www.your
 
 ## 3. After the first install
 
-1. Sign in at `https://your-domain.com/admin`, change the admin password (top-right menu → Profile) and remove `ADMIN_PASSWORD` from `.env`.
-2. **Website settings:** enter the real phone, WhatsApp, e-mail, address and map coordinates. The seeded values are placeholders.
+1. Sign in at `https://your-domain.com/admin`, change the admin password (top-right menu → Profile) and remove `ADMIN_PASSWORD` from `.env`. On the same Profile page, turn on **two-step login** (authenticator app such as Google Authenticator or Microsoft Authenticator) and keep the recovery codes somewhere safe. Recommend it to every staff member.
+2. **Website settings:** enter the real phone, WhatsApp, e-mail, address and map coordinates. The seeded values are placeholders. Under the **Legal** tab, review the Rental terms and Privacy policy. They are a plain-language starting point and should be checked by the company's lawyer.
 3. Add the real vehicles with photos, and a cover photo for each service.
 4. Create a staff account for each employee (Staff accounts). Don't share the admin login.
 5. Submit a test booking and a test contact message, and check that the e-mails arrive.
@@ -87,6 +90,48 @@ bash deploy/deploy.sh
 
 The script puts the site in maintenance mode, pulls the code, installs dependencies, builds assets, migrates and re-caches, then brings the site back up even if a step fails. It resets the code to `origin/main`, so never edit files directly on the server. Uploaded photos (`storage/app/public`) and `.env` are not touched.
 
+## Deploying on cPanel (zip upload)
+
+Use this when the host has no SSH or no Node.
+
+### On your PC: build the release
+
+Commit your changes, then run:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\build-release.ps1
+```
+
+This creates `releases\bittech-<date>-<commit>.zip`. It contains the committed code, production `vendor/`, compiled assets and the Filament assets. It never contains `.env`.
+
+### In cPanel: first install
+
+1. **PHP:** under *Select PHP Version* (or *MultiPHP Manager*), choose **8.2 or newer** and enable the extensions listed in section 1. Under *MultiPHP INI Editor*, set `upload_max_filesize 20M`, `post_max_size 25M`, `memory_limit 256M`.
+2. **Database:** in *MySQL Database Wizard*, create a database and a user with all privileges. cPanel adds a prefix to both names, e.g. `acct_bittech`, so note the full names.
+3. **Upload:** in *File Manager*, create a folder **outside** `public_html`, e.g. `/home/<account>/bittech`. Upload the zip there and choose *Extract*.
+4. **Point the domain at `public/`:** under *Domains*, set the document root to `/home/<account>/bittech/public`.
+   *If the host does not allow that:* extract the zip directly into `public_html` instead, then copy `deploy/cpanel-root.htaccess` to `public_html/.htaccess`. It sends every request into `public/`, so `.env` and the code can't be reached from the web.
+5. **`.env`:** copy `.env.example` to `.env` in File Manager and edit it as in section 2 (production values, database names from step 2). Leave `APP_KEY` empty for now.
+6. **Run the setup commands.** If the host has *Terminal*, run them there. Without one, use *Cron Jobs*: add a job set to every minute with the command below, wait about two minutes, check `storage/logs/setup.log`, then **delete the cron job**:
+
+   ```
+   cd /home/<account>/bittech && [ ! -f storage/setup.done ] && ( php artisan key:generate --force && php artisan migrate --force && php artisan db:seed --force && php artisan storage:link && php artisan optimize && touch storage/setup.done ) >> storage/logs/setup.log 2>&1
+   ```
+
+   (Use the full PHP path if needed, e.g. `/usr/local/bin/php` or `/opt/cpanel/ea-php82/root/usr/bin/php`. The host's docs list it.)
+   The `storage/setup.done` marker makes it run only once. A second run would create a new app key, which logs everyone out and breaks two-step login, and would reset the services text. Still, remove the cron job once it has run.
+7. **SSL:** under *SSL/TLS Status*, run AutoSSL for the domain.
+8. Continue with section 3, *After the first install*.
+
+> If `storage:link` fails because the host disables symlinks, ask support to create the link `public/storage → storage/app/public`. Without it, uploaded photos won't show.
+
+### Updating on cPanel
+
+1. Build a new zip on your PC.
+2. Put the site in maintenance mode: run `php artisan down` in Terminal or as a one-time cron job.
+3. Extract the new zip **over** the existing folder. Your `.env` and the uploaded photos in `storage/app/public` aren't in the zip, so they are kept.
+4. Run `php artisan migrate --force && php artisan optimize && php artisan up` in Terminal, or as a one-time cron job (remove it afterwards).
+
 ## 5. E-mail
 
 Booking requests, booking receipts and contact messages are sent to the e-mail address set under Website settings, and to the customer when they gave one. Use any SMTP provider (the company mail host, Gmail Workspace, Brevo, Mailgun and so on):
@@ -101,6 +146,20 @@ MAIL_FROM_ADDRESS="no-reply@your-domain.com"
 ```
 
 Then run `php artisan config:cache`. Set up SPF/DKIM for the sending domain so the e-mails don't land in spam.
+
+Working e-mail is also needed for the admin **Forgot password** link.
+
+### SMS to customers
+
+Customers get a text when their request is received, confirmed or cancelled. E-mail goes out too when they gave an address. Out of the box, `SMS_DRIVER=log` only writes these texts to `storage/logs`, which is useful for checking the wording. `SMS_DRIVER=null` turns SMS off.
+
+To send real texts, choose an SMS provider that delivers to Ethio Telecom and Safaricom Ethiopia numbers. Then:
+
+1. Create `app/Support/Sms/<Provider>SmsGateway.php` implementing `App\Support\Sms\SmsGateway`. It is a single `send($to, $message)` method that calls the provider's HTTP API. Numbers arrive already formatted as `+2519…`.
+2. Map it in `AppServiceProvider::register()` (there's a commented example line), e.g. `'provider' => new ProviderSmsGateway(...)`.
+3. Set `SMS_DRIVER=provider`, `SMS_TOKEN` and `SMS_SENDER` (the sender ID the provider approved) in `.env`, then run `php artisan config:cache`.
+
+A failed SMS is logged and never blocks a booking.
 
 ## 6. Backups
 

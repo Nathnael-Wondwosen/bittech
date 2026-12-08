@@ -50,6 +50,20 @@ class AdminPanelTest extends TestCase
         $this->get('/admin/login')->assertOk();
     }
 
+    public function test_forgot_password_page_renders(): void
+    {
+        $this->get('/admin/login')->assertSee('Forgot password');
+        $this->get('/admin/password-reset/request')->assertOk();
+    }
+
+    public function test_profile_offers_two_step_login(): void
+    {
+        $this->actingAs($this->user(UserRole::Staff)->fresh())
+            ->get('/admin/profile')
+            ->assertOk()
+            ->assertSee('Authenticator app');
+    }
+
     public function test_inactive_staff_cannot_enter_panel(): void
     {
         $this->actingAs($this->user(UserRole::Staff, active: false))

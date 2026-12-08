@@ -6,6 +6,7 @@ use App\Enums\VehicleStatus;
 use App\Models\Service;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
+use App\Support\LegalText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -44,6 +45,24 @@ class PageController extends Controller
     {
         return view('pages.services', [
             'services' => Service::active()->with('media')->get(),
+        ]);
+    }
+
+    public function terms(): View
+    {
+        return view('pages.legal', [
+            'title' => 'Rental Terms & Conditions',
+            'description' => 'Booking, payment, deposit, cancellation and vehicle-use terms for renting a car from '.setting('company_name').'.',
+            'body' => setting('terms') ?: LegalText::terms(),
+        ]);
+    }
+
+    public function privacy(): View
+    {
+        return view('pages.legal', [
+            'title' => 'Privacy Policy',
+            'description' => 'How '.setting('company_name').' collects, uses and protects your personal data.',
+            'body' => setting('privacy') ?: LegalText::privacy(),
         ]);
     }
 

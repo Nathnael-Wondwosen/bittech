@@ -1,0 +1,23 @@
+# FALLBACK ONLY: use when the host will not let you point the domain at the /public folder.
+# Upload the app into public_html, then rename this file to public_html/.htaccess.
+# Every request is sent into /public, so .env, vendor/, storage/ etc. are never reachable.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Let cPanel AutoSSL / Let's Encrypt validate the domain.
+    RewriteRule ^\.well-known/ - [L]
+
+    # Force HTTPS
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Belt and braces: never serve dotfiles from the project root.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

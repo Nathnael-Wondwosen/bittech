@@ -3,17 +3,23 @@
 namespace App\Notifications;
 
 use App\Models\Booking;
+use App\Notifications\Concerns\RoutesToCustomer;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** To the customer: we received your request. */
 class BookingReceived extends Notification
 {
+    use RoutesToCustomer;
+
     public function __construct(public Booking $booking) {}
 
-    public function via(object $notifiable): array
+    public function toSms(object $notifiable): string
     {
-        return ['mail'];
+        $b = $this->booking;
+
+        return "Bittech: we received your booking request {$b->reference} ({$b->vehicle->name}, "
+            .$b->pickup_date->format('M j').'-'.$b->return_date->format('M j').'). We will call you shortly to confirm. '.setting('phone');
     }
 
     public function toMail(object $notifiable): MailMessage

@@ -197,6 +197,11 @@
                     <span wire:loading.remove wire:target="submit">Request booking</span>
                     <span wire:loading wire:target="submit">Sending…</span>
                 </button>
+                <p class="text-center text-xs text-ink-500">
+                    By sending this request you agree to our
+                    <a href="{{ route('terms') }}" target="_blank" class="font-semibold text-ink-700 underline underline-offset-2 hover:text-brand-700">rental terms</a>
+                    and <a href="{{ route('privacy') }}" target="_blank" class="font-semibold text-ink-700 underline underline-offset-2 hover:text-brand-700">privacy policy</a>.
+                </p>
             </form>
         @endif
 

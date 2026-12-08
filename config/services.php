@@ -28,6 +28,16 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Customer text messages. Drivers: "log" (write to storage/logs), "null" (off).
+    | Add a provider by implementing App\Support\Sms\SmsGateway and mapping it in AppServiceProvider.
+    */
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'log'),
+        'sender' => env('SMS_SENDER'),
+        'token' => env('SMS_TOKEN'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

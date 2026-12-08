@@ -37,9 +37,17 @@ class PublicSiteTest extends TestCase
     {
         $vehicle = Vehicle::factory()->create();
 
-        foreach (['/', '/vehicles', '/vehicles?listing=sale', '/services', '/contact', '/sitemap.xml', '/vehicles/'.$vehicle->slug] as $url) {
+        foreach (['/', '/vehicles', '/vehicles?listing=sale', '/services', '/contact', '/terms', '/privacy', '/sitemap.xml', '/vehicles/'.$vehicle->slug] as $url) {
             $this->get($url)->assertOk();
         }
+    }
+
+    public function test_legal_pages_show_admin_text_sanitised(): void
+    {
+        \App\Models\Setting::put('terms', '<h2>Deposit</h2><p>5,000 ETB</p><script>alert(1)</script>');
+
+        $this->get('/terms')->assertOk()->assertSee('5,000 ETB')->assertDontSee('<script>alert(1)</script>', false);
+        $this->get('/privacy')->assertOk()->assertSee('What we collect');
     }
 
     public function test_security_headers_are_sent(): void

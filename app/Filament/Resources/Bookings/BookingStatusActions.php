@@ -21,13 +21,13 @@ class BookingStatusActions
     {
         return [
             self::transition('confirm', 'Confirm', BookingStatus::Confirmed, Heroicon::OutlinedCheck, 'info',
-                'Confirm this booking? Call or message the customer to let them know.'),
+                'Confirm this booking? The customer is sent a confirmation by SMS (and e-mail if they gave one).'),
             self::transition('start', 'Hand over car', BookingStatus::Active, Heroicon::OutlinedKey, 'primary',
                 'Mark the car as picked up? The vehicle will be shown as Rented.'),
             self::transition('complete', 'Mark returned', BookingStatus::Completed, Heroicon::OutlinedCheckBadge, 'success',
                 'Mark the car as returned and the booking as completed?'),
             self::transition('cancel', 'Cancel booking', BookingStatus::Cancelled, Heroicon::OutlinedXCircle, 'danger',
-                'Cancel this booking? The dates will become available again.', withReason: true),
+                'Cancel this booking? The dates become available again and the customer is notified. The reason stays internal.', withReason: true),
         ];
     }
 

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Setting;
+use App\Support\LegalText;
 use Illuminate\Database\Seeder;
 
 /**
@@ -38,6 +39,9 @@ class SettingSeeder extends Seeder
 
             'booking_notice' => 'A valid ID or passport and driving licence are required at pickup. A refundable security deposit may apply.',
             'social' => ['facebook' => null, 'telegram' => null, 'instagram' => null, 'linkedin' => null],
+
+            'terms' => LegalText::terms(),
+            'privacy' => LegalText::privacy(),
         ];
 
         foreach ($defaults as $key => $value) {
