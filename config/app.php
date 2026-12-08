@@ -68,6 +68,12 @@ return [
     'timezone' => env('APP_TIMEZONE', 'Africa/Addis_Ababa'),
 
     /*
+    | Proxies whose X-Forwarded-* headers are trusted: "*" or a comma-separated
+    | list of IPs/CIDRs. Leave empty when PHP is served directly.
+    */
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------

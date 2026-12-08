@@ -42,6 +42,14 @@ class PublicSiteTest extends TestCase
         }
     }
 
+    public function test_security_headers_are_sent(): void
+    {
+        $this->get('/')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    }
+
     public function test_unpublished_vehicle_is_not_found(): void
     {
         $vehicle = Vehicle::factory()->create(['is_published' => false]);

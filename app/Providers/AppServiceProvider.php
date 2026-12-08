@@ -9,6 +9,7 @@ use App\Models\VehicleCategory;
 use App\Support\SiteCache;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
@@ -31,6 +32,11 @@ class AppServiceProvider extends ServiceProvider
         DB::prohibitDestructiveCommands($this->app->isProduction());
         if ($this->app->isProduction()) {
             URL::forceHttps();
+        }
+
+        // Behind a load balancer / Cloudflare: HTTPS detection, client IPs and rate limits.
+        if ($proxies = config('app.trusted_proxies')) {
+            TrustProxies::at($proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
         }
 
         // Any content change clears the public page caches.

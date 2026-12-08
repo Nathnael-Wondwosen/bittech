@@ -1,0 +1,23 @@
+# Local development database only. Production uses the host's managed MySQL.
+#   docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: bittech-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-bittech}
+      MYSQL_USER: ${DB_USERNAME:-bittech}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
+    volumes:
+      - bittech-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 10s
+      retries: 5
+
+volumes:
+  bittech-mysql:
