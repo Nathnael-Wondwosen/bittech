@@ -37,7 +37,7 @@ class PublicSiteTest extends TestCase
     {
         $vehicle = Vehicle::factory()->create();
 
-        foreach (['/', '/vehicles', '/vehicles?listing=sale', '/services', '/contact', '/terms', '/privacy', '/sitemap.xml', '/vehicles/'.$vehicle->slug] as $url) {
+        foreach (['/', '/about', '/rates', '/how-to-rent', '/corporate-rental', '/chauffeur-airport-transfer', '/my-booking', '/vehicles', '/vehicles?listing=sale', '/services', '/contact', '/terms', '/privacy', '/sitemap.xml', '/vehicles/'.$vehicle->slug] as $url) {
             $this->get($url)->assertOk();
         }
     }

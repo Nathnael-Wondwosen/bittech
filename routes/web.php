@@ -7,7 +7,13 @@ use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
-Route::get('/services', [PageController::class, 'services'])->name('services');
+Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/rates', [PageController::class, 'rates'])->name('rates');
+Route::get('/how-to-rent', [PageController::class, 'howToRent'])->name('how-to-rent');
+Route::get('/corporate-rental', [PageController::class, 'corporate'])->name('corporate');
+Route::get('/chauffeur-airport-transfer', [PageController::class, 'chauffeur'])->name('chauffeur');
+Route::get('/my-booking', [PageController::class, 'myBooking'])->name('booking.lookup');
+Route::get('/services',[PageController::class, 'services'])->name('services');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');

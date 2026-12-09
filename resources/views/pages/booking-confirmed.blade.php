@@ -87,7 +87,7 @@
                     <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">WhatsApp us</a>
                 @endif
                 <a href="{{ tel_href(setting('phone')) }}" class="btn btn-light btn-lg"><x-heroicon-o-phone class="size-5" /> {{ setting('phone') }}</a>
-                <a href="{{ route('home') }}" wire:navigate class="btn btn-ghost btn-lg">Back to home</a>
+                <a href="{{ route('booking.lookup', ['ref' => $booking->reference]) }}" wire:navigate class="btn btn-ghost btn-lg">Check status later</a>
             </div>
         </div>
     </section>

@@ -52,6 +52,65 @@ class PageController extends Controller
         return view('pages.home', $data);
     }
 
+    public function about(): View
+    {
+        $base = Vehicle::query()->published()->forRent()->where('status', '!=', VehicleStatus::Maintenance);
+
+        return view('pages.about', [
+            'services' => Service::active()->with('media')->get(),
+            'fleetCount' => (clone $base)->count(),
+            'lowestRate' => (clone $base)->min('daily_rate'),
+            'categoryCount' => VehicleCategory::active()->count(),
+            'showcase' => (clone $base)->with('media')->whereHas('media')->orderByDesc('is_featured')->orderBy('sort_order')->first(),
+        ]);
+    }
+
+    /** Rates & Pricing: every published rental vehicle, grouped by category. */
+    public function rates(): View
+    {
+        $vehicles = Vehicle::query()->published()->forRent()->with(['category', 'media'])
+            ->orderBy('daily_rate')->get();
+
+        return view('pages.rates', [
+            'groups' => $vehicles->groupBy(fn (Vehicle $v) => $v->category?->name ?? 'Other')
+                ->sortBy(fn ($group) => $group->first()->category?->sort_order ?? PHP_INT_MAX),
+            'lowestRate' => $vehicles->min('daily_rate'),
+            'lowestDriverRate' => $vehicles->where('driver_daily_rate', '>', 0)->min('driver_daily_rate'),
+            'hasWeekly' => $vehicles->whereNotNull('weekly_rate')->isNotEmpty(),
+            'hasMonthly' => $vehicles->whereNotNull('monthly_rate')->isNotEmpty(),
+        ]);
+    }
+
+    public function howToRent(): View
+    {
+        return view('pages.how-to-rent');
+    }
+
+    public function corporate(): View
+    {
+        return view('pages.corporate', [
+            'categories' => VehicleCategory::active()->withCount(['vehicles' => fn ($q) => $q->published()->forRent()])->get(),
+            'fleetCount' => Vehicle::query()->published()->forRent()->count(),
+        ]);
+    }
+
+    /** Chauffeur & airport transfer: vehicles that can be booked with a driver. */
+    public function chauffeur(): View
+    {
+        $vehicles = Vehicle::query()->published()->forRent()
+            ->where(fn ($q) => $q->where('driver_daily_rate', '>', 0)->orWhere('driver_required', true))
+            ->with(['category', 'media'])
+            ->orderByDesc('is_featured')->orderBy('daily_rate')
+            ->limit(6)->get();
+
+        return view('pages.chauffeur', ['vehicles' => $vehicles]);
+    }
+
+    public function myBooking(): View
+    {
+        return view('pages.my-booking');
+    }
+
     public function services(): View
     {
         return view('pages.services', [

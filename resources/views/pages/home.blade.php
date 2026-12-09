@@ -241,9 +241,7 @@
 
                 <div class="mt-7 flex flex-wrap gap-3">
                     <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-navy">Booking Now <x-heroicon-m-arrow-right class="size-4" /></a>
-                    @if ($phone)
-                        <a href="{{ tel_href($phone) }}" class="btn btn-outline"><x-heroicon-o-phone class="size-4" /> Telephone</a>
-                    @endif
+                    <a href="{{ route('about') }}" wire:navigate class="btn btn-outline">Our story</a>
                 </div>
 
                 <dl class="mt-9 grid max-w-md grid-cols-3 gap-4">

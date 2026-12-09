@@ -31,9 +31,14 @@
             <div class="lg:col-span-2">
                 <h3 class="text-sm font-bold text-white">Navigation</h3>
                 <ul class="mt-4 space-y-2.5 text-sm">
-                    <li><a href="{{ route('home') }}#about" wire:navigate class="transition hover:text-white">About Us</a></li>
+                    <li><a href="{{ route('about') }}" wire:navigate class="transition hover:text-white">About Us</a></li>
                     <li><a href="{{ route('vehicles.index') }}" wire:navigate class="transition hover:text-white">Car Rental</a></li>
+                    <li><a href="{{ route('rates') }}" wire:navigate class="transition hover:text-white">Rates &amp; Pricing</a></li>
+                    <li><a href="{{ route('how-to-rent') }}" wire:navigate class="transition hover:text-white">How to Rent</a></li>
+                    <li><a href="{{ route('chauffeur') }}" wire:navigate class="transition hover:text-white">Chauffeur &amp; Airport</a></li>
+                    <li><a href="{{ route('corporate') }}" wire:navigate class="transition hover:text-white">Corporate Rental</a></li>
                     <li><a href="{{ route('vehicles.index', ['listing' => 'sale']) }}" wire:navigate class="transition hover:text-white">Cars for Sale</a></li>
+                    <li><a href="{{ route('booking.lookup') }}" wire:navigate class="transition hover:text-white">Check My Booking</a></li>
                     <li><a href="{{ route('contact') }}" wire:navigate class="transition hover:text-white">Contact Us</a></li>
                 </ul>
             </div>

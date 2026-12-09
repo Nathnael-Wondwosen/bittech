@@ -35,6 +35,7 @@ class BookingReceived extends Notification
             ->line('**Estimated total:** '.etb($b->total).($b->deposit_amount > 0 ? ' + refundable deposit '.etb($b->deposit_amount) : ''))
             ->line('Our team will call you shortly on '.$b->customer_phone.' to confirm. No payment is taken online.')
             ->when(setting('booking_notice'), fn (MailMessage $m, $notice) => $m->line($notice))
+            ->action('Check your booking', route('booking.lookup', ['ref' => $b->reference]))
             ->salutation('Bittech General Trading · '.setting('phone'));
     }
 }

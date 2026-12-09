@@ -13,6 +13,20 @@ class PhoneNumber
         return trim(preg_replace('/\s+/', ' ', $phone));
     }
 
+    /** True when two ways of writing a number are the same phone: "0911 23 45 67" = "+251911234567". */
+    public static function same(?string $a, ?string $b): bool
+    {
+        $e164a = static::toE164($a);
+        $e164b = static::toE164($b);
+        if ($e164a !== null && $e164b !== null) {
+            return $e164a === $e164b;
+        }
+
+        $digitsA = preg_replace('/\D/', '', (string) $a);
+
+        return $digitsA !== '' && $digitsA === preg_replace('/\D/', '', (string) $b);
+    }
+
     /**
      * International format for SMS gateways: "0911 23 45 67" → "+251911234567".
      * Returns null when the number cannot be interpreted.
