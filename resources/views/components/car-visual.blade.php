@@ -3,7 +3,7 @@
     Priority: an image uploaded in Website settings ($image) → the vehicle's first photo → drawn cars.
     $pair: draw two overlapping cars (SUV in front of a minibus), as in the brand banners.
 --}}
-@props(['image' => null, 'vehicle' => null, 'pair' => false, 'category' => 'suv', 'eager' => false, 'alt' => 'BitTech rental cars'])
+@props(['image' => null, 'vehicle' => null, 'pair' => false, 'category' => 'suv', 'eager' => false, 'alt' => 'BitTech rental cars', 'dark' => false])
 
 @php
     $media = $image ? null : $vehicle?->getFirstMedia(\App\Models\Vehicle::MEDIA_GALLERY);
@@ -17,7 +17,11 @@
         <img src="{{ $media->getUrl('large') }}" srcset="{{ $media->getUrl('card') }} 800w, {{ $media->getUrl('large') }} 1600w"
              sizes="(min-width: 1024px) 640px, 100vw" width="1600" height="1067"
              alt="{{ $vehicle->full_name }}"
-             class="relative w-full rounded-[2rem] object-cover shadow-lift ring-4 ring-white/80"
+             @class([
+                 'relative aspect-[3/2] w-full rounded-[2rem] object-cover',
+                 'shadow-[0_40px_80px_-20px_rgb(0_0_0/0.6)] ring-1 ring-white/15' => $dark,
+                 'shadow-lift ring-4 ring-white/80' => ! $dark,
+             ])
              @if ($eager) fetchpriority="high" @else loading="lazy" @endif decoding="async">
     @elseif ($pair)
         <div class="relative aspect-[16/10]">

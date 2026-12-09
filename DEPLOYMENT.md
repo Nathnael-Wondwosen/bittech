@@ -56,6 +56,12 @@ php artisan filament:optimize
 
 > **Run `db:seed` only on the first install.** Running it again resets the four services to their original text.
 
+**Starting photos.** `db:seed` gives the four services their cover photos from `public/images/services`.
+After vehicles are added in the admin, `php artisan site:stock-photos` gives every vehicle **without** a photo
+a matching picture from `public/images/fleet` (matched by model name: Corolla, Prado, Hilux…).
+It never replaces a photo uploaded in the admin, so it is safe to run again. Replace these library photos with
+real photos of your own cars as soon as you can.
+
 ### Permissions
 
 ```bash

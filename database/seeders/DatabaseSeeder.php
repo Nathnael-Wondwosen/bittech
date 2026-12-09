@@ -21,5 +21,8 @@ class DatabaseSeeder extends Seeder
         if (app()->environment('local')) {
             $this->call(DemoVehicleSeeder::class);
         }
+
+        // Starting photos for services (and demo vehicles) that have none; never replaces uploads.
+        $this->command?->call('site:stock-photos');
     }
 }

@@ -23,6 +23,14 @@
         ['icon' => 'heroicon-o-building-office-2', 'title' => 'Business Ready', 'text' => 'Long-term and fleet arrangements for companies and organisations.'],
     ];
 
+    $trips = [
+        ['img' => 'bole-airport', 'title' => 'Airport transfers', 'place' => 'Bole International Airport', 'text' => 'Meet arriving guests or catch your flight on time, day or night.', 'car' => 'Sedan or SUV'],
+        ['img' => 'addis-skyline', 'title' => 'City & business', 'place' => 'Addis Ababa', 'text' => 'Meetings, events and errands across the city, self-drive or with a driver.', 'car' => 'Sedan'],
+        ['img' => 'entoto-park', 'title' => 'Day trips', 'place' => 'Entoto Park', 'text' => 'Fresh air, forest walks and city views, just above Addis.', 'car' => 'SUV'],
+        ['img' => 'rift-valley', 'title' => 'Lakes & weekends', 'place' => 'Rift Valley lakes', 'text' => 'Bishoftu, Langano and beyond, with room for the whole family.', 'car' => 'SUV or minibus'],
+        ['img' => 'ethiopia-highlands', 'title' => 'Long-distance travel', 'place' => 'Ethiopian highlands', 'text' => 'Rough roads and long distances call for a sturdy 4×4.', 'car' => 'SUV or pickup'],
+    ];
+
     $faqs = [
         ['q' => 'What do I need to rent a car?', 'a' => setting('booking_notice', 'A valid ID or passport and driving licence are required at pickup.')],
         ['q' => 'Can I rent a car with a driver?', 'a' => 'Yes. Switch on “Add a driver” when booking and the driver fee is added to your total. Some larger vehicles always come with a driver.'],
@@ -115,7 +123,17 @@
             @unless ($heroImage)
                 <div class="relative animate-fade-up [animation-delay:200ms]">
                     <div class="absolute inset-x-6 bottom-6 h-1/2 rounded-full bg-navy-500/30 blur-3xl"></div>
-                    <x-car-visual :vehicle="$heroVehicle" pair eager class="relative mx-auto w-full max-w-xl lg:max-w-none" />
+                    <x-car-visual :vehicle="$heroVehicle" pair eager dark class="relative mx-auto w-full max-w-xl lg:max-w-none" />
+                    @if ($heroVehicle?->hasMedia(\App\Models\Vehicle::MEDIA_GALLERY))
+                        <a href="{{ route('vehicles.show', $heroVehicle) }}" wire:navigate
+                           class="absolute -bottom-5 left-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-navy-900 shadow-lift transition hover:-translate-y-0.5 sm:left-8">
+                            <span class="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><x-heroicon-o-key class="size-5" /></span>
+                            <span class="leading-tight">
+                                <span class="block text-sm font-extrabold">{{ $heroVehicle->make }} {{ $heroVehicle->model }}</span>
+                                <span class="block text-xs text-ink-500">From <strong class="text-brand-600">{{ Number::format((float) $heroVehicle->daily_rate) }} ETB</strong> / day</span>
+                            </span>
+                        </a>
+                    @endif
                 </div>
             @endunless
         </div>
@@ -257,9 +275,10 @@
                 <p class="text-sm text-ink-500">Daily, weekly &amp; monthly car rental in Addis Ababa</p>
             </div>
 
-            <div class="mx-auto max-w-2xl pt-4 text-center" data-reveal>
+            {{-- Copy sits right on desktop: the car photo overlaps the band on the left. --}}
+            <div class="mx-auto max-w-2xl pt-4 text-center lg:mr-0 lg:ml-auto lg:max-w-md lg:pt-10 lg:text-left" data-reveal>
                 <h2 class="text-3xl leading-tight font-extrabold sm:text-4xl">Affordable Car Rental<br class="hidden sm:block"> in Addis Ababa</h2>
-                <div class="mt-6 flex justify-center gap-2">
+                <div class="mt-6 flex justify-center gap-2 lg:justify-start">
                     @foreach (['Daily', 'Weekly', 'Monthly'] as $p)
                         <span class="rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold ring-1 ring-white/25">{{ $p }}</span>
                     @endforeach
@@ -321,24 +340,38 @@
     {{-- ================================================================ OTHER BUSINESS SECTORS --}}
     <section class="section">
         <div class="container-x">
-            <div class="relative overflow-hidden rounded-3xl bg-navy-800 px-7 py-8 text-white shadow-lift sm:px-10" data-reveal>
-                <div class="pointer-events-none absolute -right-10 -bottom-24 size-72 rounded-full bg-brand-600/30 blur-3xl"></div>
-                <p class="relative text-xl font-extrabold sm:text-2xl">More from {{ setting('company_name') }}</p>
-                <p class="relative mt-1 text-sm text-navy-200">Explore our other business sectors</p>
+            <div class="relative overflow-hidden rounded-3xl bg-navy-900 px-7 py-10 text-white shadow-lift sm:px-10 sm:py-14" data-reveal>
+                <img src="{{ asset('images/sections/hero-backdrop.jpg') }}" alt="" loading="lazy" decoding="async"
+                     class="absolute inset-0 size-full object-cover object-[center_60%]">
+                <div class="absolute inset-0 bg-gradient-to-r from-navy-950/95 via-navy-950/75 to-navy-950/20"></div>
+                <div class="relative max-w-md">
+                    <p class="text-[11px] font-bold tracking-[0.25em] text-brand-400 uppercase">Beyond car rental</p>
+                    <p class="mt-2 text-2xl font-extrabold sm:text-3xl">More from {{ setting('company_name') }}</p>
+                    <p class="mt-2 text-sm text-white/70">Import, industry and investment: explore our other business sectors.</p>
+                </div>
             </div>
 
             <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($services as $i => $service)
+                    @php($cover = $service->getFirstMedia(\App\Models\Service::MEDIA_COVER))
                     <a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate data-reveal style="--reveal-delay: {{ $i * 90 }}ms"
-                       class="group flex flex-col rounded-2xl bg-white p-6 shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 hover:ring-brand-200">
-                        <span class="flex size-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
-                            <x-dynamic-component :component="$service->icon ?: 'heroicon-o-briefcase'" class="size-6" />
-                        </span>
-                        <h3 class="mt-5 font-extrabold text-navy-900">{{ $service->title }}</h3>
-                        <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-500">{{ $service->summary }}</p>
-                        <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-brand-600">
-                            Learn more <x-heroicon-m-arrow-right class="size-4 transition group-hover:translate-x-1" />
-                        </span>
+                       class="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 hover:ring-brand-200">
+                        <div class="relative aspect-[16/10] overflow-hidden bg-navy-50">
+                            @if ($cover)
+                                <img src="{{ $cover->getUrl('card') }}" alt="{{ $service->title }}" width="800" height="500" loading="lazy" decoding="async"
+                                     class="size-full object-cover transition duration-700 group-hover:scale-105">
+                            @endif
+                            <span class="absolute bottom-0 left-5 flex size-11 translate-y-1/2 items-center justify-center rounded-xl bg-brand-600 text-white shadow-glow ring-4 ring-white">
+                                <x-dynamic-component :component="$service->icon ?: 'heroicon-o-briefcase'" class="size-5" />
+                            </span>
+                        </div>
+                        <div class="flex flex-1 flex-col p-6 pt-9">
+                            <h3 class="font-extrabold text-navy-900">{{ $service->title }}</h3>
+                            <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-500">{{ $service->summary }}</p>
+                            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-brand-600">
+                                Learn more <x-heroicon-m-arrow-right class="size-4 transition group-hover:translate-x-1" />
+                            </span>
+                        </div>
                     </a>
                 @endforeach
             </div>
@@ -353,6 +386,48 @@
             <p class="text-sm leading-relaxed text-ink-500 lg:text-right" data-reveal>
                 Affordable car rental in Addis Ababa, with professional local drivers available for every booking.
             </p>
+        </div>
+    </section>
+
+    {{-- ================================================================ TRIPS --}}
+    <section id="trips" class="section scroll-mt-20 pt-4 sm:pt-6">
+        <div class="container-x">
+            <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end" data-reveal>
+                <div>
+                    <p class="eyebrow">Where to?</p>
+                    <h2 class="h-section mt-4">A Car for Every Trip</h2>
+                    <p class="mt-3 max-w-xl text-ink-500">From airport runs to weekends at the lakes: tell us where you're going and we'll suggest the right vehicle.</p>
+                </div>
+                @if ($wa)
+                    <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-outline shrink-0">Ask for advice</a>
+                @endif
+            </div>
+
+            {{-- One large card + four small ones: fills a 4 × 2 grid on desktop. --}}
+            <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($trips as $i => $trip)
+                    <article @class([
+                        'group relative flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl bg-navy-900 text-white shadow-card',
+                        'sm:col-span-2 lg:row-span-2 lg:min-h-[32rem]' => $i === 0,
+                    ]) data-reveal style="--reveal-delay: {{ $i * 80 }}ms">
+                        <img src="{{ asset('images/journey/'.$trip['img'].'.jpg') }}" alt="{{ $trip['place'] }}" loading="lazy" decoding="async"
+                             class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/40 to-transparent"></div>
+
+                        <span class="absolute top-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-navy-950/40 px-3 py-1 text-[11px] font-semibold ring-1 ring-white/25 backdrop-blur-md">
+                            <x-heroicon-s-map-pin class="size-3.5 text-brand-400" />{{ $trip['place'] }}
+                        </span>
+
+                        <div @class(['relative p-6', 'lg:p-8' => $i === 0])>
+                            <h3 @class(['font-extrabold', 'text-2xl sm:text-3xl' => $i === 0, 'text-lg' => $i > 0])>{{ $trip['title'] }}</h3>
+                            <p @class(['mt-1.5 leading-relaxed text-white/80', 'max-w-sm text-[15px]' => $i === 0, 'text-sm' => $i > 0])>{{ $trip['text'] }}</p>
+                            <p class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-white/90">
+                                <x-heroicon-o-truck class="size-4 text-brand-400" /> Suggested: {{ $trip['car'] }}
+                            </p>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
         </div>
     </section>
 
@@ -386,7 +461,7 @@
                 <div class="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
                     @foreach ($gallery->take(8) as $i => $photo)
                         <img src="{{ $photo->getUrl('card') }}" alt="BitTech fleet photo {{ $i + 1 }}" width="800" height="533" loading="lazy" decoding="async"
-                             class="aspect-[4/5] w-full rounded-2xl object-cover shadow-card transition duration-500 hover:scale-[1.02]" data-reveal style="--reveal-delay: {{ ($i % 4) * 80 }}ms">
+                             class="aspect-[4/3] w-full rounded-2xl object-cover shadow-card transition duration-500 hover:scale-[1.02]" data-reveal style="--reveal-delay: {{ ($i % 4) * 80 }}ms">
                     @endforeach
                 </div>
             </div>
@@ -422,7 +497,7 @@
     @endif
 
     {{-- ================================================================ YOUR RIDE --}}
-    <section class="section">
+    <section id="your-ride" class="section scroll-mt-20">
         <div class="container-x grid items-center gap-12 lg:grid-cols-2">
             <div data-reveal>
                 <p class="eyebrow">Booking now</p>
@@ -437,7 +512,15 @@
                     @endif
                 </div>
             </div>
-            <x-car-visual :vehicle="$featured->get(4)" category="sedan" class="mx-auto w-full max-w-xl" data-reveal />
+            <div class="relative mx-auto w-full max-w-xl" data-reveal>
+                <img src="{{ asset('images/sections/corolla-interior.jpg') }}" alt="Inside a clean BitTech rental car" width="1400" height="933" loading="lazy" decoding="async"
+                     class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-lift">
+                <div class="absolute -bottom-6 -left-4 grid gap-1 rounded-2xl bg-white px-5 py-4 shadow-lift ring-1 ring-navy-100 sm:-left-8">
+                    @foreach (['Cleaned before every rental', 'Serviced on schedule', 'Driver available on request'] as $point)
+                        <p class="flex items-center gap-2 text-sm font-semibold text-navy-900"><x-heroicon-s-check-circle class="size-4 text-brand-600" />{{ $point }}</p>
+                    @endforeach
+                </div>
+            </div>
         </div>
     </section>
 
