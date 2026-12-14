@@ -7,10 +7,9 @@ use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Filament\Support\DashboardPeriod;
 use App\Filament\Widgets;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
+use Filament\Actions\ActionGroup;
 use Filament\Pages\Dashboard as BaseDashboard;
-use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
-use Filament\Schemas\Schema;
+use Filament\Pages\Dashboard\Concerns\HasFiltersAction;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
 
@@ -19,7 +18,8 @@ use Illuminate\Contracts\Support\Htmlable;
  */
 class Dashboard extends BaseDashboard
 {
-    use HasFiltersForm;
+    // Filters without a form: the reporting period is picked from a button in the header row.
+    use HasFiltersAction;
 
     public function getTitle(): string|Htmlable
     {
@@ -39,21 +39,40 @@ class Dashboard extends BaseDashboard
         return now()->format('l, F j, Y').' · Here is how BitTech Car Rental is doing.';
     }
 
-    public function filtersForm(Schema $schema): Schema
+    /** Switch the reporting period; widgets update and the choice is remembered for this session. */
+    public function setPeriod(int $days): void
     {
-        return $schema->components([
-            Select::make('period')
-                ->label('Reporting period')
-                ->options(DashboardPeriod::OPTIONS)
-                ->default(30)
-                ->selectablePlaceholder(false)
-                ->native(false),
-        ]);
+        $this->filters = [...($this->filters ?? []), 'period' => DashboardPeriod::fromFilters(['period' => $days])->days];
+        $this->updatedFilters();
+    }
+
+    /** "Last 30 days ▾": the reporting period, first in the header row. */
+    private function periodAction(): ActionGroup
+    {
+        // Closures, because header actions are built before a click changes the period and rendered after it.
+        $current = fn (): int => DashboardPeriod::fromFilters($this->filters)->days;
+
+        return ActionGroup::make(array_map(
+            fn (int $days, string $label) => Action::make("period{$days}")
+                ->label($label)
+                ->icon(fn () => $days === $current() ? Heroicon::Check : Heroicon::OutlinedCalendar)
+                ->color(fn () => $days === $current() ? 'primary' : 'gray')
+                ->action(fn () => $this->setPeriod($days)),
+            array_keys(DashboardPeriod::OPTIONS),
+            DashboardPeriod::OPTIONS,
+        ))
+            ->label(fn () => DashboardPeriod::OPTIONS[$current()])
+            ->tooltip('Reporting period for the figures below')
+            ->icon(Heroicon::OutlinedCalendarDays)
+            ->color('gray')
+            ->button()
+            ->dropdownPlacement('bottom-start');
     }
 
     protected function getHeaderActions(): array
     {
         return [
+            $this->periodAction(),
             Action::make('newBooking')
                 ->label('New booking')
                 ->icon(Heroicon::OutlinedPlus)
