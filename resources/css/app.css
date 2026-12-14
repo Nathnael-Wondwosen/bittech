@@ -140,6 +140,13 @@
     color: var(--color-gold-300);
 }
 
+/* On pages with a sticky bottom bar (the vehicle page below desktop size), the WhatsApp button sits above it. */
+@media (width < 64rem) {
+    body:has(.sticky-cta) .whatsapp-float {
+        bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+}
+
 /* ------------------------------------------------------------------ Base */
 @layer base {
     :root {

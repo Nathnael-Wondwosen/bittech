@@ -159,23 +159,23 @@
                     <dl class="mt-8 space-y-3 text-sm">
                         <div class="flex justify-between gap-4 text-white/75">
                             <dt>{{ $quote->days }} days × {{ $fmt($quote->dailyRate) }} ETB {{ $quote->rateTier === 'daily' ? '' : '('.$quote->rateTier.' rate)' }}</dt>
-                            <dd class="font-semibold text-white">{{ $fmt($quote->rentalTotal) }} ETB</dd>
+                            <dd class="font-semibold whitespace-nowrap text-white">{{ $fmt($quote->rentalTotal) }} ETB</dd>
                         </div>
                         @if ($quote->rateTier !== 'daily')
                             <div class="flex justify-between gap-4 text-emerald-300">
                                 <dt>You save compared to the daily rate</dt>
-                                <dd class="font-semibold">{{ $fmt(($quote->baseDailyRate - $quote->dailyRate) * $quote->days) }} ETB</dd>
+                                <dd class="font-semibold whitespace-nowrap">{{ $fmt(($quote->baseDailyRate - $quote->dailyRate) * $quote->days) }} ETB</dd>
                             </div>
                         @endif
                         @if ($quote->driverTotal > 0)
                             <div class="flex justify-between gap-4 text-white/75">
                                 <dt>Driver, {{ $quote->days }} days</dt>
-                                <dd class="font-semibold text-white">{{ $fmt($quote->driverTotal) }} ETB</dd>
+                                <dd class="font-semibold whitespace-nowrap text-white">{{ $fmt($quote->driverTotal) }} ETB</dd>
                             </div>
                         @endif
                         <div class="flex justify-between gap-4 border-t border-white/15 pt-4 text-base">
                             <dt class="font-bold">Total</dt>
-                            <dd class="text-2xl font-extrabold">{{ $fmt($quote->total) }} ETB</dd>
+                            <dd class="text-2xl font-extrabold whitespace-nowrap">{{ $fmt($quote->total) }} ETB</dd>
                         </div>
                     </dl>
                     @if ($quote->depositAmount > 0)

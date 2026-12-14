@@ -8,11 +8,11 @@
 
 <footer class="bg-navy-950 text-navy-200">
     <div class="container-x pt-16 pb-10 lg:pt-20">
-        <div class="grid gap-12 sm:grid-cols-2 lg:grid-cols-12">
-            <div class="lg:col-span-4">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12">
+            <div class="col-span-2 lg:col-span-4">
                 <x-logo />
                 <p class="mt-5 max-w-sm text-sm leading-relaxed">
-                    {{ str(setting('about'))->limit(170) }}
+                    {{ mb_strlen($about = (string) setting('about')) > 170 ? str($about)->limit(170, '', preserveWords: true)->rtrim(' .,;:—-')->append('…') : $about }}
                 </p>
                 <p class="mt-4 text-xs text-navy-300">
                     Reg. No. <span class="font-semibold text-white">{{ setting('registration_no') }}</span>
@@ -52,7 +52,7 @@
                 </ul>
             </div>
 
-            <div class="lg:col-span-3">
+            <div class="col-span-2 lg:col-span-3">
                 <h3 class="text-sm font-bold text-white">Contact</h3>
                 <ul class="mt-4 space-y-3 text-sm">
                     <li class="flex gap-2.5">
@@ -77,7 +77,7 @@
         </div>
 
         <div class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-8 text-xs text-navy-300 sm:flex-row sm:items-center sm:justify-between">
-            <p>&copy; {{ date('Y') }} {{ setting('company_name') }}. All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} {{ rtrim((string) setting('company_name'), '.') }}. All rights reserved.</p>
             <nav aria-label="Legal" class="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <a href="{{ route('terms') }}" wire:navigate class="transition hover:text-white">Rental terms</a>
                 <a href="{{ route('privacy') }}" wire:navigate class="transition hover:text-white">Privacy policy</a>

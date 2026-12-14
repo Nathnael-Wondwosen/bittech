@@ -196,7 +196,7 @@
     </section>
 
     {{-- ================================================================ SERVICES BAND --}}
-    <section class="relative bg-navy-band pt-0 pb-28 text-white sm:pb-36">
+    <section class="relative bg-navy-band pt-0 text-white lg:pb-36">
         <div class="container-x relative">
             <div class="relative -top-10 flex flex-col justify-between gap-3 rounded-2xl bg-white px-6 py-5 text-navy-900 shadow-lift sm:flex-row sm:items-center sm:px-8" data-reveal>
                 <div>
@@ -216,8 +216,9 @@
                 </div>
             </div>
         </div>
+        {{-- Below desktop the car sits under the copy (never over it) and hangs into the next section. --}}
         <x-car-visual :vehicle="$featured->get(2)" category="suv"
-                      class="absolute -bottom-24 left-[5%] z-10 w-[min(580px,82%)] sm:-bottom-32" />
+                      class="relative z-10 mx-auto mt-10 -mb-24 w-[min(580px,86%)] sm:-mb-32 lg:absolute lg:-bottom-32 lg:left-[5%] lg:m-0 lg:w-[min(580px,46%)]" />
     </section>
 
     {{-- ================================================================ RENTAL OPTIONS --}}
@@ -247,7 +248,7 @@
                 <p class="mt-3 text-ink-500">Comfortable and reliable vehicles for every journey in and around Addis Ababa.</p>
             </div>
 
-            <div class="mt-6 flex justify-center gap-2 overflow-x-auto pb-1 no-scrollbar" data-reveal>
+            <div class="mt-6 flex flex-wrap justify-center gap-2" data-reveal>
                 @foreach ($categories as $cat)
                     <a href="{{ route('vehicles.index', ['category' => $cat->slug]) }}" wire:navigate
                        class="chip shrink-0 bg-white px-4 py-2 text-sm text-navy-800 ring-1 ring-navy-100 transition hover:text-brand-600 hover:ring-brand-200">
@@ -287,13 +288,16 @@
                     @php($cover = $service->getFirstMedia(\App\Models\Service::MEDIA_COVER))
                     <a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate data-reveal style="--reveal-delay: {{ $i * 90 }}ms"
                        class="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 hover:ring-brand-200">
-                        <div class="relative aspect-[16/10] overflow-hidden bg-navy-50">
-                            @if ($cover)
-                                <img src="{{ $cover->getUrl('card') }}" alt="{{ $service->title }}" width="800" height="500" loading="lazy" decoding="async"
-                                     class="size-full object-cover transition duration-700 group-hover:scale-105">
-                            @endif
-                            <span class="absolute bottom-0 left-5 flex size-11 translate-y-1/2 items-center justify-center rounded-xl bg-brand-600 text-white shadow-glow ring-4 ring-white">
-                                <x-dynamic-component :component="$service->icon ?: 'heroicon-o-briefcase'" class="size-5" />
+                        {{-- The badge sits outside the photo's clipping box, so it can overlap the card body whole. --}}
+                        <div class="relative">
+                            <div class="aspect-[16/10] overflow-hidden bg-navy-50">
+                                @if ($cover)
+                                    <img src="{{ $cover->getUrl('card') }}" alt="{{ $service->title }}" width="800" height="500" loading="lazy" decoding="async"
+                                         class="size-full object-cover transition duration-700 group-hover:scale-105">
+                                @endif
+                            </div>
+                            <span class="absolute bottom-0 left-5 z-10 flex size-12 translate-y-1/2 items-center justify-center rounded-xl bg-brand-600 text-white shadow-glow ring-4 ring-white">
+                                <x-dynamic-component :component="$service->icon ?: 'heroicon-o-briefcase'" class="size-6" />
                             </span>
                         </div>
                         <div class="flex flex-1 flex-col p-6 pt-9">

@@ -52,9 +52,9 @@
                     <h2 class="flex items-center gap-2 font-bold text-ink-950"><x-heroicon-o-clock class="size-5 text-brand-600" /> Opening hours</h2>
                     <dl class="mt-4 space-y-2.5 text-sm">
                         @foreach ($hours as $row)
-                            <div class="flex justify-between gap-4">
+                            <div class="flex flex-wrap justify-between gap-x-4">
                                 <dt class="text-ink-600">{{ $row['days'] ?? '' }}</dt>
-                                <dd class="font-semibold text-ink-900">{{ $row['hours'] ?? '' }}</dd>
+                                <dd class="font-semibold whitespace-nowrap text-ink-900">{{ $row['hours'] ?? '' }}</dd>
                             </div>
                         @endforeach
                     </dl>

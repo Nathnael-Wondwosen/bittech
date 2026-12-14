@@ -241,7 +241,7 @@
 
     {{-- Mobile sticky action bar --}}
     @if ($forRent)
-        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 bg-white/95 px-4 py-3 backdrop-blur lg:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div class="sticky-cta fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 bg-white/95 px-4 py-3 backdrop-blur lg:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div class="flex items-center justify-between gap-4 pr-16">
                 <div>
                     <p class="text-lg leading-tight font-extrabold text-ink-950">{{ Number::format((float) $vehicle->daily_rate) }} <span class="text-sm font-semibold text-ink-500">ETB/day</span></p>

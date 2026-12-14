@@ -196,8 +196,8 @@
                     @foreach ($services as $i => $service)
                         @php($cover = $service->getFirstMedia(\App\Models\Service::MEDIA_COVER))
                         <a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate data-reveal style="--reveal-delay: {{ ($i % 2) * 100 }}ms"
-                           class="group flex items-stretch overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-navy-100 transition duration-500 hover:-translate-y-1 hover:shadow-lift">
-                            <div class="relative w-2/5 shrink-0 overflow-hidden bg-navy-50">
+                           class="group flex flex-col items-stretch overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-navy-100 transition duration-500 hover:-translate-y-1 hover:shadow-lift min-[460px]:flex-row">
+                            <div class="relative aspect-[16/9] shrink-0 overflow-hidden bg-navy-50 min-[460px]:aspect-auto min-[460px]:w-2/5">
                                 @if ($cover)
                                     <img src="{{ $cover->getUrl('card') }}" alt="{{ $service->title }}" loading="lazy" decoding="async"
                                          class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105">
@@ -208,7 +208,7 @@
                                     <x-dynamic-component :component="$service->icon ?: 'heroicon-o-briefcase'" class="size-5" />
                                 </span>
                                 <h3 class="mt-4 font-extrabold text-navy-900">{{ $service->title }}</h3>
-                                <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-500">{{ str($service->summary)->limit(120) }}</p>
+                                <p class="mt-2 flex-1 text-sm leading-relaxed text-ink-500">{{ str($service->summary)->limit(120, '…', preserveWords: true) }}</p>
                                 <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-brand-600">
                                     Learn more <x-heroicon-m-arrow-right class="size-4 transition group-hover:translate-x-1" />
                                 </span>
@@ -261,7 +261,7 @@
                                 <x-heroicon-o-clock class="mt-0.5 size-5 shrink-0 text-brand-400" />
                                 <dl class="grid flex-1 gap-1 text-sm">
                                     @foreach ($hours as $h)
-                                        <div class="flex justify-between gap-4"><dt class="text-white/70">{{ $h['days'] }}</dt><dd class="font-semibold">{{ $h['hours'] ?? '' }}</dd></div>
+                                        <div class="flex flex-wrap justify-between gap-x-4"><dt class="text-white/70">{{ $h['days'] }}</dt><dd class="font-semibold whitespace-nowrap">{{ $h['hours'] ?? '' }}</dd></div>
                                     @endforeach
                                 </dl>
                             </div>
