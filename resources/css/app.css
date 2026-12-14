@@ -95,10 +95,31 @@
         from { transform: scale(1.02); }
         to { transform: scale(1.14) translate3d(-1.5%, -1%, 0); }
     }
-    @keyframes hero-progress {
-        from { transform: scaleX(0); }
-        to { transform: scaleX(1); }
-    }
+}
+
+/* ------------------------------------------------------------------ Slideshow hero
+   Plain CSS on purpose: Tailwind drops @keyframes inside @theme that no animate-* utility uses,
+   and without the progress animation the slideshow would never move on. */
+@keyframes hero-progress {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+@keyframes hero-in {
+    /* Opacity and transform only: both run on the compositor, so the text glides in without repainting. */
+    from { opacity: 0; transform: translate3d(-24px, 0, 0); }
+    to { opacity: 1; transform: none; }
+}
+/* Each line of a slide's text slides in; the animation replays every time the slide is shown. */
+.hero-in {
+    animation: hero-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--hero-in-delay, 0ms);
+}
+.hero-progress.is-running {
+    transform: scaleX(0);
+    animation: hero-progress var(--hero-progress-ms, 7000ms) linear forwards;
+}
+.hero-progress.is-paused {
+    animation-play-state: paused;
 }
 
 /* ------------------------------------------------------------------ Header over the hero

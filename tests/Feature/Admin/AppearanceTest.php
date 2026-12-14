@@ -7,6 +7,7 @@ use App\Filament\Pages\Appearance;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Theme\Theme;
+use App\Support\Theme\ThemeOptions;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -243,5 +244,32 @@ class AppearanceTest extends TestCase
 
         $this->assertCount(4, $theme['heroFigureList']);
         $this->assertSame(['value' => '500+', 'label' => 'Airport pickups a year'], Theme::figures($theme)[0]);
+    }
+
+    public function test_photo_layouts_use_a_car_photo_of_their_own(): void
+    {
+        Theme::publish(['heroStyle' => 'slideshow']);
+
+        // The opening slide loads first and in the size the screen needs; the others wait for the page.
+        $this->get('/')->assertOk()
+            ->assertSee('images/hero/dusk-2160.webp', escape: false)
+            ->assertSee('images/hero/dusk-1440.webp 1440w', escape: false)
+            ->assertSee('images/hero/4x4-1920.webp', escape: false)
+            ->assertSee('data-src="'.asset('images/hero/airport-1400.webp').'"', escape: false)
+            ->assertSee('fetchpriority="low"', escape: false);
+
+        foreach (ThemeOptions::HERO_PHOTOS as $name => $photo) {
+            foreach ($photo['widths'] as $width) {
+                $this->assertFileExists(public_path("images/hero/{$name}-{$width}.webp"));
+            }
+        }
+
+        Theme::publish(['heroStyle' => 'centered']);
+        $this->get('/')->assertOk()->assertSee('images/hero/drive-1920.webp', escape: false);
+
+        // Only stored uploads are accepted as the background.
+        $this->assertNull(Theme::sanitize(['heroPhoto' => '../.env'])['heroPhoto']);
+        $this->assertSame('site/hero/drive.jpg', Theme::sanitize(['heroPhoto' => ['x' => 'site/hero/drive.jpg']])['heroPhoto']);
+        $this->assertStringEndsWith('images/hero/drive-1920.webp', Theme::heroPhotoUrl(['heroPhoto' => 'site/hero/missing.jpg']));
     }
 }

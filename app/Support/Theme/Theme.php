@@ -128,6 +128,7 @@ final class Theme
             'heroHeader' => $pick('heroHeader', array_keys(ThemeOptions::HERO_HEADER)),
             'heroFigures' => $bool('heroFigures'),
             'heroFigureList' => self::sanitizeFigures($in['heroFigureList'] ?? []),
+            'heroPhoto' => self::sanitizeImage($in['heroPhoto'] ?? null),
             'heroSlides' => self::sanitizeSlides($in['heroSlides'] ?? []),
             'adminBrand' => $bool('adminBrand'),
         ];
@@ -147,10 +148,7 @@ final class Theme
             if (! is_array($slide)) {
                 continue;
             }
-            // Uploaded images only: a stored path inside the site/ folder of the public disk.
-            $image = $slide['image'] ?? null;
-            $image = is_array($image) ? (array_values($image)[0] ?? null) : $image;
-            $image = is_string($image) && preg_match('#^site/[\w\-./]+$#', $image) && ! str_contains($image, '..') ? $image : null;
+            $image = self::sanitizeImage($slide['image'] ?? null);
 
             $row = [
                 'image' => $image,
@@ -170,6 +168,54 @@ final class Theme
         }
 
         return $out;
+    }
+
+    /** Uploaded images only: a stored path inside the site/ folder of the public disk. */
+    private static function sanitizeImage(mixed $image): ?string
+    {
+        $image = is_array($image) ? (array_values($image)[0] ?? null) : $image;
+
+        return is_string($image) && preg_match('#^site/[\w\-./]+$#', $image) && ! str_contains($image, '..') ? $image : null;
+    }
+
+    /** Background of the photo layouts: the admin's own upload, or the built-in car photo. */
+    public static function heroPhotoUrl(?array $theme = null): string
+    {
+        return self::heroPhoto($theme)['url'];
+    }
+
+    /**
+     * The admin's own hero photo when there is one, else the given built-in photo.
+     *
+     * @return array{url: string, srcset: ?string, sizes: ?string, own: bool}
+     */
+    public static function heroPhoto(?array $theme = null, string $builtIn = ThemeOptions::DEFAULT_HERO_PHOTO): array
+    {
+        $t = self::sanitize($theme ?? self::current());
+
+        return $t['heroPhoto'] && Storage::disk('public')->exists($t['heroPhoto'])
+            ? ['url' => Storage::disk('public')->url($t['heroPhoto']), 'srcset' => null, 'sizes' => null, 'own' => true]
+            : [...self::builtInPhoto($builtIn), 'own' => false];
+    }
+
+    /**
+     * A built-in hero photo in all its sizes, for <img srcset> on a full-bleed, object-cover background.
+     *
+     * @return array{url: string, srcset: string, sizes: string}
+     */
+    public static function builtInPhoto(string $name): array
+    {
+        $name = isset(ThemeOptions::HERO_PHOTOS[$name]) ? $name : ThemeOptions::DEFAULT_HERO_PHOTO;
+        ['widths' => $widths, 'ratio' => $ratio] = ThemeOptions::HERO_PHOTOS[$name];
+        $url = fn (int $w) => asset("images/hero/{$name}-{$w}.webp");
+        $vh = (int) round($ratio * 100);
+
+        return [
+            'url' => $url(end($widths)),
+            'srcset' => implode(', ', array_map(fn (int $w) => $url($w)." {$w}w", $widths)),
+            // On screens narrower than the photo it fills the height, so it is drawn wider than the screen.
+            'sizes' => "(max-aspect-ratio: {$vh}/100) {$vh}vh, 100vw",
+        ];
     }
 
     /** @return list<array{value: string, label: string}> */
@@ -447,7 +493,9 @@ final class Theme
     public static function slides(?array $theme = null): array
     {
         $t = self::sanitize($theme ?? self::current());
-        $hero = setting_image('hero_image') ?: asset('images/sections/hero-backdrop.jpg');
+        // Photo layouts have their own background: the Signature layout's hero image is a cut-out car.
+        $hero = self::heroPhoto($t, ThemeOptions::SLIDESHOW_PHOTO);
+        $heroFocus = $hero['own'] ? null : '80% 55%';
 
         $slides = array_map(fn (array $s) => [
             ...$s,
@@ -456,13 +504,15 @@ final class Theme
 
         if ($slides === []) {
             $slides = [
-                ['eyebrow' => 'Car rental in Addis Ababa', 'note' => 'Self-drive or with a driver', 'title' => (string) setting('hero_title', 'BitTech Car Rental'), 'accent' => (string) setting('hero_script', ''), 'text' => (string) setting('hero_subtitle', ''), 'url' => $hero],
-                ['eyebrow' => 'Airport transfers', 'note' => 'Pickups at Bole arrivals', 'title' => 'Meet every flight at', 'accent' => 'Bole International', 'text' => 'A clean car waiting at arrivals, day or night: self-drive or with a professional driver.', 'url' => asset('images/journey/bole-airport.jpg')],
-                ['eyebrow' => 'Weekends & long trips', 'note' => 'SUVs and pickups for the road', 'title' => 'Explore Ethiopia in', 'accent' => 'a sturdy 4×4', 'text' => 'SUVs and pickups for the Rift Valley lakes, the highlands and everything in between.', 'url' => asset('images/journey/rift-valley.jpg')],
+                ['eyebrow' => 'Car rental in Addis Ababa', 'note' => 'Self-drive or with a driver', 'title' => (string) setting('hero_title', 'BitTech Car Rental'), 'accent' => (string) setting('hero_script', ''), 'text' => (string) setting('hero_subtitle', '')],
+                ['eyebrow' => 'Airport transfers', 'note' => 'Pickups at Bole arrivals', 'title' => 'Meet every flight at', 'accent' => 'Bole International', 'text' => 'A clean car waiting at arrivals, day or night: self-drive or with a professional driver.', ...self::builtInPhoto('airport')],
+                ['eyebrow' => 'Weekends & long trips', 'note' => 'SUVs and pickups for the road', 'title' => 'Explore Ethiopia in', 'accent' => 'a sturdy 4×4', 'text' => 'SUVs and pickups for the Rift Valley lakes, the highlands and everything in between.', ...self::builtInPhoto('4x4'), 'focus' => '62% center'],
             ];
         }
 
         // A slide without its own photo borrows the main hero photo.
-        return array_map(fn ($s) => [...$s, 'url' => $s['url'] ?? $hero], $slides);
+        return array_map(fn ($s) => ($s['url'] ?? null)
+            ? [...$s, 'srcset' => $s['srcset'] ?? null, 'sizes' => $s['sizes'] ?? null, 'focus' => $s['focus'] ?? null]
+            : [...$s, 'url' => $hero['url'], 'srcset' => $hero['srcset'], 'sizes' => $hero['sizes'], 'focus' => $heroFocus], $slides);
     }
 }

@@ -162,6 +162,22 @@ class Appearance extends Page
                             ->url(ManageSettings::getUrl(['tab' => 'home-page::data::tab'])),
                     ]),
 
+                Section::make('Background photo')
+                    ->description('Used by the Cinematic slideshow (first slide) and Search first. Leave empty for the built-in photos: a car at dusk for the slideshow, a 4×4 at sunset for Search first.')
+                    ->icon(Heroicon::OutlinedPhoto)
+                    ->compact()
+                    ->visible(fn (Get $get) => in_array($get('heroStyle'), ThemeOptions::HEADER_OVER_STYLES, true))
+                    ->schema([
+                        FileUpload::make('heroPhoto')
+                            ->hiddenLabel()
+                            ->helperText('Wide landscape photo, at least 1920 × 1080, ideally a car with calm space on the left for the text. Shown after publishing.')
+                            ->image()->imageEditor()->imageEditorAspectRatios(['16:9'])
+                            ->disk('public')->directory('site/hero')->visibility('public')
+                            ->maxSize(6144)
+                            ->acceptedFileTypes(['image/png', 'image/webp', 'image/jpeg'])
+                            ->live(),
+                    ]),
+
                 Section::make('Layout')
                     ->icon(Heroicon::OutlinedViewColumns)
                     ->compact()
@@ -575,8 +591,8 @@ class Appearance extends Page
                     $action->halt();
                 }
 
-                // Keep this site's own hero slides: their photos only exist where they were uploaded.
-                $this->form->fill(Theme::sanitize([...$json, 'heroSlides' => $this->data['heroSlides'] ?? []]));
+                // Keep this site's own photos: they only exist on the site they were uploaded to.
+                $this->form->fill(Theme::sanitize([...$json, 'heroSlides' => $this->data['heroSlides'] ?? [], 'heroPhoto' => $this->data['heroPhoto'] ?? null]));
                 $this->pushPreview(reload: true);
 
                 Notification::make()->success()->title('Theme loaded')->body('Review it in the preview, then publish.')->send();

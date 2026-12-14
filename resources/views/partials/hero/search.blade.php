@@ -15,7 +15,8 @@
 <form action="{{ route('vehicles.index') }}" method="get" aria-label="Find available cars"
       @class([
           'grid gap-1 p-2 text-left sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]',
-          'rounded-3xl bg-white/10 ring-1 ring-white/20 backdrop-blur-xl shadow-[0_30px_60px_-20px_rgb(0_0_0/0.5)]' => $glass,
+          // Phones get a deeper tint instead of the frosted blur, which would be redrawn every frame over the zooming photo.
+          'rounded-3xl bg-white/10 ring-1 ring-white/20 backdrop-blur-xl shadow-[0_30px_60px_-20px_rgb(0_0_0/0.5)] max-md:bg-navy-950/55 max-md:backdrop-blur-none' => $glass,
           'rounded-3xl bg-white ring-1 ring-navy-100 shadow-lift' => ! $glass,
       ])>
     <div class="{{ $field }}">

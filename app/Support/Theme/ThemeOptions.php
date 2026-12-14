@@ -85,6 +85,27 @@ final class ThemeOptions
 
     public const HEADER_OVER_STYLES = ['slideshow', 'centered'];
 
+    /**
+     * Built-in hero photos, served as public/images/hero/{name}-{width}.webp in these widths (largest last),
+     * with their width / height ratio. Photos from Pexels (free to use, https://www.pexels.com/license/):
+     * - dusk: https://www.pexels.com/photo/36651926/ (mirrored, widened on the left, badge and number plate removed)
+     * - drive: Quentin Martinez, https://www.pexels.com/photo/33576899/
+     * - 4x4: Floating Rabbit, https://www.pexels.com/photo/19955398/ (cropped, number plate blurred)
+     * - airport: the site's own journey/bole-airport.jpg
+     */
+    public const HERO_PHOTOS = [
+        'dusk' => ['widths' => [1440, 2160], 'ratio' => 2.11],
+        'drive' => ['widths' => [1280, 1920], 'ratio' => 1.78],
+        '4x4' => ['widths' => [1280, 1920], 'ratio' => 1.78],
+        'airport' => ['widths' => [960, 1400], 'ratio' => 1.6],
+    ];
+
+    /** Background of the "Search first" layout until an admin uploads their own (a key of HERO_PHOTOS). */
+    public const DEFAULT_HERO_PHOTO = 'drive';
+
+    /** Opening slide of the cinematic slideshow until an admin uploads their own photo. */
+    public const SLIDESHOW_PHOTO = 'dusk';
+
     /** Height of the site header (keep in step with partials/header.blade.php). */
     public const HEADER_HEIGHT = '76px';
 
@@ -122,6 +143,7 @@ final class ThemeOptions
         'heroCurve' => true,
         'heroSocial' => true,
         'heroHeader' => 'solid',
+        'heroPhoto' => null,
         'heroFigures' => false,
         'adminBrand' => true,
     ];
@@ -133,7 +155,7 @@ final class ThemeOptions
     ];
 
     /** Keys that change the page structure (the live preview reloads instead of swapping colours). */
-    public const STRUCTURAL = ['heroStyle', 'heroHeight', 'heroAlign', 'heroOverlay', 'heroMotion', 'heroInterval', 'heroChips', 'heroSearch', 'heroCurve', 'heroSocial', 'heroHeader', 'heroFigures', 'heroFigureList'];
+    public const STRUCTURAL = ['heroStyle', 'heroHeight', 'heroAlign', 'heroOverlay', 'heroMotion', 'heroInterval', 'heroChips', 'heroSearch', 'heroCurve', 'heroSocial', 'heroHeader', 'heroFigures', 'heroFigureList', 'heroPhoto'];
 
     /** Curated starting points. Presets change colours, fonts and shape but keep the hero settings. */
     public static function presets(): array

@@ -1,11 +1,14 @@
 {{-- Hero: "Search first" — centred message over a photo, availability search front and centre. --}}
 @php
-    $photo = $heroImage ?: asset('images/sections/hero-backdrop.jpg');
+    // Own background (Website → Appearance → Hero); the Signature layout's hero image is a cut-out car.
+    $photo = \App\Support\Theme\Theme::heroPhoto($theme);
+    $focus = $photo['own'] ? 'center' : '64% 70%';
     $script = setting('hero_script');
 @endphp
 
 <section class="relative isolate overflow-hidden bg-navy-950 text-white" style="--hero-overlay: {{ $theme['heroOverlay'] / 100 }}">
-    <img src="{{ $photo }}" alt="" fetchpriority="high" decoding="async"
+    <img src="{{ $photo['url'] }}" @if ($photo['srcset']) srcset="{{ $photo['srcset'] }}" sizes="{{ $photo['sizes'] }}" @endif
+         alt="" fetchpriority="high" decoding="async" style="object-position: {{ $focus }}"
          @class(['absolute inset-0 -z-10 size-full object-cover', 'animate-ken-burns' => $theme['heroMotion']])>
     <div class="hero-photo-shade-center absolute inset-0 -z-10"></div>
 
