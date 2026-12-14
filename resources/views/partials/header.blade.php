@@ -17,17 +17,20 @@
         ['label' => 'Contact Us', 'href' => route('contact'), 'active' => request()->routeIs('contact')],
     ];
     $phone = setting('phone');
+    // Homepage photo heroes can have the header float, see-through, over the photo (Website → Appearance).
+    $over = request()->routeIs('home') && \App\Support\Theme\Theme::headerOverHero();
 @endphp
 
 <header
-    x-data="{ open: false, scrolled: false }"
+    x-data="{ open: false, scrolled: false, over: @js($over) }"
     x-init="scrolled = window.scrollY > 8"
     @scroll.window="scrolled = window.scrollY > 8"
     @keydown.escape.window="open = false"
-    class="sticky top-0 z-50"
+    @class(['site-header sticky top-0 z-50', 'is-over -mb-[76px]' => $over])
+    :class="{ 'is-over': over && ! scrolled && ! open }"
 >
     <div :class="scrolled || open ? 'shadow-[0_8px_24px_-16px_rgb(15_27_56/0.35)]' : ''"
-         class="bg-white transition-shadow duration-300">
+         class="site-header-bar bg-white transition-[background-color,box-shadow] duration-300">
         <nav class="container-x flex h-[76px] items-center justify-between gap-6" aria-label="Main">
             <a href="{{ route('home') }}" wire:navigate class="shrink-0" aria-label="BitTech Trading P.L.C. — home">
                 <x-logo />
@@ -40,8 +43,8 @@
                             <button type="button" @click="sub = !sub" :aria-expanded="sub.toString()" aria-haspopup="true"
                                     @class([
                                         'inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition xl:px-4',
-                                        'text-brand-600' => $item['active'],
-                                        'text-navy-900 hover:text-brand-600' => ! $item['active'],
+                                        'nav-active text-brand-600' => $item['active'],
+                                        'nav-ink text-navy-900 hover:text-brand-600' => ! $item['active'],
                                     ])>
                                 {{ $item['label'] }}
                                 <x-heroicon-m-chevron-down class="size-4 transition duration-200" ::class="sub && 'rotate-180'" />
@@ -70,8 +73,8 @@
                             <a href="{{ $item['href'] }}" wire:navigate
                                @class([
                                    'rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition xl:px-4',
-                                   'text-brand-600' => $item['active'],
-                                   'text-navy-900 hover:text-brand-600' => ! $item['active'],
+                                   'nav-active text-brand-600' => $item['active'],
+                                   'nav-ink text-navy-900 hover:text-brand-600' => ! $item['active'],
                                ])
                                @if ($item['active']) aria-current="page" @endif>
                                 {{ $item['label'] }}
@@ -82,7 +85,7 @@
             </ul>
 
             <div class="hidden items-center gap-2 lg:flex">
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="flex size-10 items-center justify-center rounded-full text-navy-900 transition hover:bg-navy-50 hover:text-brand-600" aria-label="Search vehicles">
+                <a href="{{ route('vehicles.index') }}" wire:navigate class="nav-ink flex size-10 items-center justify-center rounded-full text-navy-900 transition hover:bg-navy-50 hover:text-brand-600" aria-label="Search vehicles">
                     <x-heroicon-o-magnifying-glass class="size-5" />
                 </a>
                 <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-sm">
@@ -91,10 +94,10 @@
             </div>
 
             <div class="flex items-center gap-1 lg:hidden">
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="flex size-10 items-center justify-center rounded-full text-navy-900" aria-label="Search vehicles">
+                <a href="{{ route('vehicles.index') }}" wire:navigate class="nav-ink flex size-10 items-center justify-center rounded-full text-navy-900" aria-label="Search vehicles">
                     <x-heroicon-o-magnifying-glass class="size-5" />
                 </a>
-                <button type="button" class="flex size-10 items-center justify-center rounded-full text-navy-900 hover:bg-navy-50" @click="open = !open"
+                <button type="button" class="nav-ink flex size-10 items-center justify-center rounded-full text-navy-900 hover:bg-navy-50" @click="open = !open"
                         :aria-expanded="open.toString()" aria-controls="mobile-menu" aria-label="Toggle menu">
                     <x-heroicon-o-bars-3 x-show="!open" class="size-6" />
                     <x-heroicon-o-x-mark x-show="open" x-cloak class="size-6" />

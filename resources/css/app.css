@@ -16,6 +16,12 @@
 
     --font-script: 'Dancing Script Variable', 'Segoe Script', cursive;
 
+    /* Headings follow the body font unless Appearance picks a separate heading font. */
+    --font-heading: var(--font-sans);
+
+    /* Text on brand-coloured buttons and badges (Appearance switches it to dark for light brand colours). */
+    --color-on-brand: #ffffff;
+
     /* Bittech red (logo) */
     --color-brand-50: #fff1f1;
     --color-brand-100: #ffe0e0;
@@ -63,7 +69,7 @@
 
     --shadow-soft: 0 1px 2px rgb(10 16 34 / 0.04), 0 8px 24px -8px rgb(10 16 34 / 0.10);
     --shadow-lift: 0 2px 4px rgb(10 16 34 / 0.04), 0 24px 48px -16px rgb(10 16 34 / 0.18);
-    --shadow-glow: 0 10px 28px -10px rgb(227 30 36 / 0.6);
+    --shadow-glow: 0 10px 28px -10px color-mix(in srgb, var(--color-brand-600) 60%, transparent);
     --shadow-card: 0 1px 2px rgb(15 27 56 / 0.05), 0 12px 32px -12px rgb(15 27 56 / 0.18);
 
     --animate-float: float 6s ease-in-out infinite;
@@ -82,10 +88,43 @@
         from { opacity: 0; transform: translateY(18px); }
         to { opacity: 1; transform: none; }
     }
+
+    /* Slideshow hero: slow zoom on the active photo and the progress bar under each step. */
+    --animate-ken-burns: ken-burns 16s ease-out both;
+    @keyframes ken-burns {
+        from { transform: scale(1.02); }
+        to { transform: scale(1.14) translate3d(-1.5%, -1%, 0); }
+    }
+    @keyframes hero-progress {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+    }
+}
+
+/* ------------------------------------------------------------------ Header over the hero
+   Homepage photo heroes (Website → Appearance → Hero → Header): see-through bar with white links
+   until the visitor scrolls or opens the menu. Unlayered so it wins over the utility colours. */
+.site-header.is-over .site-header-bar {
+    background-color: transparent;
+    box-shadow: none;
+}
+.site-header.is-over .nav-ink {
+    color: #fff;
+}
+.site-header.is-over .nav-ink:hover {
+    color: #fff;
+    background-color: rgb(255 255 255 / 0.12);
+}
+.site-header.is-over .nav-active {
+    color: var(--color-gold-300);
 }
 
 /* ------------------------------------------------------------------ Base */
 @layer base {
+    :root {
+        --btn-radius: 9999px;
+    }
+
     html {
         scroll-behavior: smooth;
         -webkit-tap-highlight-color: transparent;
@@ -96,8 +135,14 @@
         @apply bg-white font-sans text-ink-800 antialiased;
     }
 
+    h1, h2, h3, h4,
+    .font-heading,
+    .font-extrabold {
+        font-family: var(--font-heading);
+    }
+
     ::selection {
-        @apply bg-brand-600 text-white;
+        @apply bg-brand-600 text-on-brand;
     }
 
     [x-cloak] {
@@ -122,9 +167,10 @@
 
     /* Buttons */
     .btn {
-        @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold whitespace-nowrap
+        @apply inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold whitespace-nowrap
             transition duration-200 ease-out select-none
             disabled:pointer-events-none disabled:opacity-60 active:scale-[0.98];
+        border-radius: var(--btn-radius);
     }
     .btn-lg {
         @apply px-6 py-3.5 text-base;
@@ -136,7 +182,7 @@
         @apply px-3.5 py-1.5 text-xs font-bold tracking-wide uppercase;
     }
     .btn-primary {
-        @apply bg-brand-600 text-white shadow-glow hover:bg-brand-700 hover:-translate-y-0.5;
+        @apply bg-brand-600 text-on-brand shadow-glow hover:bg-brand-700 hover:-translate-y-0.5;
     }
     .btn-navy {
         @apply bg-navy-800 text-white hover:bg-navy-900 hover:-translate-y-0.5;
@@ -184,7 +230,7 @@
         @apply inline-flex items-center gap-2 rounded-full bg-navy-50 px-3.5 py-1.5 text-[11px] font-bold tracking-[0.14em] text-navy-700 uppercase ring-1 ring-navy-100;
     }
     .eyebrow-red {
-        @apply inline-flex items-center gap-2 rounded-full bg-brand-600 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-white uppercase;
+        @apply inline-flex items-center gap-2 rounded-full bg-brand-600 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-on-brand uppercase;
     }
     .section {
         @apply py-16 sm:py-20 lg:py-28;
@@ -231,23 +277,38 @@
     }
     /* Red → navy sweep used by the hero and inner page headers */
     /* Calm deep-navy hero; red is used only for accents (buttons, rule). */
+    /* Colours come from theme variables so Website → Appearance can re-colour them. */
     .bg-hero {
-        background-color: #0d1730;
+        background-color: var(--color-navy-950);
         background-image:
-            radial-gradient(55% 75% at 78% 55%, rgb(54 82 156 / 0.45), transparent 70%),
-            radial-gradient(35% 45% at 100% 100%, rgb(227 30 36 / 0.16), transparent 70%),
-            linear-gradient(180deg, #13244b 0%, #0d1730 100%);
+            radial-gradient(55% 75% at 78% 55%, color-mix(in srgb, var(--color-navy-600) 45%, transparent), transparent 70%),
+            radial-gradient(35% 45% at 100% 100%, color-mix(in srgb, var(--color-brand-600) 16%, transparent), transparent 70%),
+            linear-gradient(180deg, var(--color-navy-900) 0%, var(--color-navy-950) 100%);
     }
-    /* Over a photo: solid enough on the left for text, opening up towards the cars. */
+    /* Over a photo: solid enough on the left for text, opening up towards the cars.
+       Strength is set per page with --hero-overlay (0–1, Appearance → Hero → Photo darkening). */
     .hero-photo-shade {
+        --shade: var(--color-navy-950);
+        opacity: var(--hero-overlay, 0.9);
         background-image:
-            linear-gradient(90deg, rgb(10 18 40 / 0.94) 0%, rgb(10 18 40 / 0.82) 38%, rgb(10 18 40 / 0.35) 68%, rgb(10 18 40 / 0.15) 100%),
-            linear-gradient(0deg, rgb(10 18 40 / 0.55) 0%, transparent 35%);
+            linear-gradient(90deg, var(--shade) 0%, color-mix(in srgb, var(--shade) 91%, transparent) 38%, color-mix(in srgb, var(--shade) 39%, transparent) 68%, color-mix(in srgb, var(--shade) 17%, transparent) 100%),
+            linear-gradient(0deg, color-mix(in srgb, var(--shade) 60%, transparent) 0%, transparent 35%);
+    }
+    /* Even darkening for centred text over a photo. */
+    .hero-photo-shade-center {
+        opacity: var(--hero-overlay, 0.9);
+        background-image:
+            radial-gradient(70% 70% at 50% 45%, color-mix(in srgb, var(--color-navy-950) 70%, transparent), color-mix(in srgb, var(--color-navy-950) 92%, transparent)),
+            linear-gradient(0deg, var(--color-navy-950) 0%, transparent 40%);
     }
     .bg-navy-band {
         background-image:
-            radial-gradient(50% 70% at 85% 0%, rgb(227 30 36 / 0.18), transparent 70%),
-            linear-gradient(180deg, #1f3567, #182a55);
+            radial-gradient(50% 70% at 85% 0%, color-mix(in srgb, var(--color-brand-600) 18%, transparent), transparent 70%),
+            linear-gradient(180deg, var(--color-navy-800), var(--color-navy-900));
+    }
+    .bg-dots {
+        background-image: radial-gradient(color-mix(in srgb, var(--color-navy-900) 14%, transparent) 1.2px, transparent 1.2px);
+        background-size: 22px 22px;
     }
     .mask-fade-b {
         mask-image: linear-gradient(to bottom, black 55%, transparent);

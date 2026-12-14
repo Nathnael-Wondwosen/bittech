@@ -12,6 +12,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use App\Filament\Pages\Dashboard;
+use App\Support\Theme\Theme;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
@@ -43,11 +44,17 @@ class AdminPanelProvider extends PanelProvider
             ->favicon(asset('favicon.svg'))
             ->viteTheme('resources/css/filament/admin/theme.css')
             ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
-            ->colors([
-                'primary' => Color::hex('#e31e24'), // BitTech red
-                'gray' => Color::Slate,
-                'info' => Color::hex('#1f3567'),     // BitTech navy
-            ])
+            // BitTech red & navy, or the published brand colours (Website → Appearance → Admin panel).
+            ->colors(function () {
+                $theme = Theme::current();
+                $own = $theme['adminBrand'];
+
+                return [
+                    'primary' => Color::hex($own ? $theme['brand'] : '#e31e24'),
+                    'gray' => Color::Slate,
+                    'info' => Color::hex($own ? $theme['navy'] : '#1f3567'),
+                ];
+            })
             ->spa()                   // faster navigation between admin pages
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('17rem')

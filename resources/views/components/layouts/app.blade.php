@@ -11,6 +11,7 @@
     $pageTitle = $title ? $title.' | BitTech Car Rental' : 'Car Rental in Addis Ababa | '.$company;
     $metaDescription = $description ?: setting('hero_subtitle');
     $ogImage = $image;
+    $theme = \App\Support\Theme\Theme::current();
 @endphp
 
 <!DOCTYPE html>
@@ -24,7 +25,7 @@
     @if ($noindex)
         <meta name="robots" content="noindex, nofollow">
     @endif
-    <meta name="theme-color" content="#e31e24">
+    <meta name="theme-color" content="{{ $theme['brand'] }}">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $company }}">
@@ -38,7 +39,37 @@
 
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', ...\App\Support\Theme\Theme::fontEntries()])
+    {{-- Website → Appearance. Values are whitelisted in Theme::sanitize(), so this is safe to print raw. --}}
+    <style id="theme-vars">{!! \App\Support\Theme\Theme::css() !!}</style>
+    @if (\App\Support\Theme\Theme::isPreview())
+        <meta name="robots" content="noindex, nofollow">
+        {{-- Live preview inside Appearance: the editor posts new colours/fonts here without reloading. --}}
+        <script>
+            window.addEventListener('message', (event) => {
+                if (event.origin !== window.location.origin || event.data?.type !== 'bittech:theme') return;
+                document.getElementById('theme-vars').textContent = String(event.data.css || '');
+                for (const href of event.data.fonts || []) {
+                    if (typeof href !== 'string' || !href.startsWith(window.location.origin) && !href.startsWith('/')) continue;
+                    if (document.querySelector(`link[data-theme-font="${CSS.escape(href)}"]`)) continue;
+                    const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+                    link.dataset.themeFont = href;
+                    document.head.appendChild(link);
+                }
+            });
+            // Keep previewing while clicking around inside the frame.
+            const keepPreview = (event) => {
+                const a = event.target.closest?.('a[href]');
+                if (!a || a.origin !== window.location.origin || a.target) return;
+                const url = new URL(a.href);
+                url.searchParams.set('theme-preview', '1');
+                a.href = url.toString();
+            };
+            // Before Livewire's wire:navigate reads the link (it starts on pointer down).
+            ['pointerdown', 'mousedown', 'click'].forEach((type) => document.addEventListener(type, keepPreview, true));
+            window.parent?.postMessage({ type: 'bittech:preview-ready', path: window.location.pathname }, window.location.origin);
+        </script>
+    @endif
     {{ $head ?? '' }}
 </head>
 <body class="min-h-dvh bg-white">
