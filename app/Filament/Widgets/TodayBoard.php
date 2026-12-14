@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  */
 class TodayBoard extends Widget
 {
-    protected static ?int $sort = 0;
+    protected static ?int $sort = 1;
 
     protected string $view = 'filament.widgets.today-board';
 

@@ -2,11 +2,11 @@
 
 namespace App\Filament\Support;
 
-use App\Support\Theme\Theme;
+use App\Support\Theme\AdminTheme;
 
 /**
  * Colours for dashboard charts and custom admin views. They follow the published brand colours when
- * Website → Appearance → "Use the brand colour in this admin panel" is on, like the rest of the panel.
+ * Website → Appearance → "Match the website theme in this admin panel" is on, like the rest of the panel.
  */
 final class AdminPalette
 {
@@ -25,17 +25,13 @@ final class AdminPalette
 
     public static function brand(): string
     {
-        $theme = Theme::current();
-
-        return $theme['adminBrand'] ? $theme['brand'] : self::RED;
+        return AdminTheme::brand();
     }
 
     /** @return array<int, string> shade => hex */
     public static function navy(): array
     {
-        $theme = Theme::current();
-
-        return Theme::palette('navy', $theme['adminBrand'] ? $theme['navy'] : '#182A55');
+        return AdminTheme::navy();
     }
 
     /** Hex colour with transparency, for chart fills. */

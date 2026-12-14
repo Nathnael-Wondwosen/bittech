@@ -79,9 +79,9 @@ class Dashboard extends BaseDashboard
     public function getWidgets(): array
     {
         return [
-            // Today, then the period's numbers, then detail in rows of a wide (2) and a narrow (1) card.
-            Widgets\TodayBoard::class,
+            // The period's key numbers, then today, then detail in rows of a wide (2) and a narrow (1) card.
             Widgets\RentalStatsOverview::class,
+            Widgets\TodayBoard::class,
             Widgets\LaunchChecklist::class,
             Widgets\RevenueChart::class,
             Widgets\BookingStatusChart::class,

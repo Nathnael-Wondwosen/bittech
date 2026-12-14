@@ -6,7 +6,11 @@
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../resources/views/components/logo.blade.php';
 
-/* BitTech palette for custom admin views (fleet calendar, dashboard header, checklist). */
+/*
+ * BitTech palette for custom admin views (fleet calendar, today board, checklist).
+ * These are the defaults; resources/views/filament/admin/theme-vars.blade.php overrides them at runtime
+ * with the published Website → Appearance colours (App\Support\Theme\AdminTheme), so no rebuild is needed.
+ */
 @theme {
     --color-navy-50: #f1f5fb;
     --color-navy-100: #e2e9f6;
@@ -26,38 +30,552 @@
     --color-brand-700: #bf151b;
 }
 
-/* ---- Overall feel: soft tinted canvas, rounder cards, branded sidebar --------------------- */
+/* Fallbacks for the runtime theme variables. */
+:root {
+    --admin-sidebar-bg: #0f1b38;
+    --admin-sidebar-bg-2: #142349;
+    --admin-sidebar-accent: #f2363b;
+    --admin-on-brand: #ffffff;
+    --admin-heading-font: var(--font-family), ui-sans-serif, system-ui, sans-serif;
+    --admin-radius: 1rem;
+    --admin-radius-sm: 0.625rem;
+
+    /* Card surface, shared by sections, tables and stat cards */
+    --admin-card-ring: color-mix(in oklab, var(--gray-200) 80%, transparent);
+    --admin-card-shadow: 0 0 0 1px var(--admin-card-ring), 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 20px -12px rgb(15 23 42 / 0.12);
+    --admin-card-shadow-hover: 0 0 0 1px var(--gray-300), 0 2px 4px rgb(15 23 42 / 0.05), 0 14px 32px -16px rgb(15 23 42 / 0.22);
+}
+
+.fi-body {
+    --topbar-height: 4.25rem;
+}
+
+/* =========================================================================================== *
+ *  Canvas & typography
+ * =========================================================================================== */
+
 :root:not(.dark) .fi-body {
-    background-color: #f4f6fb;
+    background-color: var(--gray-50);
 }
 
-.fi-section,
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-wi-stats-overview-stat-value,
+.fi-modal-heading,
+.fi-simple-header-heading,
+.fi-ta-header-heading {
+    font-family: var(--admin-heading-font);
+}
+
+.fi-header-heading {
+    @apply text-2xl font-bold tracking-tight text-gray-950 sm:text-[1.75rem] sm:leading-9 dark:text-white;
+}
+
+.fi-header-subheading {
+    @apply mt-1 text-[0.9375rem] text-gray-500 dark:text-gray-400;
+}
+
+/* A list page's breadcrumb ("Vehicles › List") repeats the topbar trail, so it is hidden there. */
+.fi-resource-list-records-page .fi-breadcrumbs {
+    display: none;
+}
+
+.fi-breadcrumbs-item-label {
+    @apply text-[0.8125rem];
+}
+
+@media (min-width: 64rem) {
+    .fi-main {
+        @apply px-8;
+    }
+}
+
+@media (min-width: 96rem) {
+    .fi-main {
+        @apply px-10;
+    }
+}
+
+/* =========================================================================================== *
+ *  Layout: on desktop the sidebar runs the full height and the topbar starts beside it
+ * =========================================================================================== */
+
+@media (min-width: 64rem) {
+    .fi-body-has-topbar {
+        --admin-sidebar-current: var(--sidebar-width);
+    }
+
+    .fi-body-has-topbar.fi-body-has-sidebar-collapsible-on-desktop:has(.fi-main-sidebar:not(.fi-sidebar-open)) {
+        --admin-sidebar-current: var(--sidebar-collapsed-width);
+    }
+
+    .fi-body-has-topbar .fi-main-sidebar.fi-sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        height: 100dvh !important;
+        z-index: 35;
+    }
+
+    .fi-body-has-topbar .fi-topbar-ctn,
+    .fi-body-has-topbar .fi-main-ctn {
+        padding-inline-start: var(--admin-sidebar-current);
+    }
+
+    /* The logo lives in the sidebar on desktop, not in the topbar. */
+    .fi-body-has-topbar .fi-sidebar-header {
+        display: flex !important;
+    }
+
+    .fi-topbar-start > a:has(.fi-logo),
+    .fi-topbar-start > .fi-logo {
+        display: none;
+    }
+}
+
+/* =========================================================================================== *
+ *  Sidebar: the theme's dark colour, light text, accent bar on the current page
+ * =========================================================================================== */
+
+.fi-body .fi-main-sidebar.fi-sidebar {
+    background: linear-gradient(180deg, var(--admin-sidebar-bg) 0%, var(--admin-sidebar-bg-2) 100%) !important;
+    box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.04);
+    color-scheme: dark;
+}
+
+.fi-body .fi-main-sidebar .fi-sidebar-header {
+    height: var(--topbar-height);
+    justify-content: flex-start;
+    padding-inline: 1.25rem;
+    background: transparent !important;
+    box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.07) !important;
+}
+
+.fi-main-sidebar .fi-sidebar-header .fi-logo {
+    margin-inline-start: 0;
+}
+
+.fi-main-sidebar .admin-brand-label {
+    color: rgb(255 255 255 / 0.55);
+}
+
+.admin-sidebar-mark {
+    @apply mx-auto flex size-10 items-center justify-center rounded-lg text-lg font-black italic text-white;
+    background: var(--color-brand-600);
+    box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--color-brand-600) 80%, transparent);
+}
+
+.fi-main-sidebar .fi-sidebar-nav {
+    @apply gap-y-6 px-4 py-6;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.15) transparent;
+}
+
+.fi-main-sidebar .fi-sidebar-nav-groups {
+    @apply mx-0 gap-y-6;
+}
+
+.fi-main-sidebar .fi-sidebar-group-btn {
+    @apply px-3 pt-0 pb-1;
+}
+
+.fi-main-sidebar .fi-sidebar-group-label {
+    @apply text-[0.6875rem] leading-5 font-semibold tracking-[0.09em] uppercase;
+    color: rgb(255 255 255 / 0.4);
+}
+
+.fi-main-sidebar .fi-sidebar-group-btn .fi-icon,
+.fi-main-sidebar .fi-sidebar-group-collapse-btn {
+    color: rgb(255 255 255 / 0.35);
+}
+
+.fi-main-sidebar .fi-sidebar-group-items {
+    @apply gap-y-0.5;
+}
+
+.fi-main-sidebar .fi-sidebar-item-btn {
+    @apply gap-x-3 px-3 py-2;
+    border-radius: var(--admin-radius-sm);
+}
+
+.fi-main-sidebar .fi-sidebar-item-btn > .fi-icon {
+    color: rgb(255 255 255 / 0.5);
+    transition: color 120ms;
+}
+
+.fi-main-sidebar .fi-sidebar-item-label {
+    @apply text-[0.9rem] font-medium;
+    color: rgb(255 255 255 / 0.74);
+    transition: color 120ms;
+}
+
+.fi-main-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:hover,
+.fi-main-sidebar .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn:focus-visible {
+    background-color: rgb(255 255 255 / 0.06);
+
+    & > .fi-icon,
+    & > .fi-sidebar-item-label {
+        color: #fff;
+    }
+}
+
+.fi-main-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+
+    & > .fi-icon,
+    & > .fi-sidebar-item-label {
+        color: #fff;
+    }
+
+    & > .fi-sidebar-item-label {
+        @apply font-semibold;
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset-block: 0.5rem;
+        inset-inline-start: 0;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: var(--admin-sidebar-accent);
+    }
+}
+
+/* Sub-items (e.g. a resource's child pages) */
+.fi-main-sidebar .fi-sidebar-item-grouped-border-part,
+.fi-main-sidebar .fi-sidebar-item-grouped-border-part-not-first,
+.fi-main-sidebar .fi-sidebar-item-grouped-border-part-not-last {
+    background-color: rgb(255 255 255 / 0.2);
+}
+
+.fi-main-sidebar .fi-sidebar-item.fi-active .fi-sidebar-item-grouped-border-part {
+    background-color: var(--admin-sidebar-accent) !important;
+}
+
+/* Count badges (pending bookings, unread messages) */
+.fi-main-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
+    @apply min-w-5 justify-center rounded-full px-1.5 py-0 text-[0.6875rem] font-bold;
+    background: var(--admin-sidebar-accent);
+    color: var(--admin-on-brand);
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+}
+
+.fi-main-sidebar .fi-sidebar-item-badge-ctn .fi-badge .fi-badge-label {
+    color: inherit;
+}
+
+/* Footer: "View website" */
+.admin-sidebar-footer {
+    @apply mt-auto px-4 py-4;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+.admin-sidebar-footer-link {
+    @apply flex items-center gap-x-3 px-3 py-2.5 text-[0.9rem] font-medium transition;
+    border-radius: var(--admin-radius-sm);
+    color: rgb(255 255 255 / 0.74);
+
+    &:hover,
+    &:focus-visible {
+        background-color: rgb(255 255 255 / 0.06);
+        color: #fff;
+    }
+}
+
+.fi-body-has-sidebar-collapsible-on-desktop .fi-main-sidebar:not(.fi-sidebar-open) .admin-sidebar-footer-link {
+    @apply lg:justify-center lg:px-0;
+}
+
+/* =========================================================================================== *
+ *  Topbar: white bar with "Section / Page" on the left, search and account on the right
+ * =========================================================================================== */
+
+.fi-body .fi-topbar {
+    @apply gap-x-2 px-4 sm:px-6 lg:px-8;
+    background-color: rgb(255 255 255 / 0.88);
+    backdrop-filter: saturate(1.4) blur(12px);
+    box-shadow: 0 1px 0 var(--gray-200);
+}
+
+:root.dark .fi-body .fi-topbar {
+    background-color: color-mix(in oklab, var(--gray-900) 88%, transparent);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.fi-topbar-start {
+    @apply me-4 gap-x-3;
+}
+
+.admin-topbar-trail {
+    @apply flex min-w-0 items-center gap-x-2 text-[0.9375rem];
+}
+
+.admin-topbar-trail-section {
+    @apply truncate text-gray-400 dark:text-gray-500;
+}
+
+.admin-topbar-trail-sep {
+    @apply text-gray-300 dark:text-gray-600;
+}
+
+.admin-topbar-trail-page {
+    @apply truncate font-semibold text-gray-900 dark:text-white;
+}
+
+.fi-topbar .fi-global-search-field .fi-input-wrp {
+    @apply bg-gray-50 dark:bg-white/5;
+}
+
+.admin-user-label {
+    @apply -me-2 hidden cursor-pointer flex-col items-end text-end leading-tight sm:flex;
+}
+
+.admin-user-label-name {
+    @apply text-sm font-semibold text-gray-900 dark:text-white;
+}
+
+.admin-user-label-role {
+    @apply text-xs text-gray-500 dark:text-gray-400;
+}
+
+.fi-topbar .fi-user-menu-trigger .fi-avatar {
+    @apply ring-2 ring-white dark:ring-gray-900;
+    box-shadow: 0 0 0 3px var(--gray-200);
+}
+
+/* =========================================================================================== *
+ *  Cards: sections, tables, widgets
+ * =========================================================================================== */
+
+.fi-section:not(.fi-section-not-contained),
+.fi-ta-ctn,
 .fi-wi-stats-overview-stat,
-.fi-ta-ctn {
-    border-radius: 1rem;
+.fi-sc-tabs.fi-contained {
+    border-radius: var(--admin-radius);
 }
 
-:root:not(.dark) .fi-sidebar {
-    background-color: #ffffff;
-    box-shadow: 1px 0 0 rgb(15 27 56 / 0.06);
+:root:not(.dark) .fi-section:not(.fi-section-not-contained),
+:root:not(.dark) .fi-ta-ctn,
+:root:not(.dark) .fi-wi-stats-overview-stat,
+:root:not(.dark) .fi-sc-tabs.fi-contained {
+    box-shadow: var(--admin-card-shadow);
 }
 
-.fi-sidebar-group-label {
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    font-size: 0.6875rem;
+.fi-section:not(.fi-section-not-contained) > .fi-section-header {
+    @apply px-6 py-5;
 }
 
-/* Stat cards: top accent in the panel colours (they follow Website → Appearance when enabled) */
+.fi-section-header-heading {
+    @apply text-base font-semibold text-gray-950 dark:text-white;
+}
+
+.fi-section-header-description {
+    @apply text-[0.8125rem] text-gray-500 dark:text-gray-400;
+}
+
+:root:not(.dark) .fi-section-content-ctn {
+    border-color: var(--gray-100);
+}
+
+/* Widget grid breathing room */
+.fi-page-content .fi-wi {
+    @apply gap-6;
+}
+
+/* =========================================================================================== *
+ *  Stat cards: label, big number, note, tinted icon tile top right (data-tone set per stat)
+ * =========================================================================================== */
+
 .fi-wi-stats-overview-stat {
-    position: relative;
-    overflow: hidden;
+    @apply relative overflow-hidden px-6 py-5;
+    --tone-bg: var(--primary-50);
+    --tone-fg: var(--primary-600);
+    transition: box-shadow 160ms ease, transform 160ms ease;
+
+    &[data-tone='info'] {
+        --tone-bg: var(--info-50);
+        --tone-fg: var(--info-600);
+    }
+    &[data-tone='success'] {
+        --tone-bg: var(--success-50);
+        --tone-fg: var(--success-600);
+    }
+    &[data-tone='warning'] {
+        --tone-bg: var(--warning-50);
+        --tone-fg: var(--warning-600);
+    }
+    &[data-tone='danger'] {
+        --tone-bg: var(--danger-50);
+        --tone-fg: var(--danger-600);
+    }
+    &[data-tone='violet'] {
+        --tone-bg: #f3f0ff;
+        --tone-fg: #7c3aed;
+    }
+    &[data-tone='sky'] {
+        --tone-bg: #e8f6fd;
+        --tone-fg: #0284c7;
+    }
 }
-.fi-wi-stats-overview-stat::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--primary-600), var(--info-700));
-    opacity: 0.85;
+
+:root.dark .fi-wi-stats-overview-stat {
+    --tone-bg: color-mix(in oklab, var(--tone-fg) 18%, transparent);
+}
+
+:root:not(.dark) a.fi-wi-stats-overview-stat:hover {
+    box-shadow: var(--admin-card-shadow-hover);
+    transform: translateY(-1px);
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-content {
+    @apply gap-y-1 pe-14;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label {
+    @apply text-sm font-medium text-gray-500 dark:text-gray-400;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label-ctn > .fi-icon {
+    @apply absolute end-5 top-5 size-11 p-2.5;
+    border-radius: var(--admin-radius-sm);
+    background-color: var(--tone-bg);
+    color: var(--tone-fg);
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-value {
+    @apply mt-1 text-[1.875rem] leading-10 font-bold tracking-tight text-gray-950 tabular-nums dark:text-white;
+}
+
+.fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description {
+    @apply text-[0.8125rem];
+}
+
+/* =========================================================================================== *
+ *  Tables
+ * =========================================================================================== */
+
+.fi-ta-ctn {
+    @apply overflow-hidden;
+}
+
+.fi-ta-header-cell,
+.fi-ta-header-cell .fi-ta-header-cell-sort-btn {
+    @apply py-3 text-[0.6875rem] font-semibold tracking-[0.07em] text-gray-500 uppercase dark:text-gray-400;
+}
+
+.fi-ta-header-cell .fi-ta-header-cell-sort-btn {
+    @apply py-0;
+}
+
+:root:not(.dark) .fi-ta-table > thead > tr {
+    background-color: color-mix(in oklab, var(--gray-50) 70%, white);
+}
+
+:root:not(.dark) .fi-ta-row {
+    transition: background-color 120ms;
+}
+
+:root:not(.dark) .fi-ta-row:hover {
+    background-color: color-mix(in oklab, var(--gray-50) 80%, white);
+}
+
+.fi-ta-header-toolbar {
+    @apply px-5 py-3.5;
+}
+
+/* =========================================================================================== *
+ *  Tabs: a segmented control, like a filter bar
+ * =========================================================================================== */
+
+.fi-tabs:not(.fi-vertical) {
+    @apply mx-0 w-fit max-w-full gap-x-1 p-1;
+    border-radius: calc(var(--admin-radius-sm) + 0.25rem);
+}
+
+:root:not(.dark) .fi-tabs:not(.fi-vertical) {
+    background-color: color-mix(in oklab, var(--gray-100) 85%, white);
+    box-shadow: inset 0 0 0 1px var(--gray-200);
+}
+
+.fi-tabs:not(.fi-vertical) .fi-tabs-item {
+    @apply px-3.5 py-1.5;
+    border-radius: var(--admin-radius-sm);
+}
+
+.fi-tabs:not(.fi-vertical) .fi-tabs-item-label {
+    @apply font-medium;
+}
+
+:root:not(.dark) .fi-tabs:not(.fi-vertical) .fi-tabs-item.fi-active {
+    background-color: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), 0 0 0 1px rgb(15 23 42 / 0.04);
+}
+
+.fi-tabs:not(.fi-vertical) .fi-tabs-item.fi-active .fi-tabs-item-label {
+    @apply font-semibold text-gray-950 dark:text-white;
+}
+
+/* Tabs inside a form card keep the underline look */
+.fi-sc-tabs.fi-contained .fi-tabs {
+    @apply w-full rounded-none bg-transparent p-0 shadow-none;
+}
+
+/* =========================================================================================== *
+ *  Controls follow the theme's corner style
+ * =========================================================================================== */
+
+.fi-btn {
+    @apply font-semibold;
+    border-radius: var(--admin-radius-sm);
+}
+
+/*
+ * Filled primary buttons use the exact brand colour. Filament would otherwise pick a lighter shade with dark text
+ * for brand colours it judges low-contrast; the theme already chooses a readable text colour (--admin-on-brand).
+ */
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-link) {
+    background-color: var(--color-brand-600);
+    color: var(--admin-on-brand);
+
+    & > .fi-icon {
+        color: var(--admin-on-brand);
+    }
+
+    &:hover,
+    &:focus-visible {
+        background-color: var(--color-brand-700);
+        color: var(--admin-on-brand);
+    }
+}
+
+.fi-input-wrp,
+.fi-select-input,
+.fi-dropdown-panel,
+.fi-fo-file-upload .filepond--panel-root {
+    border-radius: var(--admin-radius-sm);
+}
+
+.fi-modal-window {
+    border-radius: var(--admin-radius);
+}
+
+/* =========================================================================================== *
+ *  Login & other single-card pages
+ * =========================================================================================== */
+
+:root:not(.dark) .fi-simple-layout {
+    background:
+        radial-gradient(60rem 40rem at 110% -10%, color-mix(in oklab, var(--color-brand-600) 22%, transparent), transparent 60%),
+        radial-gradient(50rem 40rem at -10% 110%, color-mix(in oklab, var(--color-navy-500) 35%, transparent), transparent 60%),
+        linear-gradient(160deg, var(--admin-sidebar-bg) 0%, var(--admin-sidebar-bg-2) 100%);
+}
+
+.fi-simple-main {
+    border-radius: calc(var(--admin-radius) + 0.25rem);
+}
+
+:root:not(.dark) .fi-simple-main {
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.08);
 }

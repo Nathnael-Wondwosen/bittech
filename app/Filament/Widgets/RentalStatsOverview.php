@@ -22,7 +22,7 @@ class RentalStatsOverview extends StatsOverviewWidget
 {
     use InteractsWithPageFilters;
 
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 0;
 
     protected ?string $pollingInterval = '60s';
 
@@ -30,7 +30,8 @@ class RentalStatsOverview extends StatsOverviewWidget
 
     protected function getColumns(): int|array
     {
-        return ['md' => 3, 'xl' => 6];
+        // Three per row on laptops, all six in one row on wide screens.
+        return ['md' => 2, 'lg' => 3, '2xl' => 6];
     }
 
     protected function getStats(): array
@@ -66,6 +67,8 @@ class RentalStatsOverview extends StatsOverviewWidget
                 Stat::make('Revenue', Number::abbreviate($revenue, maxPrecision: 1).' ETB'),
                 DashboardPeriod::change($revenue, $revenueBefore),
             )
+                ->icon(Heroicon::OutlinedBanknotes)
+                ->extraAttributes(['data-tone' => 'success'])
                 ->chart($period->buckets($revenueRows->map(fn ($b) => [$b->pickup_date, $b->total])))
                 ->url(BookingResource::getUrl('index')),
 
@@ -73,27 +76,37 @@ class RentalStatsOverview extends StatsOverviewWidget
                 Stat::make('Booking requests', $requests->count()),
                 DashboardPeriod::change($requests->count(), $requestsBefore),
             )
+                ->icon(Heroicon::OutlinedClipboardDocumentList)
+                ->extraAttributes(['data-tone' => 'brand'])
                 ->chart($period->buckets($requests->map(fn ($b) => [$b->created_at, 1])))
                 ->url(BookingResource::getUrl('index')),
 
             Stat::make('Average booking', Number::format($average, maxPrecision: 0).' ETB')
+                ->icon(Heroicon::OutlinedReceiptPercent)
+                ->extraAttributes(['data-tone' => 'violet'])
                 ->description($cancelled ? "{$cancelled} cancelled in period" : 'No cancellations')
                 ->descriptionIcon($cancelled ? Heroicon::OutlinedXCircle : Heroicon::OutlinedCheckCircle)
                 ->color($cancelled ? 'warning' : 'success'),
 
             Stat::make('Fleet in use', $utilisation.'%')
+                ->icon(Heroicon::OutlinedTruck)
+                ->extraAttributes(['data-tone' => 'info'])
                 ->description("{$onRent} on rent · ".($fleet - $onRent - $maintenance).' free'.($maintenance ? " · {$maintenance} in service" : ''))
                 ->descriptionIcon(Heroicon::OutlinedKey)
-                ->color($utilisation >= 70 ? 'success' : 'primary')
+                ->color($utilisation >= 70 ? 'success' : 'info')
                 ->url(VehicleResource::getUrl('index')),
 
             Stat::make('Pending requests', $pending->count())
+                ->icon(Heroicon::OutlinedClock)
+                ->extraAttributes(['data-tone' => 'warning'])
                 ->description($pending->isEmpty() ? 'All caught up' : 'Oldest waiting '.$pending->first()->created_at->diffForHumans(short: true, syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE))
                 ->descriptionIcon(Heroicon::OutlinedClock)
                 ->color($pending->isEmpty() ? 'success' : 'warning')
                 ->url(BookingResource::getUrl('index', ['tab' => 'pending'])),
 
             Stat::make('Unread messages', $unread)
+                ->icon(Heroicon::OutlinedEnvelope)
+                ->extraAttributes(['data-tone' => 'sky'])
                 ->description($unread ? 'Reply soon' : 'Inbox clear')
                 ->descriptionIcon(Heroicon::OutlinedInbox)
                 ->color($unread ? 'danger' : 'gray')

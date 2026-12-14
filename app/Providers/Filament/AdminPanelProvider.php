@@ -10,9 +10,8 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use App\Filament\Pages\Dashboard;
-use App\Support\Theme\Theme;
+use App\Support\Theme\AdminTheme;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
@@ -43,29 +42,24 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('2.6rem')
             ->favicon(asset('favicon.svg'))
             ->viteTheme('resources/css/filament/admin/theme.css')
-            ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
-            // BitTech red & navy, or the published brand colours (Website → Appearance → Admin panel).
-            ->colors(function () {
-                $theme = Theme::current();
-                $own = $theme['adminBrand'];
-
-                return [
-                    'primary' => Color::hex($own ? $theme['brand'] : '#e31e24'),
-                    'gray' => Color::Slate,
-                    'info' => Color::hex($own ? $theme['navy'] : '#1f3567'),
-                ];
-            })
+            // Website → Appearance drives the panel too: brand colour, dark sidebar colour, grey tone, fonts, corners.
+            ->font(fn () => AdminTheme::bodyFamily(), provider: LocalFontProvider::class)
+            ->colors(fn () => AdminTheme::filamentColors())
             ->spa()                   // faster navigation between admin pages
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('17rem')
             ->maxContentWidth(Width::Full)
             ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
-            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.view-site-link'))
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.admin.theme-vars'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn () => view('filament.admin.sidebar-mark'))
+            ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn () => view('filament.admin.sidebar-footer'))
+            ->renderHook(PanelsRenderHook::TOPBAR_LOGO_AFTER, fn () => view('filament.admin.topbar-trail'))
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn () => view('filament.admin.user-label'))
             ->navigationGroups([
-                NavigationGroup::make('Rentals'),
-                NavigationGroup::make('Fleet'),
-                NavigationGroup::make('Website'),
-                NavigationGroup::make('System'),
+                NavigationGroup::make('Rentals')->collapsible(false),
+                NavigationGroup::make('Fleet')->collapsible(false),
+                NavigationGroup::make('Website')->collapsible(false),
+                NavigationGroup::make('System')->collapsible(false),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

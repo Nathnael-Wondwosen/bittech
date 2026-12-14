@@ -135,8 +135,8 @@ class Appearance extends Page
                     ->compact()
                     ->schema([
                         Toggle::make('adminBrand')
-                            ->label('Use the brand colour in this admin panel')
-                            ->helperText('Buttons, links and highlights here follow the published brand colour.')
+                            ->label('Match the website theme in this admin panel')
+                            ->helperText('The admin uses the published brand colour (buttons, highlights), dark colour (sidebar), grey tone, fonts and corner style. Off: the original BitTech red and navy.')
                             ->live(),
                     ]),
             ]);
