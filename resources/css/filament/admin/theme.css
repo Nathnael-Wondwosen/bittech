@@ -48,7 +48,7 @@
     font-size: 0.6875rem;
 }
 
-/* Stat cards: brand-coloured top accent */
+/* Stat cards: top accent in the panel colours (they follow Website → Appearance when enabled) */
 .fi-wi-stats-overview-stat {
     position: relative;
     overflow: hidden;
@@ -58,6 +58,6 @@
     position: absolute;
     inset: 0 0 auto 0;
     height: 3px;
-    background: linear-gradient(90deg, #e31e24, #1f3567);
+    background: linear-gradient(90deg, var(--primary-600), var(--info-700));
     opacity: 0.85;
 }

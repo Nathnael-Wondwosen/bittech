@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\BookingStatus;
+use App\Filament\Support\AdminPalette;
 use App\Filament\Support\DashboardPeriod;
 use Filament\Widgets\ChartWidget;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
@@ -12,7 +13,7 @@ class BookingStatusChart extends ChartWidget
 {
     use InteractsWithPageFilters;
 
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 5;
 
     protected ?string $heading = 'Bookings by status';
 
@@ -20,17 +21,48 @@ class BookingStatusChart extends ChartWidget
 
     protected ?string $maxHeight = '280px';
 
-    private const COLORS = [
-        'pending' => '#f59e0b',
-        'confirmed' => '#3b82f6',
-        'active' => '#1f3567',
-        'completed' => '#16a34a',
-        'cancelled' => '#e31e24',
-    ];
+    /** @return array<string, string> status => colour */
+    private function colors(): array
+    {
+        return [
+            'pending' => AdminPalette::AMBER,
+            'confirmed' => AdminPalette::BLUE,
+            'active' => AdminPalette::navy()[800],
+            'completed' => AdminPalette::GREEN,
+            'cancelled' => AdminPalette::brand(),
+        ];
+    }
+
+    /** Requests received in the period, counted by status. */
+    private function counts(): \Illuminate\Support\Collection
+    {
+        $period = DashboardPeriod::fromFilters($this->pageFilters);
+
+        return $this->cached ??= DashboardPeriod::bookingsBetween($period->start, $period->end)
+            ->get(['status'])
+            ->countBy(fn ($b) => $b->status->value);
+    }
+
+    private ?\Illuminate\Support\Collection $cached = null;
 
     public function getDescription(): ?string
     {
-        return 'Requests received · '.DashboardPeriod::fromFilters($this->pageFilters)->label();
+        $counts = $this->counts();
+        $total = $counts->sum();
+        $label = DashboardPeriod::fromFilters($this->pageFilters)->label();
+
+        if (! $total) {
+            return "No requests · {$label}";
+        }
+
+        // Of the requests already answered, how many were accepted.
+        $accepted = $counts->only(['confirmed', 'active', 'completed'])->sum();
+        $answered = $accepted + $counts->get('cancelled', 0);
+        $rate = $answered ? round($accepted / $answered * 100) : null;
+
+        return $total.' '.str('request')->plural($total)
+            .($rate === null ? '' : " · {$rate}% accepted")
+            ." · {$label}";
     }
 
     protected function getType(): string
@@ -40,18 +72,17 @@ class BookingStatusChart extends ChartWidget
 
     protected function getData(): array
     {
-        $period = DashboardPeriod::fromFilters($this->pageFilters);
-        $counts = DashboardPeriod::bookingsBetween($period->start, $period->end)
-            ->get(['status'])
-            ->countBy(fn ($b) => $b->status->value);
+        $counts = $this->counts();
+        $colors = $this->colors();
 
         $statuses = BookingStatus::cases();
 
         return [
             'datasets' => [[
                 'data' => array_map(fn (BookingStatus $s) => $counts->get($s->value, 0), $statuses),
-                'backgroundColor' => array_map(fn (BookingStatus $s) => self::COLORS[$s->value] ?? '#94a3b8', $statuses),
+                'backgroundColor' => array_map(fn (BookingStatus $s) => $colors[$s->value] ?? AdminPalette::SLATE, $statuses),
                 'borderWidth' => 0,
+                'hoverOffset' => 6,
             ]],
             'labels' => array_map(fn (BookingStatus $s) => $s->getLabel(), $statuses),
         ];

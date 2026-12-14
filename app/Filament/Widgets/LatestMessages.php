@@ -12,7 +12,7 @@ use Filament\Widgets\TableWidget;
 /** The five newest website messages, unread first. */
 class LatestMessages extends TableWidget
 {
-    protected static ?int $sort = 8;
+    protected static ?int $sort = 9;
 
     protected int|string|array $columnSpan = 1;
 

@@ -16,7 +16,7 @@ class TopVehicles extends TableWidget
 {
     use InteractsWithPageFilters;
 
-    protected static ?int $sort = 7;
+    protected static ?int $sort = 10;
 
     protected int|string|array $columnSpan = ['md' => 2, 'xl' => 2];
 

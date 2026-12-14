@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 /** Cars going out (confirmed pickups) and coming back (returns) in the next 3 days. */
 class UpcomingMovements extends TableWidget
 {
-    protected static ?int $sort = 5;
+    protected static ?int $sort = 8;
 
     protected int|string|array $columnSpan = ['md' => 2, 'xl' => 2];
 

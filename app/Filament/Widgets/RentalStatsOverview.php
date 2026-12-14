@@ -22,7 +22,7 @@ class RentalStatsOverview extends StatsOverviewWidget
 {
     use InteractsWithPageFilters;
 
-    protected static ?int $sort = 1;
+    protected static ?int $sort = 2;
 
     protected ?string $pollingInterval = '60s';
 

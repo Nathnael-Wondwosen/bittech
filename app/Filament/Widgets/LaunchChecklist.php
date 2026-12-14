@@ -17,7 +17,7 @@ use Filament\Widgets\Widget;
  */
 class LaunchChecklist extends Widget
 {
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 3;
 
     protected string $view = 'filament.widgets.launch-checklist';
 
