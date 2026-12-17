@@ -45,7 +45,7 @@ class ManageSettings extends Page
 
     /** Every key this page manages. Anything else in the table is left untouched. */
     private const KEYS = [
-        'company_name', 'registration_no', 'tagline', 'hero_title', 'hero_subtitle',
+        'registration_no', 'tagline', 'hero_title', 'hero_subtitle',
         'phone', 'whatsapp', 'email', 'address', 'opening_hours', 'map_latitude', 'map_longitude',
         'about', 'vision', 'mission', 'booking_notice', 'social', 'terms', 'privacy',
         'hero_script', 'hero_image', 'about_image', 'testimonials',
@@ -119,7 +119,6 @@ class ManageSettings extends Page
                         ->icon(Heroicon::OutlinedBuildingOffice2)
                         ->columns(2)
                         ->schema([
-                            TextInput::make('company_name')->required()->maxLength(120),
                             TextInput::make('registration_no')->label('Registration No.')->required()->maxLength(60),
                             Textarea::make('about')->rows(4)->maxLength(2000)->columnSpanFull(),
                             Textarea::make('vision')->rows(2)->maxLength(500),

@@ -15,7 +15,6 @@ class SettingSeeder extends Seeder
     public function run(): void
     {
         $defaults = [
-            'company_name' => 'Bittech General Trading P.L.C.',
             'registration_no' => 'YK/AA/2/0014942/2014',
             'tagline' => 'Reliable cars. Simple booking. Trusted partner.',
             'hero_title' => 'BitTech Car Rental',
