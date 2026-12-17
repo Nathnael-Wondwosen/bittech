@@ -74,6 +74,25 @@ class AppearanceTest extends TestCase
             ->assertSee('<meta name="theme-color" content="#2563EB">', escape: false);
     }
 
+    public function test_every_preset_passes_the_readability_checks(): void
+    {
+        foreach (array_keys(ThemeOptions::presets()) as $id) {
+            $this->assertSame([], Theme::warnings(ThemeOptions::presetLook($id)), "Preset {$id} has readability warnings.");
+        }
+    }
+
+    public function test_logo_presets_use_the_logo_colours(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(Appearance::class)
+            ->call('applyPreset', 'logo-blue')
+            ->assertSet('data.brand', '#0A5173')
+            ->call('applyPreset', 'logo-orange')
+            ->assertSet('data.brand', '#F06815')
+            ->assertSet('data.preset', 'logo-orange');
+    }
+
     public function test_typography_settings_become_css_variables(): void
     {
         $css = Theme::css(['headingScale' => 'dramatic', 'bodyLeading' => 'airy', 'headingFont' => 'fraunces']);

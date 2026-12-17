@@ -162,6 +162,13 @@ final class ThemeOptions
     {
         return [
             'bittech' => ['BitTech Red', 'The original brand look', []],
+            // The two below take their colours from the Bit Tech Business logo: blue #0A5173, orange #F06815.
+            'logo-blue' => ['Logo Blue', 'Blue with orange accents', [
+                'brand' => '#0A5173', 'navy' => '#082638', 'gold' => '#F58A3D', 'neutral' => 'slate',
+            ]],
+            'logo-orange' => ['Logo Orange', 'Orange with deep blue', [
+                'brand' => '#F06815', 'navy' => '#0B2E45', 'gold' => '#F6A04D', 'neutral' => 'slate',
+            ]],
             'executive-blue' => ['Executive Blue', 'Trustworthy, corporate', [
                 'brand' => '#2563EB', 'navy' => '#0B162C', 'gold' => '#67E8F9', 'neutral' => 'slate',
                 'headingFont' => 'manrope', 'bodyFont' => 'inter', 'headingWeight' => 800,
