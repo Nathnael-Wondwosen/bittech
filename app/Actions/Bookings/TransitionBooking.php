@@ -19,11 +19,16 @@ class TransitionBooking
 {
     public function __invoke(Booking $booking, BookingStatus $to, ?string $note = null): Booking
     {
-        if (! $booking->status->canTransitionTo($to)) {
-            throw new InvalidArgumentException("A {$booking->status->getLabel()} booking cannot be moved to {$to->getLabel()}.");
-        }
-
         $booking = DB::transaction(function () use ($booking, $to, $note) {
+            // Re-read under a row lock: another staff member, or the expiry job, may have moved
+            // this booking since it was loaded. Decide on the current status, not a stale copy.
+            Booking::query()->whereKey($booking->getKey())->lockForUpdate()->value('id');
+            $booking->refresh();
+
+            if (! $booking->status->canTransitionTo($to)) {
+                throw new InvalidArgumentException("A {$booking->status->getLabel()} booking cannot be moved to {$to->getLabel()}.");
+            }
+
             $booking->status = $to;
 
             match ($to) {

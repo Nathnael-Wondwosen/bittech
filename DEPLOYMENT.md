@@ -14,7 +14,7 @@ This guide covers two setups:
 - An HTTPS certificate, for example from Let's Encrypt
 - PHP settings: `upload_max_filesize = 20M`, `post_max_size = 25M`, `memory_limit = 256M` (needed for image conversion)
 
-The app needs **no queue worker and no cron job**, because image conversions and e-mails are handled inside the web request.
+The app needs **no queue worker**, because image conversions and e-mails are handled inside the web request. It needs **one hourly cron job** (see [Scheduled jobs](#scheduled-jobs)); shared cPanel hosting is fine.
 
 ## 2. First install
 
@@ -85,6 +85,33 @@ Then get a certificate with `sudo certbot --nginx -d your-domain.com -d www.your
 5. Submit a test booking and a test contact message, and check that the e-mails arrive.
 6. Submit `https://your-domain.com/sitemap.xml` in Google Search Console.
 
+### Scheduled jobs
+
+The app needs **one cron job**. Every hour it releases cars held by bookings that will never happen (see *What it does* below). Add it once and keep it for as long as the site runs.
+
+**Shared cPanel hosting.** In cPanel, open *Cron Jobs* → *Add New Cron Job*, choose **Once Per Hour** (`0 * * * *`) and use this command:
+
+```
+cd /home/<account>/bittech && /opt/cpanel/ea-php82/root/usr/bin/php artisan bookings:expire >> /dev/null 2>&1
+```
+
+- **Use the full path to PHP 8.2 or newer.** A plain `php` in cron is often the server's default, older PHP, and the job then fails silently. On most cPanel servers the path is `/opt/cpanel/ea-php82/root/usr/bin/php` (or `ea-php83`, matching what *Select PHP Version* shows). The host's documentation or support can confirm it.
+- **Call `bookings:expire` directly, not `schedule:run`.** Shared hosts often block the PHP functions `schedule:run` uses to start jobs, and some don't allow a job every minute. An hourly job is within every host's limits.
+- **The server's clock doesn't matter.** The command keeps its own quiet hours: cancellations, and the customer texts that go with them, only happen from 07:00 to 21:59 Addis Ababa time. Night-time runs change nothing; they only confirm the job is alive.
+- `>> /dev/null 2>&1` stops cPanel from e-mailing you the output every hour.
+
+**Check that it works:** within an hour, the *Scheduled jobs running* item on the admin dashboard's launch checklist is ticked off. If it isn't, change the end of the command to `>> storage/logs/cron.log 2>&1`, wait for the next hour and read that file in File Manager (a wrong PHP path shows up there). Switch it back afterwards.
+
+**VPS** (or any host with a normal crontab): add `* * * * * cd /var/www/bittech && php artisan schedule:run >> /dev/null 2>&1` with `crontab -e` as the user that owns the app. The scheduler runs `bookings:expire` hourly.
+
+**What it does** (`php artisan bookings:expire`):
+
+- A **pending** request whose pickup date has passed without being confirmed is cancelled.
+- A **confirmed** booking that was never handed over is cancelled as a no-show once a full day has passed after the pickup date: pickup on Monday, cancelled on Wednesday morning (`BOOKING_NO_SHOW_DAYS=1`, the default; set it to `null` to keep confirmed bookings until staff act).
+- Cars **on rent** are never touched.
+
+Each cancellation goes through the normal workflow: the reason is added to the booking's internal notes, it appears in the activity log, and the customer gets the usual cancellation e-mail/SMS. `php artisan bookings:expire --dry-run` shows what it would cancel, without changing anything.
+
 ## 4. Updating
 
 Push to `main`, then on the server:
@@ -127,7 +154,8 @@ This creates `releases\bittech-<date>-<commit>.zip`. It contains the committed c
    (Use the full PHP path if needed, e.g. `/usr/local/bin/php` or `/opt/cpanel/ea-php82/root/usr/bin/php`. The host's docs list it.)
    The `storage/setup.done` marker makes it run only once. A second run would create a new app key, which logs everyone out and breaks two-step login, and would reset the services text. Still, remove the cron job once it has run.
 7. **SSL:** under *SSL/TLS Status*, run AutoSSL for the domain.
-8. Continue with section 3, *After the first install*.
+8. **Hourly cron job:** add the permanent job described in [Scheduled jobs](#scheduled-jobs) (cPanel part).
+9. Continue with section 3, *After the first install*.
 
 > If `storage:link` fails because the host disables symlinks, ask support to create the link `public/storage → storage/app/public`. Without it, uploaded photos won't show.
 
@@ -185,6 +213,7 @@ Keep copies off the server. Most hosts provide automated backups, so turn them o
 - [ ] Real contact details are set in Website settings
 - [ ] A test booking appears in the admin and its e-mail is received
 - [ ] Database and photo backups are scheduled
+- [ ] The scheduler cron job is added (the dashboard checklist no longer shows *Scheduled jobs running*)
 - [ ] `ADMIN_PASSWORD` has been removed from `.env`
 
 ## Troubleshooting

@@ -21,6 +21,9 @@ class Activity extends Model
 
     protected $guarded = ['id'];
 
+    /** Set by console jobs whose changes staff should see in the audit trail. */
+    public static bool $logConsole = false;
+
     /** Never stored in the log. */
     public const HIDDEN_FIELDS = [
         'password', 'remember_token', 'app_authentication_secret', 'app_authentication_recovery_codes',
@@ -56,8 +59,9 @@ class Activity extends Model
      */
     public static function record(string $event, ?Model $subject = null, ?array $changes = null, ?string $label = null, ?int $userId = null): void
     {
-        // Seeders, migrations and other console commands are not user activity.
-        if (app()->runningInConsole() && ! app()->runningUnitTests()) {
+        // Seeders, migrations and other console commands are not user activity, except jobs that
+        // change business data on their own (they set $logConsole, e.g. bookings:expire).
+        if (app()->runningInConsole() && ! app()->runningUnitTests() && ! static::$logConsole) {
             return;
         }
 

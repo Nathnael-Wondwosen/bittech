@@ -4,15 +4,13 @@ namespace App\Filament\Resources\Vehicles\Tables;
 
 use App\Enums\ListingType;
 use App\Enums\VehicleStatus;
+use App\Filament\Resources\Vehicles\VehicleDeleteActions;
 use App\Models\Vehicle;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Notifications\Notification;
@@ -113,7 +111,7 @@ class VehiclesTable
                         ->url(fn (Vehicle $record) => url('/vehicles/'.$record->slug), shouldOpenInNewTab: true)
                         ->visible(fn (Vehicle $record) => $record->is_published && ! $record->trashed()),
                     EditAction::make(),
-                    DeleteAction::make(),
+                    VehicleDeleteActions::delete(),
                     RestoreAction::make(),
                 ]),
             ])
@@ -129,9 +127,9 @@ class VehiclesTable
                         ->icon(Heroicon::OutlinedEyeSlash)
                         ->action(fn (Collection $records) => $records->each->update(['is_published' => false]))
                         ->deselectRecordsAfterCompletion(),
-                    DeleteBulkAction::make(),
+                    VehicleDeleteActions::deleteBulk(),
                     RestoreBulkAction::make(),
-                    ForceDeleteBulkAction::make(),
+                    VehicleDeleteActions::forceDeleteBulk(),
                 ]),
             ]);
     }

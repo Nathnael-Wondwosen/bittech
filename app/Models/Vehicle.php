@@ -66,6 +66,12 @@ class Vehicle extends Model implements HasMedia
                 $vehicle->slug = static::uniqueSlug($vehicle);
             }
         });
+
+        // Backstops for every delete path (admin buttons, bulk actions, tinker). Returning false cancels.
+        // forceDeleting fires before the media library's own "deleting" hook, so photos are never
+        // removed for a vehicle that is then kept.
+        static::forceDeleting(fn (self $vehicle) => $vehicle->canBeForceDeleted() ? null : false);
+        static::deleting(fn (self $vehicle) => $vehicle->isForceDeleting() || ! $vehicle->hasOpenBookings() ? null : false);
     }
 
     protected static function uniqueSlug(self $vehicle): string
@@ -135,6 +141,30 @@ class Vehicle extends Model implements HasMedia
     {
         return $this->status->isBookable()
             && ! $this->bookings()->overlapping($from, $to)->exists();
+    }
+
+    /**
+     * Bookings that still need this vehicle: pending or confirmed ones that have not ended yet,
+     * and any booking where the car is out right now (even an overdue one).
+     */
+    public function openBookings(): HasMany
+    {
+        return $this->bookings()
+            ->whereIn('status', BookingStatus::blocking())
+            ->where(fn ($q) => $q
+                ->where('status', BookingStatus::Active)
+                ->orWhereDate('return_date', '>=', today()));
+    }
+
+    public function hasOpenBookings(): bool
+    {
+        return $this->openBookings()->exists();
+    }
+
+    /** Booking history keeps the vehicle row (restrictOnDelete), so only a vehicle never booked can be erased. */
+    public function canBeForceDeleted(): bool
+    {
+        return $this->bookings()->doesntExist();
     }
 
     public function hasBlockingBookingToday(): bool

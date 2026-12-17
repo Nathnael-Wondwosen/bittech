@@ -9,6 +9,7 @@ use App\Filament\Resources\Vehicles\VehicleResource;
 use App\Models\Service;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Support\SchedulerHeartbeat;
 use Filament\Widgets\Widget;
 
 /**
@@ -55,6 +56,15 @@ class LaunchChecklist extends Widget
                 'label' => 'E-mail sending set up',
                 'hint' => 'Mail is only written to the log. Your developer adds the SMTP details to .env.',
                 'done' => ! in_array($mailer, ['log', 'array'], true),
+                'url' => null,
+                'important' => true,
+            ],
+            [
+                'label' => 'Scheduled jobs running',
+                'hint' => ($last = SchedulerHeartbeat::lastRun())
+                    ? 'Last run '.$last->diffForHumans().'. Unconfirmed requests and no-shows are not being released. Check the server cron job.'
+                    : 'Unconfirmed requests and no-shows are not released automatically. Your developer adds the cron job (see DEPLOYMENT.md).',
+                'done' => SchedulerHeartbeat::isHealthy(),
                 'url' => null,
                 'important' => true,
             ],

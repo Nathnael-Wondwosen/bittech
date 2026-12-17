@@ -65,8 +65,11 @@ class BookingExport
                 ->with('vehicle:id,make,model,year,plate_number')
                 ->whereIn('status', $statuses)
                 ->whereBetween('pickup_date', [$from->toDateString(), $until->toDateString()])
+                // lazy(), not lazyById(): lazyById pages on "id > last id", which skips rows
+                // as soon as the order is anything other than id (here: pickup date).
                 ->orderBy('pickup_date')
-                ->lazyById(500)
+                ->orderBy('id')
+                ->lazy(500)
                 ->each(fn (Booking $b) => fputcsv($out, self::row($b)));
 
             fclose($out);
