@@ -113,7 +113,7 @@
 
             {{-- Quick availability search (skipped when the hero already shows one) --}}
             @unless ($heroHasSearch)
-            <form action="{{ route('vehicles.index') }}" method="get" data-reveal
+            <form action="{{ route('vehicles.index') }}" method="get" data-trip-dates data-reveal
                   class="mt-8 grid grid-cols-2 gap-1.5 rounded-3xl bg-navy-800 p-2 text-white shadow-lift sm:mt-10 sm:gap-2 sm:p-2.5 lg:grid-cols-[1fr_1fr_1fr_auto]">
                 <div class="rounded-2xl px-3.5 py-2.5 transition hover:bg-white/5 sm:px-4">
                     <label for="s-from" class="block text-[10.5px] font-bold tracking-wider text-navy-200 uppercase sm:text-[11px]">Pickup</label>
@@ -122,7 +122,7 @@
                 </div>
                 <div class="rounded-2xl border-l border-white/10 px-3.5 py-2.5 transition hover:bg-white/5 sm:px-4">
                     <label for="s-to" class="block text-[10.5px] font-bold tracking-wider text-navy-200 uppercase sm:text-[11px]">Return</label>
-                    <input id="s-to" name="to" type="date" min="{{ today()->toDateString() }}" value="{{ today()->addDays(4)->toDateString() }}"
+                    <input id="s-to" name="to" type="date" min="{{ today()->addDay()->toDateString() }}" value="{{ today()->addDays(4)->toDateString() }}"
                            class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-semibold text-white [color-scheme:dark] focus:ring-0 focus:outline-none sm:text-base">
                 </div>
                 <div class="col-span-2 rounded-2xl border-t border-white/10 px-3.5 py-2.5 transition hover:bg-white/5 sm:px-4 lg:col-span-1 lg:border-t-0 lg:border-l">

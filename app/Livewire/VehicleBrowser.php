@@ -25,6 +25,9 @@ class VehicleBrowser extends Component
 {
     use WithPagination;
 
+    /** Return date suggested when the chosen one doesn't fit the pickup date. Also used in resources/js/app.js. */
+    public const DEFAULT_TRIP_DAYS = 3;
+
     public const SORTS = [
         'recommended' => 'Recommended',
         'price_asc' => 'Price: low to high',
@@ -56,6 +59,16 @@ class VehicleBrowser extends Component
     #[Url(except: 'recommended')]
     public string $sort = 'recommended';
 
+    /** Dates from a link or search form: repair a missing or too early return date instead of ignoring both. */
+    public function mount(): void
+    {
+        $from = $this->parse($this->from);
+
+        if ($from && $from->gte(today()) && $this->dateRange() === null) {
+            $this->to = $from->addDays(self::DEFAULT_TRIP_DAYS)->toDateString();
+        }
+    }
+
     public function updated(string $property): void
     {
         if ($property !== 'page') {
@@ -63,7 +76,7 @@ class VehicleBrowser extends Component
         }
 
         if ($property === 'from' && $this->dateRange() === null && $this->parse($this->from)) {
-            $this->to = $this->parse($this->from)->addDays(3)->toDateString();
+            $this->to = $this->parse($this->from)->addDays(self::DEFAULT_TRIP_DAYS)->toDateString();
         }
     }
 

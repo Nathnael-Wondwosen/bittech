@@ -215,6 +215,25 @@ class PublicSiteTest extends TestCase
             ->assertDontSee($free->model);
     }
 
+    public function test_vehicle_browser_repairs_a_return_date_before_the_pickup(): void
+    {
+        $pickup = today()->addDays(10)->toImmutable();
+
+        foreach ([today()->addDays(5)->toDateString(), ''] as $badReturn) {
+            Livewire::withQueryParams(['from' => $pickup->toDateString(), 'to' => $badReturn])
+                ->test(VehicleBrowser::class)
+                ->assertSet('from', $pickup->toDateString())
+                ->assertSet('to', $pickup->addDays(VehicleBrowser::DEFAULT_TRIP_DAYS)->toDateString());
+        }
+
+        // A valid pair is left alone, including a same-day return.
+        foreach ([0, 2] as $days) {
+            Livewire::withQueryParams(['from' => $pickup->toDateString(), 'to' => $pickup->addDays($days)->toDateString()])
+                ->test(VehicleBrowser::class)
+                ->assertSet('to', $pickup->addDays($days)->toDateString());
+        }
+    }
+
     public function test_service_rich_text_is_sanitised(): void
     {
         Service::first()->update(['description' => '<p>Safe</p><script>alert(1)</script><a href="javascript:alert(1)">x</a>']);

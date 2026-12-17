@@ -12,7 +12,7 @@
     $divider = $glass ? 'lg:border-l lg:border-white/15' : 'lg:border-l lg:border-navy-100';
 @endphp
 
-<form action="{{ route('vehicles.index') }}" method="get" aria-label="Find available cars"
+<form action="{{ route('vehicles.index') }}" method="get" data-trip-dates aria-label="Find available cars"
       @class([
           'grid grid-cols-2 gap-1 p-2 text-left lg:grid-cols-[1fr_1fr_1fr_auto]',
           // Phones get a deeper tint instead of the frosted blur, which would be redrawn every frame over the zooming photo.
@@ -25,7 +25,7 @@
     </div>
     <div class="{{ $field }} {{ $divider }} border-l {{ $glass ? 'border-white/15' : 'border-navy-100' }}">
         <label for="h-to" class="{{ $label }}">Return</label>
-        <input id="h-to" name="to" type="date" min="{{ today()->toDateString() }}" value="{{ today()->addDays(4)->toDateString() }}" class="{{ $input }}">
+        <input id="h-to" name="to" type="date" min="{{ today()->addDay()->toDateString() }}" value="{{ today()->addDays(4)->toDateString() }}" class="{{ $input }}">
     </div>
     <div class="{{ $field }} {{ $divider }} col-span-2 lg:col-span-1 border-t lg:border-t-0 {{ $glass ? 'border-white/10' : 'border-navy-100' }}">
         <label for="h-cat" class="{{ $label }}">Vehicle type</label>
