@@ -175,10 +175,14 @@ html:has(.fi-body) {
     color: rgb(255 255 255 / 0.55);
 }
 
+/* Collapsed sidebar: the Bit Tech icon (blue tile, "BT", red dot), with a hairline so it reads on any sidebar colour. */
 .admin-sidebar-mark {
-    @apply mx-auto flex size-10 items-center justify-center rounded-lg text-lg font-black italic text-white;
-    background: var(--color-brand-600);
-    box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--color-brand-600) 80%, transparent);
+    @apply mx-auto block size-10 overflow-hidden rounded-[0.6rem] transition hover:scale-105;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+
+.admin-sidebar-mark img {
+    @apply size-full;
 }
 
 .fi-main-sidebar .fi-sidebar-nav {
