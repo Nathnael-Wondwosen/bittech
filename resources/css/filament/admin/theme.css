@@ -47,7 +47,15 @@
 }
 
 .fi-body {
-    --topbar-height: 4.25rem;
+    --topbar-height: 3.75rem;
+}
+
+/*
+ * Density: the panel is a work tool, so it runs a notch smaller than the website. Filament sizes everything in rem,
+ * so a 15px root scales text, controls, cards and spacing together (charts and images keep their own sizes).
+ */
+html:has(.fi-body) {
+    font-size: 15px;
 }
 
 /* =========================================================================================== *
@@ -68,11 +76,11 @@
 }
 
 .fi-header-heading {
-    @apply text-2xl font-bold tracking-tight text-gray-950 sm:text-[1.75rem] sm:leading-9 dark:text-white;
+    @apply text-xl font-bold tracking-tight text-gray-950 sm:text-2xl sm:leading-8 dark:text-white;
 }
 
 .fi-header-subheading {
-    @apply mt-1 text-[0.9375rem] text-gray-500 dark:text-gray-400;
+    @apply mt-0.5 text-sm text-gray-500 dark:text-gray-400;
 }
 
 /* A list page's breadcrumb ("Vehicles › List") repeats the topbar trail, so it is hidden there. */
@@ -86,14 +94,23 @@
 
 @media (min-width: 64rem) {
     .fi-main {
-        @apply px-8;
+        @apply px-6;
     }
 }
 
 @media (min-width: 96rem) {
     .fi-main {
-        @apply px-10;
+        @apply px-8;
     }
+}
+
+/* Tighter vertical rhythm: header, then content */
+.fi-page-header-main-ctn {
+    @apply gap-y-5 py-6;
+}
+
+.fi-page-content {
+    @apply gap-y-6;
 }
 
 /* =========================================================================================== *
@@ -145,7 +162,7 @@
 .fi-body .fi-main-sidebar .fi-sidebar-header {
     height: var(--topbar-height);
     justify-content: flex-start;
-    padding-inline: 1.25rem;
+    padding-inline: 1rem;
     background: transparent !important;
     box-shadow: inset 0 -1px 0 rgb(255 255 255 / 0.07) !important;
 }
@@ -165,13 +182,13 @@
 }
 
 .fi-main-sidebar .fi-sidebar-nav {
-    @apply gap-y-6 px-4 py-6;
+    @apply gap-y-5 px-3 py-4;
     scrollbar-width: thin;
     scrollbar-color: rgb(255 255 255 / 0.15) transparent;
 }
 
 .fi-main-sidebar .fi-sidebar-nav-groups {
-    @apply mx-0 gap-y-6;
+    @apply mx-0 gap-y-5;
 }
 
 .fi-main-sidebar .fi-sidebar-group-btn {
@@ -193,7 +210,7 @@
 }
 
 .fi-main-sidebar .fi-sidebar-item-btn {
-    @apply gap-x-3 px-3 py-2;
+    @apply gap-x-2.5 px-2.5 py-1.5;
     border-radius: var(--admin-radius-sm);
 }
 
@@ -203,7 +220,7 @@
 }
 
 .fi-main-sidebar .fi-sidebar-item-label {
-    @apply text-[0.9rem] font-medium;
+    @apply text-sm font-medium;
     color: rgb(255 255 255 / 0.74);
     transition: color 120ms;
 }
@@ -268,12 +285,12 @@
 
 /* Footer: "View website" */
 .admin-sidebar-footer {
-    @apply mt-auto px-4 py-4;
+    @apply mt-auto px-3 py-3;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
 }
 
 .admin-sidebar-footer-link {
-    @apply flex items-center gap-x-3 px-3 py-2.5 text-[0.9rem] font-medium transition;
+    @apply flex items-center gap-x-2.5 px-2.5 py-2 text-sm font-medium transition;
     border-radius: var(--admin-radius-sm);
     color: rgb(255 255 255 / 0.74);
 
@@ -292,16 +309,34 @@
  *  Topbar: white bar with "Section / Page" on the left, search and account on the right
  * =========================================================================================== */
 
+/*
+ * The frosted background sits on a layer behind the bar, not on the bar itself: backdrop-filter on .fi-topbar would
+ * make it the containing block of the fixed-position dropdowns inside it (account menu, search results), so on desktop,
+ * where the bar starts beside the sidebar, they were placed wrongly and the account menu opened above the screen.
+ */
 .fi-body .fi-topbar {
     @apply gap-x-2 px-4 sm:px-6 lg:px-8;
-    background-color: rgb(255 255 255 / 0.88);
-    backdrop-filter: saturate(1.4) blur(12px);
+    position: relative;
+    isolation: isolate;
+    background-color: transparent;
     box-shadow: 0 1px 0 var(--gray-200);
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-color: rgb(255 255 255 / 0.88);
+        backdrop-filter: saturate(1.4) blur(12px);
+    }
 }
 
 :root.dark .fi-body .fi-topbar {
-    background-color: color-mix(in oklab, var(--gray-900) 88%, transparent);
     box-shadow: 0 1px 0 rgb(255 255 255 / 0.08);
+
+    &::before {
+        background-color: color-mix(in oklab, var(--gray-900) 88%, transparent);
+    }
 }
 
 .fi-topbar-start {
@@ -309,7 +344,7 @@
 }
 
 .admin-topbar-trail {
-    @apply flex min-w-0 items-center gap-x-2 text-[0.9375rem];
+    @apply flex min-w-0 items-center gap-x-2 text-sm;
 }
 
 .admin-topbar-trail-section {
@@ -364,11 +399,19 @@
 }
 
 .fi-section:not(.fi-section-not-contained) > .fi-section-header {
-    @apply px-6 py-5;
+    @apply px-5 py-4;
+}
+
+.fi-body .fi-section:not(.fi-section-not-contained):not(.fi-aside) > .fi-section-content-ctn > .fi-section-content {
+    @apply p-5;
+}
+
+.fi-body .fi-section:not(.fi-section-not-contained):not(.fi-aside) > .fi-section-content-ctn > .fi-section-footer {
+    @apply px-5 py-3;
 }
 
 .fi-section-header-heading {
-    @apply text-base font-semibold text-gray-950 dark:text-white;
+    @apply text-[0.9375rem] font-semibold text-gray-950 dark:text-white;
 }
 
 .fi-section-header-description {
@@ -381,7 +424,7 @@
 
 /* Widget grid breathing room */
 .fi-page-content .fi-wi {
-    @apply gap-6;
+    @apply gap-5;
 }
 
 /* =========================================================================================== *
@@ -389,7 +432,7 @@
  * =========================================================================================== */
 
 .fi-wi-stats-overview-stat {
-    @apply relative overflow-hidden px-6 py-5;
+    @apply relative overflow-hidden px-5 py-4;
     --tone-bg: var(--primary-50);
     --tone-fg: var(--primary-600);
     transition: box-shadow 160ms ease, transform 160ms ease;
@@ -430,7 +473,7 @@
 }
 
 .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-content {
-    @apply gap-y-1 pe-14;
+    @apply gap-y-0.5 pe-12;
 }
 
 .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label {
@@ -438,14 +481,14 @@
 }
 
 .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-label-ctn > .fi-icon {
-    @apply absolute end-5 top-5 size-11 p-2.5;
+    @apply absolute end-4 top-4 size-9 p-2;
     border-radius: var(--admin-radius-sm);
     background-color: var(--tone-bg);
     color: var(--tone-fg);
 }
 
 .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-value {
-    @apply mt-1 text-[1.875rem] leading-10 font-bold tracking-tight text-gray-950 tabular-nums dark:text-white;
+    @apply mt-0.5 text-[1.625rem] leading-9 font-bold tracking-tight text-gray-950 tabular-nums dark:text-white;
 }
 
 .fi-wi-stats-overview-stat .fi-wi-stats-overview-stat-description {
@@ -482,7 +525,7 @@
 }
 
 .fi-ta-header-toolbar {
-    @apply px-5 py-3.5;
+    @apply px-4 py-3;
 }
 
 /* =========================================================================================== *
@@ -500,7 +543,7 @@
 }
 
 .fi-tabs:not(.fi-vertical) .fi-tabs-item {
-    @apply px-3.5 py-1.5;
+    @apply px-3 py-1.5;
     border-radius: var(--admin-radius-sm);
 }
 
@@ -535,7 +578,9 @@
  * Filled primary buttons use the exact brand colour. Filament would otherwise pick a lighter shade with dark text
  * for brand colours it judges low-contrast; the theme already chooses a readable text colour (--admin-on-brand).
  */
-.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-link) {
+.fi-btn.fi-color-primary:not(.fi-outlined):not(.fi-link):not(label):not([aria-pressed]),
+input:checked + label.fi-btn.fi-color-primary:not(.fi-outlined),
+.fi-btn.fi-color-primary[aria-pressed='true']:not(.fi-outlined) {
     background-color: var(--color-brand-600);
     color: var(--admin-on-brand);
 

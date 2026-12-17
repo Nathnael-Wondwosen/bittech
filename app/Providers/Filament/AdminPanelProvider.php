@@ -47,7 +47,7 @@ class AdminPanelProvider extends PanelProvider
             ->colors(fn () => AdminTheme::filamentColors())
             ->spa()                   // faster navigation between admin pages
             ->sidebarCollapsibleOnDesktop()
-            ->sidebarWidth('17rem')
+            ->sidebarWidth('16rem')
             ->maxContentWidth(Width::Full)
             ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
             ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.admin.theme-vars'))

@@ -49,8 +49,10 @@
             window.addEventListener('message', (event) => {
                 if (event.origin !== window.location.origin || event.data?.type !== 'bittech:theme') return;
                 document.getElementById('theme-vars').textContent = String(event.data.css || '');
+                // Font stylesheets come from this site, or from the Vite dev server while developing.
+                const fontOrigins = [window.location.origin, @js(\Illuminate\Support\Facades\Vite::isRunningHot() ? rtrim((string) file_get_contents(\Illuminate\Support\Facades\Vite::hotFile())) : null)].filter(Boolean);
                 for (const href of event.data.fonts || []) {
-                    if (typeof href !== 'string' || !href.startsWith(window.location.origin) && !href.startsWith('/')) continue;
+                    if (typeof href !== 'string' || !href.startsWith('/') && !fontOrigins.some((origin) => href.startsWith(origin + '/'))) continue;
                     if (document.querySelector(`link[data-theme-font="${CSS.escape(href)}"]`)) continue;
                     const link = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
                     link.dataset.themeFont = href;

@@ -20,7 +20,7 @@
             @endif
         </div>
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-2 2xl:grid-cols-4">
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4 xl:grid-cols-3 2xl:grid-cols-4">
             @foreach ($presets as $id => [$label, $description])
                 @php
                     $t = Theme::sanitize(ThemeOptions::presetLook($id));
@@ -37,7 +37,7 @@
                             'bg-white ring-1 ring-gray-950/10 hover:-translate-y-0.5 hover:shadow-md hover:ring-gray-950/20 dark:bg-white/5 dark:ring-white/10 dark:hover:ring-white/20' => ! $selected,
                         ])>
                     {{-- Mini look: dark band, heading in its font, brand button, highlight rule. --}}
-                    <div class="relative h-[4.5rem] overflow-hidden rounded-lg p-2.5"
+                    <div class="relative h-14 overflow-hidden rounded-lg p-2"
                          style="background: linear-gradient(160deg, {{ $navy[800] }}, {{ $navy[950] }}); border-radius: {{ ThemeOptions::CORNER_STYLE[$t['cornerStyle']][1] * 0.5 }}rem">
                         <div class="absolute -top-6 -right-6 size-16 rounded-full opacity-40 blur-xl" style="background: {{ $t['brand'] }}"></div>
                         <div class="relative text-lg leading-none text-white"

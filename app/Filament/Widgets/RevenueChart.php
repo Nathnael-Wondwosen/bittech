@@ -22,7 +22,7 @@ class RevenueChart extends ChartWidget
 
     protected int|string|array $columnSpan = ['md' => 2, 'xl' => 2];
 
-    protected ?string $maxHeight = '280px';
+    protected ?string $maxHeight = '240px';
 
     public ?string $filter = '12m';
 

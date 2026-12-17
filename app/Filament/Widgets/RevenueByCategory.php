@@ -21,7 +21,7 @@ class RevenueByCategory extends ChartWidget
 
     protected int|string|array $columnSpan = 1;
 
-    protected ?string $maxHeight = '280px';
+    protected ?string $maxHeight = '240px';
 
     public function getDescription(): ?string
     {

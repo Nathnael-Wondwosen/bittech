@@ -10,6 +10,7 @@ use Filament\Actions\Action;
 use Illuminate\Support\Facades\Cache;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Textarea;
@@ -98,12 +99,17 @@ class ManageSettings extends Page
                                 ->helperText('Right-click the office in Google Maps to copy its coordinates.'),
                             TextInput::make('map_longitude')
                                 ->numeric()->minValue(-180)->maxValue(180),
+                            // One compact row per line ("Monday – Friday | 8:30 AM – 5:30 PM").
                             Repeater::make('opening_hours')
-                                ->schema([
-                                    TextInput::make('days')->required()->maxLength(40),
-                                    TextInput::make('hours')->required()->maxLength(40),
+                                ->table([
+                                    TableColumn::make('Days')->markAsRequired(),
+                                    TableColumn::make('Hours')->markAsRequired(),
                                 ])
-                                ->columns(2)
+                                ->schema([
+                                    TextInput::make('days')->required()->maxLength(40)->placeholder('Monday – Friday'),
+                                    TextInput::make('hours')->required()->maxLength(40)->placeholder('8:30 AM – 5:30 PM'),
+                                ])
+                                ->addActionLabel('Add a line')
                                 ->reorderable()
                                 ->defaultItems(1)
                                 ->maxItems(7)
