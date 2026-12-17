@@ -127,10 +127,10 @@
                 </div>
                 <div class="col-span-2 rounded-2xl border-t border-white/10 px-3.5 py-2.5 transition hover:bg-white/5 sm:px-4 lg:col-span-1 lg:border-t-0 lg:border-l">
                     <label for="s-cat" class="block text-[10.5px] font-bold tracking-wider text-navy-200 uppercase sm:text-[11px]">Vehicle type</label>
-                    <select id="s-cat" name="category" class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-semibold text-white focus:ring-0 focus:outline-none sm:text-base">
-                        <option value="" class="text-ink-900">Any type</option>
+                    <select id="s-cat" name="category" class="search-select mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-semibold text-white focus:ring-0 focus:outline-none sm:text-base">
+                        <option value="">Any type</option>
                         @foreach ($categories as $cat)
-                            <option value="{{ $cat->slug }}" class="text-ink-900">{{ $cat->name }}</option>
+                            <option value="{{ $cat->slug }}">{{ $cat->name }}</option>
                         @endforeach
                     </select>
                 </div>

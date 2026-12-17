@@ -7,8 +7,10 @@
     $field = $glass ? 'rounded-2xl px-3 py-2.5 transition hover:bg-white/10 min-[380px]:px-4' : 'rounded-2xl px-3 py-2.5 transition hover:bg-navy-50 min-[380px]:px-4';
     $label = $glass ? 'block text-[11px] font-bold tracking-wider text-white/70 uppercase' : 'block text-[11px] font-bold tracking-wider text-ink-500 uppercase';
     $input = $glass
-        ? 'mt-0.5 w-full border-0 bg-transparent p-0 text-base font-semibold text-white [color-scheme:dark] focus:ring-0 focus:outline-none'
+        ? 'mt-0.5 w-full border-0 bg-transparent p-0 text-base font-semibold text-white focus:ring-0 focus:outline-none'
         : 'mt-0.5 w-full border-0 bg-transparent p-0 text-base font-semibold text-navy-900 focus:ring-0 focus:outline-none';
+    // Light calendar icon on the glass version. Dates only: on the dropdown it would make the list dark too.
+    $date = $glass ? '[color-scheme:dark]' : '';
     $divider = $glass ? 'lg:border-l lg:border-white/15' : 'lg:border-l lg:border-navy-100';
 @endphp
 
@@ -21,18 +23,18 @@
       ])>
     <div class="{{ $field }}">
         <label for="h-from" class="{{ $label }}">Pickup</label>
-        <input id="h-from" name="from" type="date" min="{{ today()->toDateString() }}" value="{{ today()->addDay()->toDateString() }}" class="{{ $input }}">
+        <input id="h-from" name="from" type="date" min="{{ today()->toDateString() }}" value="{{ today()->addDay()->toDateString() }}" class="{{ $input }} {{ $date }}">
     </div>
     <div class="{{ $field }} {{ $divider }} border-l {{ $glass ? 'border-white/15' : 'border-navy-100' }}">
         <label for="h-to" class="{{ $label }}">Return</label>
-        <input id="h-to" name="to" type="date" min="{{ today()->addDay()->toDateString() }}" value="{{ today()->addDays(4)->toDateString() }}" class="{{ $input }}">
+        <input id="h-to" name="to" type="date" min="{{ today()->addDay()->toDateString() }}" value="{{ today()->addDays(4)->toDateString() }}" class="{{ $input }} {{ $date }}">
     </div>
     <div class="{{ $field }} {{ $divider }} col-span-2 lg:col-span-1 border-t lg:border-t-0 {{ $glass ? 'border-white/10' : 'border-navy-100' }}">
         <label for="h-cat" class="{{ $label }}">Vehicle type</label>
-        <select id="h-cat" name="category" class="{{ $input }}">
-            <option value="" class="text-ink-900">Any type</option>
+        <select id="h-cat" name="category" class="search-select {{ $input }}">
+            <option value="">Any type</option>
             @foreach ($categories as $cat)
-                <option value="{{ $cat->slug }}" class="text-ink-900">{{ $cat->name }}</option>
+                <option value="{{ $cat->slug }}">{{ $cat->name }}</option>
             @endforeach
         </select>
     </div>
