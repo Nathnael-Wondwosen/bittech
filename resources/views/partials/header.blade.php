@@ -26,15 +26,20 @@
     x-init="scrolled = window.scrollY > 8"
     @scroll.window="scrolled = window.scrollY > 8"
     @keydown.escape.window="open = false"
-    @class(['site-header sticky top-0 z-50', 'is-over -mb-[76px]' => $over])
+    @class(['site-header sticky top-0 z-50', 'is-over -mb-16 lg:-mb-[76px]' => $over])
     :class="{ 'is-over': over && ! scrolled && ! open }"
 >
-    <div :class="scrolled || open ? 'shadow-[0_8px_24px_-16px_rgb(15_27_56/0.35)]' : ''"
-         class="site-header-bar bg-white transition-[background-color,box-shadow] duration-300">
-        <nav class="container-x flex h-[76px] items-center justify-between gap-6" aria-label="Main">
-            <a href="{{ route('home') }}" wire:navigate class="shrink-0" aria-label="BitTech Trading P.L.C. — home">
-                <x-logo />
-            </a>
+    <div :class="scrolled || open ? 'bg-white/95 backdrop-blur-xl shadow-[0_8px_24px_-16px_rgb(15_27_56/0.35)]' : 'bg-white'"
+         class="site-header-bar transition-[background-color,box-shadow] duration-300">
+        <nav class="container-x flex h-16 items-center justify-between gap-3 lg:h-[76px] lg:gap-6" aria-label="Main">
+            {{-- On phones the logo takes the room the buttons leave (up to its full size), so the bar never
+                 gets wider than the screen, even on 280px folding phones. --}}
+            <div class="min-w-0 flex-1 lg:flex-none">
+                <a href="{{ route('home') }}" wire:navigate class="block max-w-[12.75rem] sm:max-w-[14.75rem] lg:max-w-none"
+                   aria-label="{{ \App\Support\Brand::NAME }}, home">
+                    <x-logo class="h-auto w-full lg:h-[1.85rem] lg:w-auto min-[1100px]:h-[2.625rem] xl:h-[2.95rem]" />
+                </a>
+            </div>
 
             <ul class="hidden items-center gap-0.5 lg:flex">
                 @foreach ($nav as $item)
@@ -93,11 +98,17 @@
                 </a>
             </div>
 
-            <div class="flex items-center gap-1 lg:hidden">
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="nav-ink flex size-10 items-center justify-center rounded-full text-navy-900" aria-label="Search vehicles">
+            <div class="-mr-2 flex shrink-0 items-center lg:hidden">
+                @if ($phone)
+                    <a href="{{ tel_href($phone) }}" class="nav-ink flex size-11 items-center justify-center rounded-full text-navy-900 transition active:scale-95 active:bg-navy-50" aria-label="Call {{ $phone }}">
+                        <x-heroicon-o-phone class="size-5" />
+                    </a>
+                @endif
+                {{-- Narrow phones: "Fleet" in the bottom bar does the same job. --}}
+                <a href="{{ route('vehicles.index') }}" wire:navigate class="nav-ink hidden size-11 items-center justify-center rounded-full text-navy-900 transition active:scale-95 active:bg-navy-50 min-[400px]:flex" aria-label="Search vehicles">
                     <x-heroicon-o-magnifying-glass class="size-5" />
                 </a>
-                <button type="button" class="nav-ink flex size-10 items-center justify-center rounded-full text-navy-900 hover:bg-navy-50" @click="open = !open"
+                <button type="button" class="nav-ink flex size-11 items-center justify-center rounded-full text-navy-900 transition hover:bg-navy-50 active:scale-95" @click="open = !open"
                         :aria-expanded="open.toString()" aria-controls="mobile-menu" aria-label="Toggle menu">
                     <x-heroicon-o-bars-3 x-show="!open" class="size-6" />
                     <x-heroicon-o-x-mark x-show="open" x-cloak class="size-6" />
@@ -106,49 +117,81 @@
         </nav>
     </div>
 
-    {{-- Mobile menu --}}
+    {{-- Mobile app drawer --}}
     <div id="mobile-menu" x-show="open" x-cloak x-trap.noscroll="open"
          x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-2"
          x-transition:leave="transition duration-200 ease-in" x-transition:leave-end="opacity-0 -translate-y-2"
-         class="fixed inset-x-0 top-[76px] bottom-0 overflow-y-auto bg-white lg:hidden">
-        <div class="container-x flex min-h-full flex-col pt-2 pb-10">
-            <ul class="divide-y divide-ink-100">
-                @foreach ($nav as $item)
-                    @if (! empty($item['children']))
-                        <li x-data="{ sub: {{ $item['active'] ? 'true' : 'false' }} }">
-                            <button type="button" @click="sub = !sub" :aria-expanded="sub.toString()"
-                                    @class(['flex w-full items-center justify-between py-4 text-lg font-bold', 'text-brand-600' => $item['active'], 'text-navy-900' => ! $item['active']])>
-                                {{ $item['label'] }}
-                                <x-heroicon-m-chevron-down class="size-5 text-ink-300 transition" ::class="sub && 'rotate-180'" />
-                            </button>
-                            <ul x-show="sub" x-collapse class="mb-3 grid gap-1 rounded-2xl bg-navy-50/70 p-2">
-                                @foreach ($item['children'] as $child)
-                                    <li>
-                                        <a href="{{ $child['href'] }}" wire:navigate @click="open = false" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[15px] font-semibold text-navy-900 hover:bg-white">
-                                            <x-dynamic-component :component="$child['icon']" class="size-5 text-brand-600" />{{ $child['label'] }}
-                                        </a>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </li>
-                    @else
-                        <li>
-                            <a href="{{ $item['href'] }}" wire:navigate @click="open = false"
-                               @class(['flex items-center justify-between py-4 text-lg font-bold', 'text-brand-600' => $item['active'], 'text-navy-900' => ! $item['active']])>
-                                {{ $item['label'] }}
-                                <x-heroicon-m-chevron-right class="size-5 text-ink-300" />
-                            </a>
-                        </li>
-                    @endif
-                @endforeach
-            </ul>
-            <div class="mt-auto grid gap-3 pt-8">
-                <a href="{{ route('vehicles.index') }}" wire:navigate @click="open = false" class="btn btn-primary btn-lg">Book Now</a>
-                @if ($phone)
-                    <a href="{{ tel_href($phone) }}" class="btn btn-outline btn-lg">
-                        <x-heroicon-o-phone class="size-5" /> Call {{ $phone }}
+         class="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-navy-50/40 backdrop-blur-xl lg:hidden">
+        <div class="min-h-full bg-white">
+            <div class="container-x flex min-h-full flex-col pt-4 pb-28">
+                {{-- Quick app action tiles --}}
+                <div class="grid grid-cols-3 gap-2.5 pb-5">
+                    <a href="{{ route('vehicles.index') }}" wire:navigate @click="open = false"
+                       class="flex flex-col items-center justify-center rounded-2xl bg-brand-50/70 px-2 py-3.5 text-center ring-1 ring-brand-100 transition active:scale-95">
+                        <span class="flex size-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+                            <x-heroicon-o-key class="size-4.5" />
+                        </span>
+                        <span class="mt-2 text-xs font-bold text-navy-900">Rent a Car</span>
                     </a>
-                @endif
+                    <a href="{{ route('vehicles.index', ['listing' => 'sale']) }}" wire:navigate @click="open = false"
+                       class="flex flex-col items-center justify-center rounded-2xl bg-navy-50/80 px-2 py-3.5 text-center ring-1 ring-navy-100 transition active:scale-95">
+                        <span class="flex size-9 items-center justify-center rounded-xl bg-navy-800 text-white shadow-sm">
+                            <x-heroicon-o-tag class="size-4.5" />
+                        </span>
+                        <span class="mt-2 text-xs font-bold text-navy-900">Buy a Car</span>
+                    </a>
+                    <a href="{{ route('booking.lookup') }}" wire:navigate @click="open = false"
+                       class="flex flex-col items-center justify-center rounded-2xl bg-navy-50/80 px-2 py-3.5 text-center ring-1 ring-navy-100 transition active:scale-95">
+                        <span class="flex size-9 items-center justify-center rounded-xl bg-white text-brand-600 ring-1 ring-navy-100 shadow-sm">
+                            <x-heroicon-o-clipboard-document-check class="size-4.5" />
+                        </span>
+                        <span class="mt-2 text-xs font-bold text-navy-900">My Booking</span>
+                    </a>
+                </div>
+
+                <p class="mb-2 px-1 text-[11px] font-bold tracking-[0.16em] text-ink-400 uppercase">Explore</p>
+                <ul class="divide-y divide-ink-100 rounded-2xl bg-white ring-1 ring-ink-100">
+                    @foreach ($nav as $item)
+                        @if (! empty($item['children']))
+                            <li x-data="{ sub: {{ $item['active'] ? 'true' : 'false' }} }" class="px-4">
+                                <button type="button" @click="sub = !sub" :aria-expanded="sub.toString()"
+                                        @class(['flex w-full items-center justify-between py-3.5 text-[15px] font-bold', 'text-brand-600' => $item['active'], 'text-navy-900' => ! $item['active']])>
+                                    {{ $item['label'] }}
+                                    <x-heroicon-m-chevron-down class="size-5 text-ink-300 transition" ::class="sub && 'rotate-180'" />
+                                </button>
+                                <ul x-show="sub" x-collapse class="mb-3 grid gap-1 rounded-2xl bg-navy-50/70 p-2">
+                                    @foreach ($item['children'] as $child)
+                                        <li>
+                                            <a href="{{ $child['href'] }}" wire:navigate @click="open = false" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-navy-900 transition hover:bg-white active:scale-[0.99]">
+                                                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-xs ring-1 ring-navy-100">
+                                                    <x-dynamic-component :component="$child['icon']" class="size-4" />
+                                                </span>
+                                                <span>{{ $child['label'] }}</span>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </li>
+                        @else
+                            <li class="px-4">
+                                <a href="{{ $item['href'] }}" wire:navigate @click="open = false"
+                                   @class(['flex items-center justify-between py-3.5 text-[15px] font-bold', 'text-brand-600' => $item['active'], 'text-navy-900' => ! $item['active']])>
+                                    {{ $item['label'] }}
+                                    <x-heroicon-m-chevron-right class="size-4 text-ink-300" />
+                                </a>
+                            </li>
+                        @endif
+                    @endforeach
+                </ul>
+
+                <div class="mt-6 grid gap-2.5">
+                    <a href="{{ route('vehicles.index') }}" wire:navigate @click="open = false" class="btn btn-primary btn-lg w-full">Book a Car Now</a>
+                    @if ($phone)
+                        <a href="{{ tel_href($phone) }}" class="btn btn-outline btn-lg w-full">
+                            <x-heroicon-o-phone class="size-5" /> Call {{ $phone }}
+                        </a>
+                    @endif
+                </div>
             </div>
         </div>
     </div>

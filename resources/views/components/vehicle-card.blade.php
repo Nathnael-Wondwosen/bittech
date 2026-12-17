@@ -21,7 +21,7 @@
     } ?? [null, null];
 @endphp
 
-<article {{ $attributes->merge(['class' => 'group flex flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-navy-100 transition duration-300 hover:-translate-y-1 hover:shadow-lift']) }}>
+<article {{ $attributes->merge(['class' => 'group relative flex flex-col overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-navy-100 transition duration-300 hover:-translate-y-1 hover:shadow-lift active:scale-[0.99]']) }}>
     {{-- Title --}}
     <div class="flex items-center justify-between gap-2 px-5 pt-4 pb-2">
         <p class="text-[15px] font-extrabold text-navy-900">
@@ -93,12 +93,12 @@
         </p>
 
         <div class="mt-4 grid grid-cols-2 gap-2">
-            <a href="{{ $url }}" wire:navigate class="btn btn-primary btn-xs">
+            <a href="{{ $url }}" wire:navigate class="btn btn-primary btn-xs py-2.5">
                 {{ $forRent ? 'Book Now' : 'Details' }}
             </a>
             @if ($wa)
-                <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">
-                    <svg viewBox="0 0 24 24" class="size-3.5 text-[#1ebe5b]" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.36A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.44 1.33-2 1.41-.5.08-1.14.11-1.84-.12-.43-.13-.97-.31-1.67-.61-2.94-1.27-4.86-4.23-5-4.43-.15-.2-1.2-1.6-1.2-3.04s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37h.56c.18.01.42-.07.66.5.25.6.84 2.05.91 2.2.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.3 2.36 1.46.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.66-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.35.08.12.08.7-.17 1.4Z"/></svg>
+                <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-outline btn-xs py-2.5">
+                    <svg viewBox="0 0 24 24" class="size-3.5 shrink-0 text-[#1ebe5b]" fill="currentColor" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5 5.2-1.36A9.9 9.9 0 1 0 12.04 2Zm5.8 14.1c-.25.7-1.44 1.33-2 1.41-.5.08-1.14.11-1.84-.12-.43-.13-.97-.31-1.67-.61-2.94-1.27-4.86-4.23-5-4.43-.15-.2-1.2-1.6-1.2-3.04s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37h.56c.18.01.42-.07.66.5.25.6.84 2.05.91 2.2.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.07 1.3 2.36 1.46.3.15.47.12.64-.07.18-.2.74-.86.94-1.16.2-.3.4-.25.66-.15.27.1 1.72.81 2.02.96.3.15.49.22.56.35.08.12.08.7-.17 1.4Z"/></svg>
                     WhatsApp
                 </a>
             @else

@@ -33,7 +33,7 @@
     {{-- ================================================================ HOW PRICING WORKS --}}
     <section class="pt-14 sm:pt-20">
         <div class="container-x">
-            <div class="grid gap-5 md:grid-cols-3">
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
                 @foreach ([
                     ['tag' => '1–6 days', 'title' => 'Daily rate', 'text' => 'The standard price per day for short rentals, airport runs and city trips.', 'icon' => 'heroicon-o-sun'],
                     ['tag' => '7+ days', 'title' => 'Weekly rate', 'text' => 'Rent for a week or more and a lower price per day applies to every day.', 'icon' => 'heroicon-o-calendar-days'],
@@ -151,7 +151,7 @@
 
     {{-- ================================================================ EXAMPLE + WHAT'S INCLUDED --}}
     <section class="section bg-navy-50/60">
-        <div class="container-x grid gap-8 lg:grid-cols-2">
+        <div class="container-x grid grid-cols-1 gap-8 lg:grid-cols-2">
             @if ($quote)
                 <div class="rounded-3xl bg-navy-900 p-8 text-white shadow-lift sm:p-10" data-reveal>
                     <p class="text-xs font-bold tracking-[0.25em] text-brand-400 uppercase">Example</p>
@@ -185,7 +185,7 @@
                 </div>
             @endif
 
-            <div class="grid gap-5 sm:grid-cols-2" data-reveal style="--reveal-delay: 120ms">
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2" data-reveal style="--reveal-delay: 120ms">
                 <div class="rounded-3xl bg-white p-7 shadow-card ring-1 ring-navy-100">
                     <h3 class="flex items-center gap-2 font-extrabold text-navy-900"><x-heroicon-s-check-circle class="size-5 text-emerald-600" /> Good to know</h3>
                     <ul class="mt-4 space-y-3 text-sm text-ink-600">

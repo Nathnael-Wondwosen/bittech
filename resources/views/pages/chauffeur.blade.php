@@ -23,7 +23,7 @@
 
     {{-- ================================================================ TWO SERVICES --}}
     <section class="section">
-        <div class="container-x grid gap-6 lg:grid-cols-2">
+        <div class="container-x grid grid-cols-1 gap-6 lg:grid-cols-2">
             @foreach ([
                 [
                     'img' => 'journey/bole-airport.jpg', 'tag' => 'Airport transfer', 'title' => 'To and from Bole International Airport',
@@ -68,7 +68,7 @@
                 <p class="eyebrow">Why hire a driver</p>
                 <h2 class="h-section mt-4">Arrive relaxed, on time, every time</h2>
             </div>
-            <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ([
                     ['icon' => 'heroicon-o-map', 'title' => 'Local knowledge', 'text' => 'Drivers who know Addis traffic, shortcuts and the roads beyond the city.'],
                     ['icon' => 'heroicon-o-identification', 'title' => 'No licence needed', 'text' => 'Perfect for visitors: just your ID or passport.'],
@@ -97,7 +97,7 @@
                     </div>
                     <a href="{{ route('rates') }}" wire:navigate class="btn btn-outline shrink-0">See driver prices</a>
                 </div>
-                <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($vehicles as $i => $vehicle)
                         <x-vehicle-card :vehicle="$vehicle" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms" />
                     @endforeach

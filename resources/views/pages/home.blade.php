@@ -76,13 +76,13 @@
     @endif
 
     {{-- ================================================================ WELCOME + QUICK LINKS --}}
-    <section class="relative bg-white">
+    <section class="relative bg-white pt-8 sm:pt-10 lg:pt-0">
         <div class="container-x">
             <p class="-mt-4 mb-6 hidden text-right text-xs font-medium text-ink-500 lg:block">
                 <x-heroicon-s-map-pin class="mr-1 inline size-3.5 text-brand-600" />{{ setting('address') }}
             </p>
 
-            <div class="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
+            <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_auto]">
                 <div data-reveal>
                     <h2 class="text-2xl font-extrabold text-navy-900 sm:text-3xl">Welcome to <span class="text-brand-600">BitTech</span></h2>
                     <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-500">
@@ -93,17 +93,19 @@
                     </p>
                 </div>
 
-                <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
                     @foreach ([
                         ['icon' => 'heroicon-o-key', 'label' => 'Rental Car', 'sub' => 'Self-drive', 'href' => route('vehicles.index')],
                         ['icon' => 'heroicon-o-user-circle', 'label' => 'With Driver', 'sub' => 'Chauffeured', 'href' => route('vehicles.index')],
-                        ['icon' => 'heroicon-o-tag', 'label' => 'Cars for Sale', 'sub' => 'Buy a vehicle', 'href' => route('vehicles.index', ['listing' => 'sale'])],
+                        ['icon' => 'heroicon-o-tag', 'label' => 'Cars for Sale', 'sub' => 'Buy a car', 'href' => route('vehicles.index', ['listing' => 'sale'])],
                     ] as $i => $q)
                         <a href="{{ $q['href'] }}" wire:navigate data-reveal style="--reveal-delay: {{ $i * 90 }}ms"
-                           class="group flex w-full flex-col items-center justify-center rounded-2xl bg-white px-3 py-5 text-center shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 hover:ring-brand-200 sm:w-36">
-                            <x-dynamic-component :component="$q['icon']" class="size-6 text-brand-600 transition group-hover:scale-110" />
-                            <span class="mt-2.5 text-[13px] font-bold text-navy-900">{{ $q['label'] }}</span>
-                            <span class="text-[11px] text-ink-500">{{ $q['sub'] }}</span>
+                           class="group flex w-full flex-col items-center justify-center rounded-2xl bg-white px-2.5 py-4 text-center shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 hover:ring-brand-200 active:scale-[0.97] sm:w-36 sm:px-3 sm:py-5">
+                            <span class="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white sm:size-11">
+                                <x-dynamic-component :component="$q['icon']" class="size-5 transition group-hover:scale-110 sm:size-6" />
+                            </span>
+                            <span class="mt-2.5 text-xs font-bold text-navy-900 sm:text-[13px]">{{ $q['label'] }}</span>
+                            <span class="text-[10.5px] text-ink-500 sm:text-[11px]">{{ $q['sub'] }}</span>
                         </a>
                     @endforeach
                 </div>
@@ -112,27 +114,27 @@
             {{-- Quick availability search (skipped when the hero already shows one) --}}
             @unless ($heroHasSearch)
             <form action="{{ route('vehicles.index') }}" method="get" data-reveal
-                  class="mt-10 grid gap-2 rounded-3xl bg-navy-800 p-2.5 text-white shadow-lift sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
-                <div class="rounded-2xl px-4 py-2.5 transition hover:bg-white/5">
-                    <label for="s-from" class="block text-[11px] font-bold tracking-wider text-navy-200 uppercase">Pickup date</label>
+                  class="mt-8 grid grid-cols-2 gap-1.5 rounded-3xl bg-navy-800 p-2 text-white shadow-lift sm:mt-10 sm:gap-2 sm:p-2.5 lg:grid-cols-[1fr_1fr_1fr_auto]">
+                <div class="rounded-2xl px-3.5 py-2.5 transition hover:bg-white/5 sm:px-4">
+                    <label for="s-from" class="block text-[10.5px] font-bold tracking-wider text-navy-200 uppercase sm:text-[11px]">Pickup</label>
                     <input id="s-from" name="from" type="date" min="{{ today()->toDateString() }}" value="{{ today()->addDay()->toDateString() }}"
-                           class="mt-0.5 w-full border-0 bg-transparent p-0 text-base font-semibold text-white [color-scheme:dark] focus:ring-0 focus:outline-none">
+                           class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-semibold text-white [color-scheme:dark] focus:ring-0 focus:outline-none sm:text-base">
                 </div>
-                <div class="rounded-2xl px-4 py-2.5 transition hover:bg-white/5 lg:border-l lg:border-white/10">
-                    <label for="s-to" class="block text-[11px] font-bold tracking-wider text-navy-200 uppercase">Return date</label>
+                <div class="rounded-2xl border-l border-white/10 px-3.5 py-2.5 transition hover:bg-white/5 sm:px-4">
+                    <label for="s-to" class="block text-[10.5px] font-bold tracking-wider text-navy-200 uppercase sm:text-[11px]">Return</label>
                     <input id="s-to" name="to" type="date" min="{{ today()->toDateString() }}" value="{{ today()->addDays(4)->toDateString() }}"
-                           class="mt-0.5 w-full border-0 bg-transparent p-0 text-base font-semibold text-white [color-scheme:dark] focus:ring-0 focus:outline-none">
+                           class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-semibold text-white [color-scheme:dark] focus:ring-0 focus:outline-none sm:text-base">
                 </div>
-                <div class="rounded-2xl px-4 py-2.5 transition hover:bg-white/5 sm:col-span-2 lg:col-span-1 lg:border-l lg:border-white/10">
-                    <label for="s-cat" class="block text-[11px] font-bold tracking-wider text-navy-200 uppercase">Vehicle type</label>
-                    <select id="s-cat" name="category" class="mt-0.5 w-full border-0 bg-transparent p-0 text-base font-semibold text-white focus:ring-0 focus:outline-none">
+                <div class="col-span-2 rounded-2xl border-t border-white/10 px-3.5 py-2.5 transition hover:bg-white/5 sm:px-4 lg:col-span-1 lg:border-t-0 lg:border-l">
+                    <label for="s-cat" class="block text-[10.5px] font-bold tracking-wider text-navy-200 uppercase sm:text-[11px]">Vehicle type</label>
+                    <select id="s-cat" name="category" class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-semibold text-white focus:ring-0 focus:outline-none sm:text-base">
                         <option value="" class="text-ink-900">Any type</option>
                         @foreach ($categories as $cat)
                             <option value="{{ $cat->slug }}" class="text-ink-900">{{ $cat->name }}</option>
                         @endforeach
                     </select>
                 </div>
-                <button type="submit" class="btn btn-primary btn-lg sm:col-span-2 lg:col-span-1">
+                <button type="submit" class="btn btn-primary btn-lg col-span-2 lg:col-span-1">
                     <x-heroicon-o-magnifying-glass class="size-5" /> Find available cars
                 </button>
             </form>
@@ -142,7 +144,7 @@
 
     {{-- ================================================================ ABOUT --}}
     <section id="about" class="section scroll-mt-20">
-        <div class="container-x grid items-center gap-14 lg:grid-cols-2 lg:gap-16">
+        <div class="container-x grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-16">
             {{-- Visual block --}}
             <div class="relative mx-auto w-full max-w-lg" data-reveal>
                 <div class="relative z-10 max-w-[45%]">
@@ -160,7 +162,7 @@
                     </div>
 
                     <x-car-visual :image="$aboutImage" :vehicle="$featured->get(1) ?? $heroVehicle" category="sedan"
-                                  class="absolute bottom-[6%] left-[-6%] w-[88%]" />
+                                  class="absolute bottom-[6%] left-0 w-[86%] sm:left-[-6%] sm:w-[88%]" />
 
                     <span class="eyebrow-red absolute right-[22%] bottom-[2%]">Addis Ababa</span>
                 </div>
@@ -177,18 +179,18 @@
                     <a href="{{ route('about') }}" wire:navigate class="btn btn-outline">Our story</a>
                 </div>
 
-                <dl class="mt-9 grid max-w-md grid-cols-3 gap-4">
-                    <div>
-                        <dd class="text-3xl font-extrabold text-navy-900">{{ $fleetCount }}+</dd>
-                        <dt class="mt-1 text-xs text-ink-500">Rental vehicles</dt>
+                <dl class="mt-8 grid max-w-md grid-cols-3 gap-2.5 sm:mt-9 sm:gap-4">
+                    <div class="rounded-2xl bg-navy-50/70 p-3 text-center ring-1 ring-navy-100 sm:rounded-none sm:bg-transparent sm:p-0 sm:text-left sm:ring-0">
+                        <dd class="text-2xl font-extrabold text-navy-900 sm:text-3xl">{{ $fleetCount }}+</dd>
+                        <dt class="mt-1 text-[11px] text-ink-500 sm:text-xs">Rental vehicles</dt>
                     </div>
-                    <div>
-                        <dd class="text-3xl font-extrabold text-navy-900">{{ $services->count() }}</dd>
-                        <dt class="mt-1 text-xs text-ink-500">Business sectors</dt>
+                    <div class="rounded-2xl bg-navy-50/70 p-3 text-center ring-1 ring-navy-100 sm:rounded-none sm:bg-transparent sm:p-0 sm:text-left sm:ring-0">
+                        <dd class="text-2xl font-extrabold text-navy-900 sm:text-3xl">{{ $services->count() }}</dd>
+                        <dt class="mt-1 text-[11px] text-ink-500 sm:text-xs">Business sectors</dt>
                     </div>
-                    <div>
-                        <dd class="text-3xl font-extrabold text-navy-900">{{ Number::abbreviate((float) $lowestRate) }}</dd>
-                        <dt class="mt-1 text-xs text-ink-500">ETB / day, from</dt>
+                    <div class="rounded-2xl bg-navy-50/70 p-3 text-center ring-1 ring-navy-100 sm:rounded-none sm:bg-transparent sm:p-0 sm:text-left sm:ring-0">
+                        <dd class="text-2xl font-extrabold text-navy-900 sm:text-3xl">{{ Number::abbreviate((float) $lowestRate) }}</dd>
+                        <dt class="mt-1 text-[11px] text-ink-500 sm:text-xs">ETB / day, from</dt>
                     </div>
                 </dl>
             </div>
@@ -218,19 +220,19 @@
         </div>
         {{-- Below desktop the car sits under the copy (never over it) and hangs into the next section. --}}
         <x-car-visual :vehicle="$featured->get(2)" category="suv"
-                      class="relative z-10 mx-auto mt-10 -mb-24 w-[min(580px,86%)] sm:-mb-32 lg:absolute lg:-bottom-32 lg:left-[5%] lg:m-0 lg:w-[min(580px,46%)]" />
+                      class="relative z-10 mx-auto mt-8 -mb-16 w-[min(580px,86%)] sm:mt-10 sm:-mb-32 lg:absolute lg:-bottom-32 lg:left-[5%] lg:m-0 lg:w-[min(580px,46%)]" />
     </section>
 
     {{-- ================================================================ RENTAL OPTIONS --}}
-    <section class="section pt-36 sm:pt-44">
-        <div class="container-x grid items-center gap-10 lg:grid-cols-[0.8fr_2fr]">
+    <section class="section pt-24 sm:pt-40 lg:pt-44">
+        <div class="container-x grid grid-cols-1 items-center gap-8 lg:grid-cols-[0.8fr_2fr] lg:gap-10">
             <div data-reveal>
                 <h2 class="h-section">Flexible Rental Options</h2>
                 <p class="mt-2 text-xs font-bold tracking-[0.2em] text-brand-600 uppercase">BitTech Car Rental</p>
             </div>
-            <div class="grid gap-4 sm:grid-cols-3">
+            <div class="relative flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 no-scrollbar max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0">
                 @foreach ($plans as $i => $plan)
-                    <div class="rounded-2xl bg-white p-6 shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1" data-reveal style="--reveal-delay: {{ $i * 100 }}ms">
+                    <div class="w-[76vw] shrink-0 snap-start rounded-2xl bg-white p-5 shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 sm:w-auto sm:p-6" data-reveal style="--reveal-delay: {{ $i * 100 }}ms">
                         <p class="text-3xl font-extrabold text-navy-100">{{ $plan['no'] }}</p>
                         <h3 class="mt-2 font-extrabold text-navy-900">{{ $plan['title'] }}</h3>
                         <p class="mt-2 text-sm leading-relaxed text-ink-500">{{ $plan['text'] }}</p>
@@ -248,18 +250,18 @@
                 <p class="mt-3 text-ink-500">Comfortable and reliable vehicles for every journey in and around Addis Ababa.</p>
             </div>
 
-            <div class="mt-6 flex flex-wrap justify-center gap-2" data-reveal>
+            <div class="relative mt-6 flex gap-2 overflow-x-auto pb-1 no-scrollbar max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 sm:flex-wrap sm:justify-center sm:overflow-visible" data-reveal>
                 @foreach ($categories as $cat)
                     <a href="{{ route('vehicles.index', ['category' => $cat->slug]) }}" wire:navigate
-                       class="chip shrink-0 bg-white px-4 py-2 text-sm text-navy-800 ring-1 ring-navy-100 transition hover:text-brand-600 hover:ring-brand-200">
+                       class="chip shrink-0 bg-white px-4 py-2 text-sm text-navy-800 ring-1 ring-navy-100 transition hover:text-brand-600 hover:ring-brand-200 active:scale-95">
                         {{ $cat->name }} <span class="text-ink-400">{{ $cat->vehicles_count }}</span>
                     </a>
                 @endforeach
             </div>
 
-            <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-8 relative flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 no-scrollbar max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
                 @foreach ($featured as $i => $vehicle)
-                    <x-vehicle-card :vehicle="$vehicle" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms" />
+                    <x-vehicle-card :vehicle="$vehicle" class="max-sm:w-[84vw] max-sm:shrink-0 max-sm:snap-center" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms" />
                 @endforeach
             </div>
 
@@ -283,11 +285,11 @@
                 </div>
             </div>
 
-            <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-8 relative flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 no-scrollbar max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
                 @foreach ($services as $i => $service)
                     @php($cover = $service->getFirstMedia(\App\Models\Service::MEDIA_COVER))
                     <a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate data-reveal style="--reveal-delay: {{ $i * 90 }}ms"
-                       class="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 hover:ring-brand-200">
+                       class="group flex w-[78vw] shrink-0 snap-start flex-col overflow-hidden rounded-2xl bg-white shadow-card ring-1 ring-navy-100 transition hover:-translate-y-1 hover:ring-brand-200 active:scale-[0.98] sm:w-auto">
                         {{-- The badge sits outside the photo's clipping box, so it can overlap the card body whole. --}}
                         <div class="relative">
                             <div class="aspect-[16/10] overflow-hidden bg-navy-50">
@@ -315,7 +317,7 @@
 
     {{-- ================================================================ RELIABLE CARS --}}
     <section class="pb-16 sm:pb-20">
-        <div class="container-x grid items-center gap-10 lg:grid-cols-[1fr_1.4fr_1fr]">
+        <div class="container-x grid grid-cols-1 items-center gap-10 lg:grid-cols-[1fr_1.4fr_1fr]">
             <h2 class="text-4xl leading-[1.05] font-extrabold text-navy-900 sm:text-5xl" data-reveal>Reliable<br>Cars &amp;<br><span class="text-brand-600">Drivers</span></h2>
             <x-car-visual :vehicle="$featured->get(3)" category="pickup" class="mx-auto w-full max-w-lg" data-reveal />
             <p class="text-sm leading-relaxed text-ink-500 lg:text-right" data-reveal>
@@ -338,11 +340,11 @@
                 @endif
             </div>
 
-            {{-- One large card + four small ones: fills a 4 × 2 grid on desktop. --}}
-            <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {{-- One large card + four small ones: fills a 4 × 2 grid on desktop, horizontal swipe cards on mobile. --}}
+            <div class="mt-8 relative flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 no-scrollbar max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 sm:mt-10 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
                 @foreach ($trips as $i => $trip)
                     <article @class([
-                        'group relative flex min-h-64 flex-col justify-end overflow-hidden rounded-3xl bg-navy-900 text-white shadow-card',
+                        'group relative flex min-h-68 w-[80vw] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-3xl bg-navy-900 text-white shadow-card sm:min-h-64 sm:w-auto',
                         'sm:col-span-2 lg:row-span-2 lg:min-h-[32rem]' => $i === 0,
                     ]) data-reveal style="--reveal-delay: {{ $i * 80 }}ms">
                         <img src="{{ asset('images/journey/'.$trip['img'].'.jpg') }}" alt="{{ $trip['place'] }}" loading="lazy" decoding="async"
@@ -374,14 +376,14 @@
                 <span class="eyebrow-red">Why choose us</span>
                 <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">Why Choose BitTech Rental?</h2>
             </div>
-            <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-5 lg:grid-cols-3">
                 @foreach ($reasons as $i => $reason)
-                    <div class="rounded-2xl bg-white/[0.06] p-6 ring-1 ring-white/10 transition hover:bg-white/[0.1]" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms">
-                        <span class="flex size-11 items-center justify-center rounded-xl bg-brand-600 text-white shadow-glow">
+                    <div class="rounded-2xl bg-white/[0.06] p-4 ring-1 ring-white/10 transition hover:bg-white/[0.1] sm:p-6" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms">
+                        <span class="flex size-10 items-center justify-center rounded-xl bg-brand-600 text-white shadow-glow sm:size-11">
                             <x-dynamic-component :component="$reason['icon']" class="size-5" />
                         </span>
-                        <h3 class="mt-5 font-extrabold">{{ $reason['title'] }}</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-navy-200">{{ $reason['text'] }}</p>
+                        <h3 class="mt-4 text-sm font-extrabold sm:mt-5 sm:text-base">{{ $reason['title'] }}</h3>
+                        <p class="mt-1.5 text-xs leading-relaxed text-navy-200 sm:mt-2 sm:text-sm">{{ $reason['text'] }}</p>
                     </div>
                 @endforeach
             </div>
@@ -411,9 +413,9 @@
                     <span class="eyebrow-red">Testimonial</span>
                     <h2 class="mt-4 text-3xl font-extrabold text-brand-600 sm:text-4xl">What Our Customers Say</h2>
                 </div>
-                <div class="mt-12 grid gap-5 md:grid-cols-3">
+                <div class="mt-10 relative flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 no-scrollbar max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 sm:mt-12 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pb-0">
                     @foreach (array_slice($testimonials, 0, 9) as $i => $t)
-                        <figure class="flex flex-col rounded-2xl bg-white p-6 shadow-card ring-1 ring-navy-100" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms">
+                        <figure class="flex w-[84vw] shrink-0 snap-center flex-col rounded-2xl bg-white p-5 shadow-card ring-1 ring-navy-100 sm:p-6 md:w-auto" data-reveal style="--reveal-delay: {{ ($i % 3) * 100 }}ms">
                             <div class="flex gap-0.5 text-gold-400" aria-label="{{ (int) ($t['rating'] ?? 5) }} out of 5 stars">
                                 @for ($s = 0; $s < (int) ($t['rating'] ?? 5); $s++)
                                     <x-heroicon-s-star class="size-4" />
@@ -433,7 +435,7 @@
 
     {{-- ================================================================ YOUR RIDE --}}
     <section id="your-ride" class="section scroll-mt-20">
-        <div class="container-x grid items-center gap-12 lg:grid-cols-2">
+        <div class="container-x grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
             <div data-reveal>
                 <p class="eyebrow">Booking now</p>
                 <h2 class="mt-4 text-4xl leading-tight font-extrabold text-navy-900 sm:text-5xl">Your Ride,<br>Your Addis Journey</h2>
@@ -450,7 +452,7 @@
             <div class="relative mx-auto w-full max-w-xl" data-reveal>
                 <img src="{{ asset('images/sections/corolla-interior.jpg') }}" alt="Inside a clean BitTech rental car" width="1400" height="933" loading="lazy" decoding="async"
                      class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-lift">
-                <div class="absolute -bottom-6 -left-4 grid gap-1 rounded-2xl bg-white px-5 py-4 shadow-lift ring-1 ring-navy-100 sm:-left-8">
+                <div class="absolute inset-x-3 -bottom-5 grid gap-1 rounded-2xl bg-white px-4 py-3.5 shadow-lift ring-1 ring-navy-100 sm:inset-x-auto sm:-bottom-6 sm:-left-8 sm:px-5 sm:py-4">
                     @foreach (['Cleaned before every rental', 'Serviced on schedule', 'Driver available on request'] as $point)
                         <p class="flex items-center gap-2 text-sm font-semibold text-navy-900"><x-heroicon-s-check-circle class="size-4 text-brand-600" />{{ $point }}</p>
                     @endforeach
@@ -461,7 +463,7 @@
 
     {{-- ================================================================ FAQ --}}
     <section class="section bg-navy-50/60">
-        <div class="container-x grid gap-12 lg:grid-cols-12">
+        <div class="container-x grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div class="lg:col-span-4" data-reveal>
                 <p class="eyebrow">FAQ</p>
                 <h2 class="h-section mt-4">Good to know</h2>
@@ -488,7 +490,7 @@
     {{-- ================================================================ BOTTOM BANNER --}}
     <section class="relative overflow-hidden bg-hero py-16 text-white sm:py-20">
         <div class="pointer-events-none absolute inset-0 bg-grid-light opacity-40"></div>
-        <div class="container-x relative grid items-center gap-10 lg:grid-cols-2">
+        <div class="container-x relative grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
             <div class="text-center lg:text-left" data-reveal>
                 <p class="font-script text-5xl font-bold text-white sm:text-6xl">BitTech Rental</p>
                 <p class="mt-2 text-white/85">Your ride, your Addis Ababa adventure.</p>

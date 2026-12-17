@@ -17,7 +17,7 @@
             @endforeach
         </div>
 
-        <div class="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
+        <div class="relative -mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
             <button type="button" wire:click="$set('category', '')"
                     @class(['chip shrink-0 px-4 py-2 text-sm ring-1 transition', 'bg-navy-800 text-white ring-navy-800' => ! $category, 'bg-white text-ink-700 ring-ink-200 hover:ring-ink-300' => $category])>
                 All types
@@ -44,7 +44,7 @@
         </button>
 
         <div class="hidden lg:block" :class="filters && '!block mt-4 lg:mt-0'">
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+            <div class="grid grid-cols-2 gap-3 lg:grid-cols-12 lg:items-end">
                 @if ($listing === 'rent')
                     <div class="lg:col-span-2">
                         <label for="f-from" class="label text-xs">Pickup date</label>
@@ -83,7 +83,7 @@
                         </select>
                     </div>
                 @endif
-                <div @class(['lg:col-span-2', 'lg:col-span-6' => $listing !== 'rent'])>
+                <div @class(['lg:col-span-2', 'col-span-2 lg:col-span-6' => $listing !== 'rent'])>
                     <label for="f-sort" class="label text-xs">Sort by</label>
                     <select id="f-sort" wire:model.live="sort" class="input px-3 py-2.5 text-sm">
                         @foreach (\App\Livewire\VehicleBrowser::SORTS as $value => $label)
@@ -133,7 +133,7 @@
                     </div>
                 </div>
             @else
-                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($vehicles as $vehicle)
                         <x-vehicle-card :vehicle="$vehicle" :available="$range ? true : null" :dates="$dates" wire:key="v-{{ $vehicle->id }}" />
                     @endforeach

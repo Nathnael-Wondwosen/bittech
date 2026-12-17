@@ -62,7 +62,7 @@
     </div>
 
     <div class="container-x pb-24 lg:pb-28">
-        <div class="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
             {{-- ============================== Left: gallery + details --}}
             <div class="lg:col-span-7 xl:col-span-8">
                 {{-- Gallery --}}
@@ -70,7 +70,7 @@
                         go(i) { this.active = (i + this.count) % this.count; this.$refs.track.scrollTo({ left: this.$refs.track.clientWidth * this.active, behavior: 'smooth' }) } }">
                     <div class="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-white to-navy-50 ring-1 ring-ink-100">
                         @if ($gallery->isNotEmpty())
-                            <div x-ref="track" class="flex aspect-[3/2] snap-x snap-mandatory overflow-x-auto no-scrollbar"
+                            <div x-ref="track" class="relative flex aspect-[3/2] snap-x snap-mandatory overflow-x-auto no-scrollbar"
                                  @scroll.debounce.80ms="active = Math.round($el.scrollLeft / $el.clientWidth)">
                                 @foreach ($gallery as $i => $media)
                                     <img src="{{ $media->getUrl('large') }}"
@@ -100,7 +100,7 @@
                     </div>
 
                     @if ($gallery->count() > 1)
-                        <div class="mt-4 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
+                        <div class="relative mt-4 flex gap-3 overflow-x-auto pb-1 no-scrollbar">
                             @foreach ($gallery as $i => $media)
                                 <button type="button" @click="go({{ $i }})" class="relative aspect-[3/2] w-24 shrink-0 overflow-hidden rounded-xl ring-2 transition sm:w-28"
                                         :class="active === {{ $i }} ? 'ring-brand-600' : 'ring-transparent opacity-70 hover:opacity-100'" aria-label="Show photo {{ $i + 1 }}">
@@ -127,12 +127,12 @@
                 </div>
 
                 {{-- Specs --}}
-                <dl class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <dl class="mt-6 grid grid-cols-2 gap-2.5 sm:mt-8 sm:grid-cols-3 sm:gap-3">
                     @foreach ($specs as $spec)
-                        <div class="rounded-2xl bg-ink-50 p-4">
+                        <div class="rounded-2xl bg-ink-50 p-3.5 sm:p-4">
                             <x-dynamic-component :component="$spec['icon']" class="size-5 text-brand-600" />
-                            <dt class="mt-3 text-xs font-medium text-ink-500">{{ $spec['label'] }}</dt>
-                            <dd class="mt-0.5 font-bold text-ink-950">{{ $spec['value'] }}</dd>
+                            <dt class="mt-2.5 text-xs font-medium text-ink-500 sm:mt-3">{{ $spec['label'] }}</dt>
+                            <dd class="mt-0.5 text-sm font-bold text-ink-950 sm:text-base">{{ $spec['value'] }}</dd>
                         </div>
                     @endforeach
                 </dl>
@@ -146,7 +146,7 @@
                 @if (! empty($vehicle->features))
                     <div class="mt-10">
                         <h2 class="text-xl font-bold text-ink-950">Features</h2>
-                        <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+                        <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                             @foreach ($vehicle->features as $feature)
                                 <li class="flex items-center gap-3 text-ink-700">
                                     <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-50"><x-heroicon-m-check class="size-4 text-emerald-600" /></span>
@@ -225,14 +225,15 @@
 
         {{-- Similar --}}
         @if ($similar->isNotEmpty())
-            <section class="mt-20 border-t border-ink-100 pt-16">
+            <section class="mt-14 border-t border-ink-100 pt-12 sm:mt-20 sm:pt-16">
                 <div class="flex items-end justify-between gap-4">
                     <h2 class="h-section text-2xl sm:text-3xl">Similar vehicles</h2>
-                    <a href="{{ route('vehicles.index', ['category' => $vehicle->category?->slug]) }}" wire:navigate class="text-sm font-bold text-brand-700 hover:text-brand-800">See all {{ $vehicle->category?->name }}</a>
+                    <a href="{{ route('vehicles.index', ['category' => $vehicle->category?->slug]) }}" wire:navigate class="shrink-0 text-sm font-bold text-brand-700 hover:text-brand-800">See all {{ $vehicle->category?->name }}</a>
                 </div>
-                <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {{-- Phones: a swipe row (the next card peeks in), instead of a long stack of full cards. --}}
+                <div class="mt-6 relative flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 no-scrollbar max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
                     @foreach ($similar as $other)
-                        <x-vehicle-card :vehicle="$other" />
+                        <x-vehicle-card :vehicle="$other" class="max-sm:w-[84vw] max-sm:max-w-sm max-sm:shrink-0 max-sm:snap-start" />
                     @endforeach
                 </div>
             </section>
@@ -241,13 +242,20 @@
 
     {{-- Mobile sticky action bar --}}
     @if ($forRent)
-        <div class="sticky-cta fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 bg-white/95 px-4 py-3 backdrop-blur lg:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-            <div class="flex items-center justify-between gap-4 pr-16">
-                <div>
-                    <p class="text-lg leading-tight font-extrabold text-ink-950">{{ Number::format((float) $vehicle->daily_rate) }} <span class="text-sm font-semibold text-ink-500">ETB/day</span></p>
-                    <p class="text-xs text-ink-500">{{ $vehicle->name }}</p>
+        <div class="sticky-cta fixed inset-x-0 bottom-0 z-30 border-t border-ink-100 bg-white/95 px-4 py-3 shadow-[0_-10px_30px_-15px_rgb(15_27_56/0.18)] backdrop-blur-xl lg:hidden pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-lg leading-tight font-extrabold text-ink-950">{{ Number::format((float) $vehicle->daily_rate) }} <span class="text-xs font-semibold text-ink-500">ETB/day</span></p>
+                    <p class="truncate text-xs text-ink-500">{{ $vehicle->name }}</p>
                 </div>
-                <a href="#book" class="btn btn-primary">Book now</a>
+                <div class="flex shrink-0 items-center gap-2">
+                    @if (setting('phone'))
+                        <a href="{{ tel_href(setting('phone')) }}" class="btn btn-light btn-sm p-2.5" aria-label="Call us">
+                            <x-heroicon-o-phone class="size-5" />
+                        </a>
+                    @endif
+                    <a href="#book" class="btn btn-primary">Book now</a>
+                </div>
             </div>
         </div>
     @endif

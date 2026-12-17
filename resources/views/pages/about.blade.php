@@ -38,7 +38,7 @@
 
     {{-- ================================================================ WHO WE ARE --}}
     <section class="section">
-        <div class="container-x grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
+        <div class="container-x grid grid-cols-1 items-center gap-16 lg:grid-cols-2 lg:gap-20">
             {{-- Photo composition --}}
             <div class="relative mx-auto w-full max-w-xl pb-12 lg:pb-16" data-reveal>
                 <div class="absolute -top-6 -left-6 size-40 rounded-[2rem] bg-brand-50" aria-hidden="true"></div>
@@ -111,7 +111,7 @@
                     <h2 class="mt-4 text-3xl font-extrabold sm:text-4xl">What drives us</h2>
                 </div>
 
-                <div class="mt-12 grid gap-6 md:grid-cols-2">
+                <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
                     @foreach (array_filter(['Our vision' => setting('vision'), 'Our mission' => setting('mission')]) as $label => $text)
                         <figure class="relative rounded-3xl bg-white/[0.06] p-8 ring-1 ring-white/10 backdrop-blur-sm sm:p-10" data-reveal style="--reveal-delay: {{ $loop->index * 120 }}ms">
                             <svg class="absolute top-6 right-8 size-16 text-white/[0.07]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.6 18.6c-1-1.1-1.6-2.3-1.6-4.3 0-3.5 2.5-6.6 6-8.2l.9 1.4C6.6 9.2 6 11.3 5.7 12.6c.6-.3 1.4-.4 2.2-.3 2 .2 3.6 1.8 3.6 3.9a4 4 0 0 1-4 4c-1.2 0-2.3-.6-2.9-1.6Zm10 0c-1-1.1-1.6-2.3-1.6-4.3 0-3.5 2.5-6.6 6-8.2l.9 1.4c-3.3 1.7-3.9 3.8-4.2 5.1.6-.3 1.4-.4 2.2-.3 2 .2 3.6 1.8 3.6 3.9a4 4 0 0 1-4 4c-1.2 0-2.3-.6-2.9-1.6Z"/></svg>
@@ -142,7 +142,7 @@
                 <p class="mt-4 text-ink-500">The promises behind every booking, whether it's one day in the city or a month-long project.</p>
             </div>
 
-            <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($values as $i => $value)
                     <div class="group relative overflow-hidden rounded-3xl bg-white p-7 shadow-card ring-1 ring-navy-100 transition duration-500 hover:-translate-y-1.5 hover:shadow-lift" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
                         <span class="absolute top-4 right-6 text-6xl leading-none font-extrabold text-navy-50 transition duration-500 group-hover:text-brand-50" aria-hidden="true">0{{ $i + 1 }}</span>
@@ -159,7 +159,7 @@
 
     {{-- ================================================================ HOW IT WORKS --}}
     <section class="section bg-navy-50/60">
-        <div class="container-x grid gap-12 lg:grid-cols-[0.9fr_1.6fr] lg:items-center">
+        <div class="container-x grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.6fr] lg:items-center">
             <div data-reveal>
                 <p class="eyebrow">How it works</p>
                 <h2 class="h-section mt-4">Renting with us is simple</h2>
@@ -167,7 +167,7 @@
                 <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-navy mt-8">Start your booking <x-heroicon-m-arrow-right class="size-4" /></a>
             </div>
 
-            <ol class="relative grid gap-5 sm:grid-cols-3">
+            <ol class="relative grid grid-cols-1 gap-5 sm:grid-cols-3">
                 <div class="absolute top-7 right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-brand-200 via-navy-200 to-brand-200 sm:block" aria-hidden="true"></div>
                 @foreach ($steps as $i => $step)
                     <li class="relative rounded-3xl bg-white p-6 text-center shadow-card ring-1 ring-navy-100" data-reveal style="--reveal-delay: {{ $i * 120 }}ms">
@@ -192,7 +192,7 @@
                     <a href="{{ route('services') }}" wire:navigate class="btn btn-outline shrink-0">All services <x-heroicon-m-arrow-right class="size-4" /></a>
                 </div>
 
-                <div class="mt-10 grid gap-5 sm:grid-cols-2">
+                <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
                     @foreach ($services as $i => $service)
                         @php($cover = $service->getFirstMedia(\App\Models\Service::MEDIA_COVER))
                         <a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate data-reveal style="--reveal-delay: {{ ($i % 2) * 100 }}ms"
@@ -228,7 +228,7 @@
                      class="absolute inset-0 size-full object-cover opacity-60">
                 <div class="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/85 to-navy-950/30"></div>
 
-                <div class="relative grid gap-10 px-7 py-12 sm:px-12 sm:py-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
+                <div class="relative grid grid-cols-1 gap-10 px-7 py-12 sm:px-12 sm:py-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
                     <div>
                         <p class="font-script text-3xl text-gold-300 sm:text-4xl">Ready when you are</p>
                         <h2 class="mt-2 text-3xl font-extrabold text-balance sm:text-4xl">Visit us, call us, or book online</h2>

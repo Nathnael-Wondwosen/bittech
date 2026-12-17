@@ -12,7 +12,7 @@
         <h2 class="text-2xl font-extrabold text-ink-950">Request a corporate offer</h2>
         <p class="mt-1 text-sm text-ink-500">Tell us what you need and we'll prepare a tailored quote. Fields marked * are required.</p>
 
-        <form wire:submit="submit" class="mt-8 grid gap-5 sm:grid-cols-2" novalidate>
+        <form wire:submit="submit" class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2" novalidate>
             <div class="sm:col-span-2">
                 <label for="k-company" class="label">Company or organisation *</label>
                 <input id="k-company" type="text" wire:model.blur="company" autocomplete="organization" @class(['input', 'input-error' => $errors->has('company')])>

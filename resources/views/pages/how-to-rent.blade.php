@@ -38,7 +38,7 @@
                 <h2 class="h-section mt-4">From request to keys in hand</h2>
             </div>
 
-            <ol class="relative mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <ol class="relative mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
                 <div class="absolute top-8 right-[12%] left-[12%] hidden h-px bg-gradient-to-r from-brand-200 via-navy-200 to-brand-200 lg:block" aria-hidden="true"></div>
                 @foreach ($steps as $i => $step)
                     <li class="relative text-center" data-reveal style="--reveal-delay: {{ $i * 110 }}ms">
@@ -57,7 +57,7 @@
     {{-- ================================================================ REQUIREMENTS --}}
     <section class="section bg-navy-50/60">
         <div class="container-x">
-            <div class="grid gap-12 lg:grid-cols-[0.8fr_1.6fr]">
+            <div class="grid grid-cols-1 gap-12 lg:grid-cols-[0.8fr_1.6fr]">
                 <div data-reveal>
                     <p class="eyebrow">Requirements</p>
                     <h2 class="h-section mt-4">What to bring at pickup</h2>
@@ -70,7 +70,7 @@
                     @endif
                 </div>
 
-                <div class="grid gap-5 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     @foreach ([
                         ['icon' => 'heroicon-o-identification', 'title' => 'Living in Ethiopia', 'items' => ['Valid national ID / kebele ID', 'Valid Ethiopian driving licence for the vehicle class']],
                         ['icon' => 'heroicon-o-globe-europe-africa', 'title' => 'Visiting Ethiopia', 'items' => ['Valid passport', 'Driving licence; an international driving permit may be required, so ask us']],
@@ -103,7 +103,7 @@
                 <a href="{{ route('terms') }}" wire:navigate class="btn btn-outline shrink-0">Read the full terms</a>
             </div>
 
-            <div class="mt-10 grid gap-px overflow-hidden rounded-3xl bg-navy-100 ring-1 ring-navy-100 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-3xl bg-navy-100 ring-1 ring-navy-100 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($rules as $i => $rule)
                     <div class="bg-white p-7 transition hover:bg-navy-50/40" data-reveal style="--reveal-delay: {{ ($i % 3) * 80 }}ms">
                         <x-dynamic-component :component="$rule['icon']" class="size-6 text-brand-600" />
@@ -120,7 +120,7 @@
         <div class="container-x">
             <div class="relative overflow-hidden rounded-[2rem] bg-hero px-7 py-12 text-white shadow-lift sm:px-12 sm:py-14" data-reveal>
                 <div class="pointer-events-none absolute -right-20 -bottom-24 size-80 rounded-full bg-brand-600/25 blur-3xl"></div>
-                <div class="relative grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+                <div class="relative grid grid-cols-1 gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-center">
                     <div>
                         <h2 class="text-3xl font-extrabold text-balance sm:text-4xl">Ready to book?</h2>
                         <p class="mt-3 max-w-lg text-white/75">Check prices for your dates in seconds, or ask us anything first.</p>

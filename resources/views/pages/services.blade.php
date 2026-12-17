@@ -22,7 +22,7 @@
                 $isRental = str_contains($service->slug, 'car') || str_contains($service->slug, 'rent');
             @endphp
             <section id="{{ $service->slug }}" class="scroll-mt-24 py-12 sm:py-16">
-                <div class="container-x grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+                <div class="container-x grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
                     <div @class(['relative', 'lg:order-2' => $i % 2 === 1]) data-reveal>
                         <div class="relative overflow-hidden rounded-[2rem] shadow-lift">
                             @if ($cover)
@@ -55,7 +55,7 @@
                             <div class="prose-content mt-5">{!! safe_html($service->description) !!}</div>
                         @endif
                         @if (! empty($service->highlights))
-                            <ul class="mt-7 grid gap-3 sm:grid-cols-2">
+                            <ul class="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-2">
                                 @foreach ($service->highlights as $point)
                                     <li class="flex items-start gap-3 text-sm font-medium text-ink-800">
                                         <span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"><x-heroicon-m-check class="size-3.5" /></span>

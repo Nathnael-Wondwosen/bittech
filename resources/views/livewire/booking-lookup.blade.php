@@ -72,7 +72,7 @@
                 <p class="mt-1 text-sm text-ink-600">{{ $message[1] }}</p>
             </div>
 
-            <div class="grid gap-6 p-6 sm:grid-cols-[180px_1fr] sm:p-8">
+            <div class="grid grid-cols-1 gap-6 p-6 sm:grid-cols-[180px_1fr] sm:p-8">
                 <div class="overflow-hidden rounded-2xl bg-gradient-to-br from-white to-navy-50">
                     @if ($media)
                         <img src="{{ $media->getUrl('thumb') }}" width="480" height="320" alt="{{ $v->full_name }}" class="aspect-[3/2] w-full object-cover">

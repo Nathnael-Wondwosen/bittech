@@ -30,7 +30,7 @@
                     <p class="font-mono text-2xl font-extrabold tracking-wider">{{ $booking->reference }}</p>
                 </div>
 
-                <div class="grid gap-6 p-6 sm:grid-cols-[180px_1fr] sm:p-8">
+                <div class="grid grid-cols-1 gap-6 p-6 sm:grid-cols-[180px_1fr] sm:p-8">
                     <div class="overflow-hidden rounded-2xl bg-gradient-to-br from-white to-navy-50">
                         @if ($media)
                             <img src="{{ $media->getUrl('thumb') }}" width="480" height="320" alt="{{ $v->full_name }}" class="aspect-[3/2] w-full object-cover">
@@ -68,7 +68,7 @@
                 @endif
             </div>
 
-            <div class="mt-8 grid animate-fade-up gap-4 [animation-delay:260ms] sm:grid-cols-3">
+            <div class="mt-8 grid grid-cols-1 animate-fade-up gap-4 [animation-delay:260ms] sm:grid-cols-3">
                 @foreach ([
                     ['icon' => 'heroicon-o-phone-arrow-down-left', 'title' => 'We call you', 'text' => 'Usually within business hours.'],
                     ['icon' => 'heroicon-o-identification', 'title' => 'Bring documents', 'text' => 'ID or passport and driving licence.'],

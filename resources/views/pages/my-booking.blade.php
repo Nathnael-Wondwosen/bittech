@@ -12,7 +12,7 @@
     />
 
     <section class="pt-12 pb-20 sm:pt-16 sm:pb-28">
-        <div class="container-x grid gap-10 lg:grid-cols-[1.6fr_1fr]">
+        <div class="container-x grid grid-cols-1 gap-10 lg:grid-cols-[1.6fr_1fr]">
             <div>
                 <livewire:booking-lookup />
             </div>

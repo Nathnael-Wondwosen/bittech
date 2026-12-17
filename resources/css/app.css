@@ -140,10 +140,38 @@
     color: var(--color-gold-300);
 }
 
-/* On pages with a sticky bottom bar (the vehicle page below desktop size), the WhatsApp button sits above it. */
+/* On mobile/tablet, lift the WhatsApp button above the bottom app bar; on pages with a sticky booking bar, hide the app bar and lift WhatsApp above the booking bar. */
 @media (width < 64rem) {
+    .whatsapp-float {
+        bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    }
+    body:has(.sticky-cta) .mobile-bottom-nav {
+        display: none;
+    }
     body:has(.sticky-cta) .whatsapp-float {
         bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+}
+
+/* ------------------------------------------------------------------ Phones
+   Unlayered, so these win over utility classes. */
+/* Safety net: a decoration or long word that pokes past the screen edge is cut off instead of making the
+   page wider than the phone (which makes the browser zoom the whole page out). "clip", unlike "hidden",
+   keeps the sticky header working. */
+html,
+body {
+    overflow-x: clip;
+}
+/* iPhones zoom into any form field with text under 16px when it is tapped, and stay zoomed. */
+@media (pointer: coarse) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='submit'], [type='button']),
+    select,
+    textarea {
+        font-size: 16px;
+    }
+    /* Tapping a date field opens the phone's own date picker, so the small calendar icon only takes room. */
+    input[type='date']::-webkit-calendar-picker-indicator {
+        display: none;
     }
 }
 
@@ -199,6 +227,10 @@
             transition duration-200 ease-out select-none
             disabled:pointer-events-none disabled:opacity-60 active:scale-[0.98];
         border-radius: var(--btn-radius);
+    }
+    /* Icons keep their size when a narrow phone squeezes the button. */
+    .btn > svg {
+        flex-shrink: 0;
     }
     .btn-lg {
         @apply px-6 py-3.5 text-base;
@@ -261,7 +293,7 @@
         @apply inline-flex items-center gap-2 rounded-full bg-brand-600 px-3 py-1 text-[11px] font-bold tracking-[0.14em] text-on-brand uppercase;
     }
     .section {
-        @apply py-16 sm:py-20 lg:py-28;
+        @apply py-12 sm:py-20 lg:py-28;
     }
     .h-display {
         @apply text-4xl leading-[1.05] font-extrabold tracking-tight text-ink-950 sm:text-5xl lg:text-6xl;

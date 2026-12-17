@@ -15,9 +15,9 @@
     @endif
 
     <div @class([
-        'container-x relative grid items-center gap-12 pt-14 lg:pt-20',
-        'pb-28 sm:pb-32 lg:pb-40' => $theme['heroCurve'],
-        'pb-16 lg:pb-20' => ! $theme['heroCurve'],
+        'container-x relative grid items-center gap-8 pt-10 sm:gap-12 sm:pt-14 lg:pt-20',
+        'pb-20 sm:pb-32 lg:pb-40' => $theme['heroCurve'],
+        'pb-14 sm:pb-16 lg:pb-20' => ! $theme['heroCurve'],
         'lg:grid-cols-[1.05fr_1fr]' => ! $heroImage && ! $heroCenter,
     ]) @if ($heroImage) style="min-height: {{ $heroMinHeight }}" @endif>
         {{-- Copy --}}
@@ -46,13 +46,13 @@
                 </ul>
             @endif
 
-            <div @class([$heroAnim, 'mt-9 flex flex-wrap justify-center gap-3 [animation-delay:240ms]', 'lg:justify-start' => ! $heroCenter])>
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
+            <div @class([$heroAnim, 'mt-7 flex flex-wrap justify-center gap-2.5 sm:mt-9 sm:gap-3 [animation-delay:240ms]', 'lg:justify-start' => ! $heroCenter])>
+                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg max-sm:flex-1 shadow-lg shadow-brand-600/30">
                     Book a car <x-heroicon-m-arrow-right class="size-5" />
                 </a>
                 @if ($phone)
-                    <a href="{{ tel_href($phone) }}" class="btn btn-lg bg-white/[0.06] text-white ring-1 ring-white/25 backdrop-blur-sm hover:bg-white/15">
-                        <x-heroicon-o-phone class="size-5" /> {{ $phone }}
+                    <a href="{{ tel_href($phone) }}" class="btn btn-lg max-sm:flex-1 bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-sm hover:bg-white/15">
+                        <x-heroicon-o-phone class="size-5" /> <span class="sm:hidden">Call</span><span class="hidden sm:inline">{{ $phone }}</span>
                     </a>
                 @endif
             </div>
@@ -75,11 +75,11 @@
                 <x-car-visual :vehicle="$heroVehicle" pair eager dark class="relative mx-auto w-full max-w-xl lg:max-w-none" />
                 @if ($heroVehicle?->hasMedia(\App\Models\Vehicle::MEDIA_GALLERY))
                     <a href="{{ route('vehicles.show', $heroVehicle) }}" wire:navigate
-                       class="absolute -bottom-5 left-5 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 text-navy-900 shadow-lift transition hover:-translate-y-0.5 sm:left-8">
-                        <span class="flex size-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600"><x-heroicon-o-key class="size-5" /></span>
+                       class="absolute -bottom-3 left-2 flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-navy-900 shadow-lift transition hover:-translate-y-0.5 sm:-bottom-5 sm:left-8 sm:gap-3 sm:px-4 sm:py-3">
+                        <span class="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600 sm:size-10"><x-heroicon-o-key class="size-4.5 sm:size-5" /></span>
                         <span class="leading-tight">
-                            <span class="block text-sm font-extrabold">{{ $heroVehicle->make }} {{ $heroVehicle->model }}</span>
-                            <span class="block text-xs text-ink-500">From <strong class="text-brand-600">{{ Number::format((float) $heroVehicle->daily_rate) }} ETB</strong> / day</span>
+                            <span class="block text-xs font-extrabold sm:text-sm">{{ $heroVehicle->make }} {{ $heroVehicle->model }}</span>
+                            <span class="block text-[11px] text-ink-500 sm:text-xs">From <strong class="text-brand-600">{{ Number::format((float) $heroVehicle->daily_rate) }} ETB</strong> / day</span>
                         </span>
                     </a>
                 @endif

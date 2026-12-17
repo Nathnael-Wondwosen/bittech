@@ -12,7 +12,7 @@
         <h2 class="text-2xl font-extrabold text-ink-950">Send us a message</h2>
         <p class="mt-1 text-sm text-ink-500">Fields marked * are required. We never share your details.</p>
 
-        <form wire:submit="submit" class="mt-8 grid gap-5 sm:grid-cols-2" novalidate>
+        <form wire:submit="submit" class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2" novalidate>
             <div>
                 <label for="c-name" class="label">Full name *</label>
                 <input id="c-name" type="text" wire:model.blur="name" autocomplete="name" @class(['input', 'input-error' => $errors->has('name')])>

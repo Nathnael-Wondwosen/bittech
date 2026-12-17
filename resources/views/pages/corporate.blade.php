@@ -42,7 +42,7 @@
                 <p class="eyebrow">Who we work with</p>
                 <h2 class="h-section mt-4">Built for organisations on the move</h2>
             </div>
-            <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 @foreach ($clients as $i => $client)
                     <div class="group rounded-3xl bg-white p-7 shadow-card ring-1 ring-navy-100 transition duration-500 hover:-translate-y-1.5 hover:shadow-lift" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
                         <span class="flex size-12 items-center justify-center rounded-2xl bg-navy-800 text-white transition duration-500 group-hover:bg-brand-600"><x-dynamic-component :component="$client['icon']" class="size-6" /></span>
@@ -57,7 +57,7 @@
     {{-- ================================================================ WHY US --}}
     <section class="relative overflow-hidden bg-hero py-20 text-white sm:py-24">
         <div class="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-brand-600/15 blur-3xl"></div>
-        <div class="container-x relative grid gap-12 lg:grid-cols-2 lg:items-center">
+        <div class="container-x relative grid grid-cols-1 gap-12 lg:grid-cols-2 lg:items-center">
             <div data-reveal>
                 <p class="inline-flex items-center gap-3 text-xs font-bold tracking-[0.3em] text-white/70 uppercase"><span class="h-0.5 w-8 rounded-full bg-brand-500"></span>Why BitTech</p>
                 <h2 class="mt-4 text-3xl font-extrabold text-balance sm:text-4xl">Less admin for your team, more time for your work</h2>
@@ -71,7 +71,7 @@
                     </dl>
                 @endif
             </div>
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 @foreach ($benefits as $i => $b)
                     <div class="rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 backdrop-blur-sm" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
                         <x-heroicon-s-check-badge class="size-7 text-brand-400" />
@@ -85,7 +85,7 @@
 
     {{-- ================================================================ OFFER FORM --}}
     <section id="offer" class="section scroll-mt-24">
-        <div class="container-x grid gap-10 lg:grid-cols-[1fr_1.5fr]">
+        <div class="container-x grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.5fr]">
             <div data-reveal>
                 <p class="eyebrow">Get a quote</p>
                 <h2 class="h-section mt-4">Tell us what you need</h2>

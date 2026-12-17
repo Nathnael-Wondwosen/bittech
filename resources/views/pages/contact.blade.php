@@ -13,7 +13,7 @@
     />
 
     <section class="pb-20 sm:pb-28">
-        <div class="container-x grid gap-8 lg:grid-cols-12">
+        <div class="container-x grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div class="lg:col-span-7" data-reveal>
                 <livewire:contact-form :vehicle="$vehicle" :service="$service" />
             </div>

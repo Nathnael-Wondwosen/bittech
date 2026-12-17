@@ -11,7 +11,7 @@
     <div class="bg-dots absolute inset-y-0 right-0 -z-10 hidden w-1/2 opacity-70 [mask-image:linear-gradient(to_left,black,transparent)] lg:block" aria-hidden="true"></div>
     <div class="absolute -top-40 -left-40 -z-10 size-[28rem] rounded-full bg-brand-100/50 blur-3xl" aria-hidden="true"></div>
 
-    <div class="container-x grid items-center gap-12 py-14 lg:grid-cols-12 lg:gap-16 lg:py-20" style="min-height: {{ $heroMinHeight }}">
+    <div class="container-x grid grid-cols-1 items-center gap-12 py-14 lg:grid-cols-12 lg:gap-16 lg:py-20" style="min-height: {{ $heroMinHeight }}">
         {{-- Copy --}}
         <div class="lg:col-span-6">
             <span @class(['eyebrow', $heroAnim])>

@@ -7,8 +7,8 @@
 @endphp
 
 <footer class="bg-navy-950 text-navy-200">
-    <div class="container-x pt-16 pb-10 lg:pt-20">
-        <div class="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-12">
+    <div class="container-x pt-14 pb-24 lg:pt-20 lg:pb-10">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-12">
             <div class="col-span-2 lg:col-span-4">
                 <x-logo />
                 <p class="mt-5 max-w-sm text-sm leading-relaxed">
@@ -52,7 +52,7 @@
                 </ul>
             </div>
 
-            <div class="col-span-2 lg:col-span-3">
+            <div class="col-span-2 rounded-2xl bg-white/[0.04] p-5 ring-1 ring-white/10 lg:col-span-3 lg:rounded-none lg:bg-transparent lg:p-0 lg:ring-0">
                 <h3 class="text-sm font-bold text-white">Contact</h3>
                 <ul class="mt-4 space-y-3 text-sm">
                     <li class="flex gap-2.5">
