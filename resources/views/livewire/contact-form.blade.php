@@ -30,19 +30,7 @@
             </div>
             <div>
                 <label for="c-interest" class="label">Service or vehicle of interest *</label>
-                <select id="c-interest" wire:model="interest" @class(['input', 'input-error' => $errors->has('interest')])>
-                    <option value="general">General inquiry</option>
-                    <optgroup label="Services">
-                        @foreach ($this->services as $s)
-                            <option value="service:{{ $s->id }}">{{ $s->title }}</option>
-                        @endforeach
-                    </optgroup>
-                    <optgroup label="Vehicles">
-                        @foreach ($this->vehicles as $v)
-                            <option value="vehicle:{{ $v->id }}">{{ $v->make }} {{ $v->model }} {{ $v->year }}</option>
-                        @endforeach
-                    </optgroup>
-                </select>
+                <x-interest-picker :services="$this->services" :vehicles="$this->vehicles" :invalid="$errors->has('interest')" />
                 @error('interest') <p class="field-error"><x-heroicon-m-exclamation-circle class="size-4" />{{ $message }}</p> @enderror
             </div>
             <div class="sm:col-span-2">

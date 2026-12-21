@@ -9,7 +9,7 @@
 
 <section class="relative isolate flex flex-col overflow-hidden bg-navy-950 text-white"
          style="min-height: {{ $heroMinHeight }}; --hero-overlay: {{ $theme['heroOverlay'] / 100 }}"
-         aria-roledescription="carousel" aria-label="BitTech highlights"
+         aria-roledescription="carousel" aria-label="Our business sectors"
          x-data="{
              active: 0,
              previous: null,
@@ -113,11 +113,11 @@
             </div>
         @else
             <div @class(['mt-10 flex flex-wrap items-center gap-3 [animation-delay:300ms]', 'justify-center' => $heroCenter, $heroAnim])>
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
-                    Book a car <x-heroicon-m-arrow-right class="size-5" />
+                <a href="{{ route('services') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
+                    Our services <x-heroicon-m-arrow-right class="size-5" />
                 </a>
-                <a href="{{ route('rates') }}" wire:navigate class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-md hover:bg-white/15">
-                    See our rates
+                <a href="{{ route('contact') }}" wire:navigate class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-md hover:bg-white/15">
+                    Contact us
                 </a>
                 @if ($phone)
                     <a href="{{ tel_href($phone) }}" class="inline-flex items-center gap-2 px-2 py-2 text-sm font-semibold text-white/75 underline decoration-white/30 underline-offset-4 transition hover:text-white hover:decoration-white">

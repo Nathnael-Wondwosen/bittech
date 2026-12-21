@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Services\Schemas;
 
 use App\Models\Service;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -50,7 +51,7 @@ class ServiceForm
                                 ->afterStateUpdated(fn (string $operation, ?string $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state)) : null),
                             TextInput::make('slug')
                                 ->label('Web address')
-                                ->prefix('/services#')
+                                ->prefix('/services/')
                                 ->required()
                                 ->alphaDash()
                                 ->maxLength(140)
@@ -70,6 +71,25 @@ class ServiceForm
                                 ->label('Key points')
                                 ->placeholder('Add a point and press Enter')
                                 ->columnSpanFull(),
+                        ]),
+                    Section::make('Detail page')
+                        ->description('Shown on this service\'s own page. A part you leave empty is hidden.')
+                        ->collapsible()
+                        ->schema([
+                            self::titledList('offerings', 'What we offer', 'Add a service'),
+                            TagsInput::make('audiences')->label('Who it is for')->placeholder('Add any kind of client and press Enter'),
+                            self::titledList('process', 'How it works (steps)', 'Add a step'),
+                            TagsInput::make('requirements')->label('What we need from the client')->placeholder('Add an item and press Enter'),
+                            Repeater::make('faqs')
+                                ->label('Common questions')
+                                ->schema([
+                                    TextInput::make('question')->required()->maxLength(200),
+                                    Textarea::make('answer')->required()->rows(2)->maxLength(1000),
+                                ])
+                                ->addActionLabel('Add a question')
+                                ->defaultItems(0)
+                                ->collapsed()
+                                ->itemLabel(fn (array $state) => $state['question'] ?? null),
                         ]),
                 ]),
                 Group::make()->columnSpan(['lg' => 1])->schema([
@@ -91,5 +111,20 @@ class ServiceForm
                         ]),
                 ]),
             ]);
+    }
+
+    private static function titledList(string $name, string $label, string $add): Repeater
+    {
+        return Repeater::make($name)
+            ->label($label)
+            ->schema([
+                TextInput::make('title')->required()->maxLength(120),
+                Textarea::make('text')->required()->rows(2)->maxLength(600),
+            ])
+            ->addActionLabel($add)
+            ->defaultItems(0)
+            ->reorderable()
+            ->collapsed()
+            ->itemLabel(fn (array $state) => $state['title'] ?? null);
     }
 }

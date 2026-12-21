@@ -10,27 +10,15 @@
     $mapUrl = $lat && $lng
         ? 'https://www.google.com/maps/search/?api=1&query='.urlencode($lat.','.$lng)
         : 'https://www.google.com/maps/search/?api=1&query='.urlencode((string) setting('address'));
-    $showcaseMedia = $showcase?->getFirstMedia(\App\Models\Vehicle::MEDIA_GALLERY);
 
-    $values = [
-        ['icon' => 'heroicon-o-shield-check', 'title' => 'Reliability', 'text' => 'Every vehicle is serviced on schedule and checked before each rental, so you can count on it.'],
-        ['icon' => 'heroicon-o-receipt-percent', 'title' => 'Honest pricing', 'text' => 'You see the full price before you book. No hidden fees, no surprises at pickup.'],
-        ['icon' => 'heroicon-o-heart', 'title' => 'Safety first', 'text' => 'Clean, well-maintained cars and experienced local drivers when you need one.'],
-        ['icon' => 'heroicon-o-chat-bubble-left-right', 'title' => 'Personal service', 'text' => 'A real person confirms your booking and is a phone call or WhatsApp message away.'],
-    ];
-
-    $steps = [
-        ['title' => 'Choose your car', 'text' => 'Browse the fleet, compare prices and pick the vehicle that fits your trip.'],
-        ['title' => 'Send your request', 'text' => 'Select your dates, add a driver if you like, and send the request in a minute.'],
-        ['title' => 'We confirm, you drive', 'text' => 'Our team confirms by phone or SMS and has the car ready for you.'],
-    ];
+    $values = \App\Support\CompanyProfile::VALUES;
 @endphp
 
 <x-layouts.app title="About Us" :description="str(setting('about'))->limit(155)->toString()">
     <x-page-hero
         eyebrow="About us"
-        title="Driving Addis Ababa forward, one journey at a time"
-        :subtitle="$company.' brings dependable vehicles and honest, personal service to individuals, businesses and organisations across Ethiopia.'"
+        title="Building industry, trade and mobility in Ethiopia"
+        :subtitle="$company.' is a multi-sector company serving government, NGOs, investors and businesses from Addis Ababa.'"
         :crumbs="['About Us' => null]"
         :image="asset('images/journey/addis-skyline.jpg')"
         position="center 65%"
@@ -44,15 +32,10 @@
                 <div class="absolute -top-6 -left-6 size-40 rounded-[2rem] bg-brand-50" aria-hidden="true"></div>
                 <div class="absolute -right-4 bottom-0 size-56 rounded-full bg-navy-50" aria-hidden="true"></div>
 
-                @if ($showcaseMedia)
-                    <img src="{{ $showcaseMedia->getUrl('large') }}" alt="{{ $showcase->full_name }}" width="1600" height="1067" loading="lazy" decoding="async"
-                         class="relative aspect-[4/3] w-[88%] rounded-[2rem] object-cover shadow-lift">
-                @else
-                    <img src="{{ asset('images/sections/hero-backdrop.jpg') }}" alt="" loading="lazy" decoding="async"
-                         class="relative aspect-[4/3] w-[88%] rounded-[2rem] object-cover shadow-lift">
-                @endif
+                <img src="{{ asset('images/sections/industrial-plant-site.jpg') }}" alt="Industrial plant" loading="lazy" decoding="async"
+                     class="relative aspect-[4/3] w-[88%] rounded-[2rem] object-cover shadow-lift">
 
-                <img src="{{ asset('images/sections/corolla-interior.jpg') }}" alt="Inside a BitTech rental car" width="1400" height="933" loading="lazy" decoding="async"
+                <img src="{{ asset('images/sections/addis-business-district.jpg') }}" alt="Addis Ababa business district" loading="lazy" decoding="async"
                      class="absolute right-0 bottom-0 aspect-[4/3] w-[52%] rounded-[1.5rem] object-cover shadow-lift ring-8 ring-white">
 
                 @if ($reg = setting('registration_no'))
@@ -61,6 +44,7 @@
                         <span class="leading-tight">
                             <span class="block text-[11px] font-semibold tracking-wide text-ink-500 uppercase">Registered company</span>
                             <span class="block text-sm font-extrabold text-navy-900">Reg. No. {{ $reg }}</span>
+                            <span class="block text-[11px] text-ink-500">{{ \App\Support\CompanyProfile::ENTITY }}</span>
                         </span>
                     </div>
                 @endif
@@ -77,22 +61,16 @@
                 </div>
 
                 <dl class="mt-10 grid grid-cols-3 divide-x divide-navy-100 rounded-2xl bg-navy-50/60 py-5 ring-1 ring-navy-100">
-                    <div class="px-5">
-                        <dd class="text-3xl font-extrabold text-navy-900">{{ $fleetCount }}+</dd>
-                        <dt class="mt-1 text-xs text-ink-500">Rental vehicles</dt>
-                    </div>
-                    <div class="px-5">
-                        <dd class="text-3xl font-extrabold text-navy-900">{{ $categoryCount }}</dd>
-                        <dt class="mt-1 text-xs text-ink-500">Vehicle types</dt>
-                    </div>
-                    <div class="px-5">
-                        <dd class="text-3xl font-extrabold text-navy-900">{{ $services->count() }}</dd>
-                        <dt class="mt-1 text-xs text-ink-500">Business sectors</dt>
-                    </div>
+                    @foreach (['Business sectors' => $services->count(), 'Working steps' => count(\App\Support\CompanyProfile::METHOD), 'Rental vehicles' => $fleetCount.'+'] as $label => $number)
+                        <div class="px-5">
+                            <dd class="text-3xl font-extrabold text-navy-900">{{ $number }}</dd>
+                            <dt class="mt-1 text-xs text-ink-500">{{ $label }}</dt>
+                        </div>
+                    @endforeach
                 </dl>
 
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary">Explore the fleet <x-heroicon-m-arrow-right class="size-4" /></a>
+                    <a href="{{ route('services') }}" wire:navigate class="btn btn-primary">Our services <x-heroicon-m-arrow-right class="size-4" /></a>
                     <a href="{{ route('contact') }}" wire:navigate class="btn btn-outline">Contact us</a>
                 </div>
             </div>
@@ -139,10 +117,10 @@
             <div class="mx-auto max-w-2xl text-center" data-reveal>
                 <p class="eyebrow">Our values</p>
                 <h2 class="h-section mt-4">What we stand for</h2>
-                <p class="mt-4 text-ink-500">The promises behind every booking, whether it's one day in the city or a month-long project.</p>
+                <p class="mt-4 text-ink-500">The principles behind every project, contract and delivery.</p>
             </div>
 
-            <div class="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-3">
                 @foreach ($values as $i => $value)
                     <div class="group relative overflow-hidden rounded-3xl bg-white p-7 shadow-card ring-1 ring-navy-100 transition duration-500 hover:-translate-y-1.5 hover:shadow-lift" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
                         <span class="absolute top-4 right-6 text-6xl leading-none font-extrabold text-navy-50 transition duration-500 group-hover:text-brand-50" aria-hidden="true">0{{ $i + 1 }}</span>
@@ -157,26 +135,36 @@
         </div>
     </section>
 
-    {{-- ================================================================ HOW IT WORKS --}}
+    {{-- ================================================================ ADVANTAGES & METHOD --}}
     <section class="section bg-navy-50/60">
-        <div class="container-x grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.6fr] lg:items-center">
-            <div data-reveal>
-                <p class="eyebrow">How it works</p>
-                <h2 class="h-section mt-4">Renting with us is simple</h2>
-                <p class="mt-4 text-ink-600">No paperwork marathons and no online payment: send a request and we take care of the rest.</p>
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-navy mt-8">Start your booking <x-heroicon-m-arrow-right class="size-4" /></a>
+        <div class="container-x">
+            <div class="mx-auto max-w-2xl text-center" data-reveal>
+                <p class="eyebrow">Why Bittech</p>
+                <h2 class="h-section mt-4">Our competitive advantages</h2>
+            </div>
+            <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-3">
+                @foreach (\App\Support\CompanyProfile::ADVANTAGES as $i => $advantage)
+                    <div class="rounded-3xl bg-white p-7 shadow-card ring-1 ring-navy-100" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
+                        <span class="flex size-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-600"><x-dynamic-component :component="$advantage['icon']" class="size-6" /></span>
+                        <h3 class="mt-5 text-lg font-extrabold text-navy-900">{{ $advantage['title'] }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-ink-500">{{ $advantage['text'] }}</p>
+                    </div>
+                @endforeach
             </div>
 
-            <ol class="relative grid grid-cols-1 gap-5 sm:grid-cols-3">
-                <div class="absolute top-7 right-[16%] left-[16%] hidden h-px bg-gradient-to-r from-brand-200 via-navy-200 to-brand-200 sm:block" aria-hidden="true"></div>
-                @foreach ($steps as $i => $step)
-                    <li class="relative rounded-3xl bg-white p-6 text-center shadow-card ring-1 ring-navy-100" data-reveal style="--reveal-delay: {{ $i * 120 }}ms">
-                        <span class="relative mx-auto -mt-12 flex size-14 items-center justify-center rounded-full bg-brand-600 text-lg font-extrabold text-white shadow-glow ring-8 ring-navy-50">{{ $i + 1 }}</span>
-                        <h3 class="mt-5 font-extrabold text-navy-900">{{ $step['title'] }}</h3>
-                        <p class="mt-2 text-sm leading-relaxed text-ink-500">{{ $step['text'] }}</p>
-                    </li>
-                @endforeach
-            </ol>
+            <h2 class="h-section mt-20 text-center" data-reveal>How we work</h2>
+            <x-method-steps class="mt-10" />
+        </div>
+    </section>
+
+    {{-- ================================================================ CLIENTS --}}
+    <section class="section">
+        <div class="container-x">
+            <div class="mx-auto max-w-2xl text-center" data-reveal>
+                <p class="eyebrow">Who we serve</p>
+                <h2 class="h-section mt-4">Solutions for every kind of client</h2>
+            </div>
+            <x-client-segments class="mt-12" />
         </div>
     </section>
 
@@ -195,7 +183,7 @@
                 <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
                     @foreach ($services as $i => $service)
                         @php($cover = $service->getFirstMedia(\App\Models\Service::MEDIA_COVER))
-                        <a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate data-reveal style="--reveal-delay: {{ ($i % 2) * 100 }}ms"
+                        <a href="{{ route('services.show', $service) }}" wire:navigate data-reveal style="--reveal-delay: {{ ($i % 2) * 100 }}ms"
                            class="group flex flex-col items-stretch overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-navy-100 transition duration-500 hover:-translate-y-1 hover:shadow-lift min-[460px]:flex-row">
                             <div class="relative aspect-[16/9] shrink-0 overflow-hidden bg-navy-50 min-[460px]:aspect-auto min-[460px]:w-2/5">
                                 @if ($cover)
@@ -231,10 +219,10 @@
                 <div class="relative grid grid-cols-1 gap-10 px-7 py-12 sm:px-12 sm:py-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
                     <div>
                         <p class="font-script text-3xl text-gold-300 sm:text-4xl">Ready when you are</p>
-                        <h2 class="mt-2 text-3xl font-extrabold text-balance sm:text-4xl">Visit us, call us, or book online</h2>
-                        <p class="mt-4 max-w-lg text-white/75">Tell us about your trip and we'll help you choose the right vehicle, with or without a driver.</p>
+                        <h2 class="mt-2 text-3xl font-extrabold text-balance sm:text-4xl">Visit us, call us, or write to us</h2>
+                        <p class="mt-4 max-w-lg text-white/75">Tell us about your project, shipment, investment or trip and we'll point you to the right team.</p>
                         <div class="mt-8 flex flex-wrap gap-3">
-                            <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">Book a car</a>
+                            <a href="{{ route('contact') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">Contact us</a>
                             @if ($wa)
                                 <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">WhatsApp us</a>
                             @endif

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Service;
 use App\Models\Vehicle;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
@@ -24,6 +25,10 @@ class SitemapController extends Controller
                 ['loc' => route('terms'), 'priority' => '0.3'],
                 ['loc' => route('privacy'), 'priority' => '0.3'],
             ];
+
+            Service::active()->get()->each(function (Service $s) use (&$urls) {
+                $urls[] = ['loc' => route('services.show', $s), 'priority' => '0.8', 'lastmod' => $s->updated_at?->toAtomString()];
+            });
 
             Vehicle::published()->get(['id', 'slug', 'updated_at'])->each(function (Vehicle $v) use (&$urls) {
                 $urls[] = ['loc' => route('vehicles.show', $v), 'priority' => '0.8', 'lastmod' => $v->updated_at?->toAtomString()];

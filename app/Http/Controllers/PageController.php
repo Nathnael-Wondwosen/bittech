@@ -7,7 +7,6 @@ use App\Models\Service;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
 use App\Support\LegalText;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -22,26 +21,10 @@ class PageController extends Controller
         $data = Cache::remember(self::CACHE_HOME, 600, function () {
             $base = Vehicle::query()->published()->forRent()->where('status', '!=', VehicleStatus::Maintenance)->with(['media', 'category']);
 
-            $featured = (clone $base)->featured()->orderBy('sort_order')->limit(6)->get();
-            if ($featured->count() < 6) {
-                $featured = $featured->concat(
-                    (clone $base)->whereKeyNot($featured->modelKeys())->orderBy('sort_order')->limit(6 - $featured->count())->get()
-                );
-            }
-
-            // Gallery: latest photos of published vehicles (section is hidden until there are enough).
-            $gallery = Media::query()
-                ->where('model_type', (new Vehicle)->getMorphClass())
-                ->where('collection_name', Vehicle::MEDIA_GALLERY)
-                ->whereIn('model_id', Vehicle::query()->published()->select('id'))
-                ->latest('id')
-                ->limit(8)
-                ->get();
+            $featured = (clone $base)->orderByDesc('is_featured')->orderBy('sort_order')->limit(3)->get();
 
             return [
-                'gallery' => $gallery,
                 'featured' => $featured,
-                'heroVehicle' => $featured->first(fn (Vehicle $v) => $v->hasMedia(Vehicle::MEDIA_GALLERY)) ?? $featured->first(),
                 'categories' => VehicleCategory::active()->withCount(['vehicles' => fn ($q) => $q->published()->forRent()])->get(),
                 'services' => Service::active()->with('media')->get(),
                 'fleetCount' => (clone $base)->count(),
@@ -59,9 +42,6 @@ class PageController extends Controller
         return view('pages.about', [
             'services' => Service::active()->with('media')->get(),
             'fleetCount' => (clone $base)->count(),
-            'lowestRate' => (clone $base)->min('daily_rate'),
-            'categoryCount' => VehicleCategory::active()->count(),
-            'showcase' => (clone $base)->with('media')->whereHas('media')->orderByDesc('is_featured')->orderBy('sort_order')->first(),
         ]);
     }
 
@@ -115,6 +95,17 @@ class PageController extends Controller
     {
         return view('pages.services', [
             'services' => Service::active()->with('media')->get(),
+        ]);
+    }
+
+    /** One page per business sector, so it can be shared with a client directly. */
+    public function service(Service $service): View
+    {
+        abort_unless($service->is_active, 404);
+
+        return view('pages.services.show', [
+            'service' => $service->load('media'),
+            'others' => Service::active()->whereKeyNot($service->getKey())->get(),
         ]);
     }
 

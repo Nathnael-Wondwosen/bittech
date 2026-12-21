@@ -18,12 +18,18 @@ class Service extends Model implements HasMedia
 
     public const MEDIA_COVER = 'cover';
 
-    protected $fillable = ['title', 'slug', 'icon', 'summary', 'description', 'highlights', 'sort_order', 'is_active'];
+    protected $fillable = ['title', 'slug', 'icon', 'summary', 'description', 'highlights', 'sort_order', 'is_active',
+        'offerings', 'audiences', 'process', 'requirements', 'faqs'];
 
     protected function casts(): array
     {
         return [
             'highlights' => 'array',
+            'offerings' => 'array',
+            'audiences' => 'array',
+            'process' => 'array',
+            'requirements' => 'array',
+            'faqs' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];
@@ -34,6 +40,12 @@ class Service extends Model implements HasMedia
         static::saving(function (self $service) {
             $service->slug = $service->slug ?: Str::slug($service->title);
         });
+    }
+
+    /** The car sector links into the fleet and booking pages. */
+    public function isRental(): bool
+    {
+        return str_contains($this->slug, 'car') || str_contains($this->slug, 'rent');
     }
 
     public function scopeActive(Builder $query): Builder

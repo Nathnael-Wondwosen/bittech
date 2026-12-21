@@ -14,7 +14,9 @@ Route::get('/corporate-rental', [PageController::class, 'corporate'])->name('cor
 Route::get('/chauffeur-airport-transfer', [PageController::class, 'chauffeur'])->name('chauffeur');
 Route::get('/my-booking', [PageController::class, 'myBooking'])->name('booking.lookup');
 Route::get('/services',[PageController::class, 'services'])->name('services');
+Route::get('/services/{service:slug}', [PageController::class, 'service'])->name('services.show');
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::view('/photo-credits', 'pages.photo-credits')->name('photo-credits');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 

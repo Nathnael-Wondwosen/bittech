@@ -266,14 +266,13 @@ final class Theme
             return $t['heroFigureList'];
         }
 
+        $sectors = \App\Models\Service::query()->where('is_active', true)->count();
         $fleet = \App\Models\Vehicle::published()->forRent()->count();
-        $types = \App\Models\VehicleCategory::query()->where('is_active', true)->whereHas('vehicles', fn ($q) => $q->published())->count();
 
         return array_values(array_filter([
+            $sectors ? ['value' => (string) $sectors, 'label' => 'Business sectors under one company'] : null,
+            ['value' => (string) count(\App\Support\CompanyProfile::METHOD), 'label' => 'Steps from discovery to long-term support'],
             $fleet ? ['value' => (string) $fleet, 'label' => 'Vehicles ready to rent'] : null,
-            $types > 1 ? ['value' => (string) $types, 'label' => 'Vehicle types to choose from'] : null,
-            ['value' => '3', 'label' => 'Rental plans: daily, weekly and monthly'],
-            ['value' => '2', 'label' => 'Ways to drive: self-drive or with a driver'],
         ]));
     }
 
@@ -503,10 +502,14 @@ final class Theme
         ], $t['heroSlides']);
 
         if ($slides === []) {
+            $photo = fn (string $path) => ['url' => asset("images/{$path}.jpg"), 'focus' => 'center'];
             $slides = [
-                ['eyebrow' => 'Car rental in Addis Ababa', 'note' => 'Self-drive or with a driver', 'title' => (string) setting('hero_title', 'BitTech Car Rental'), 'accent' => (string) setting('hero_script', ''), 'text' => (string) setting('hero_subtitle', '')],
-                ['eyebrow' => 'Airport transfers', 'note' => 'Pickups at Bole arrivals', 'title' => 'Meet every flight at', 'accent' => 'Bole International', 'text' => 'A clean car waiting at arrivals, day or night: self-drive or with a professional driver.', ...self::builtInPhoto('airport')],
-                ['eyebrow' => 'Weekends & long trips', 'note' => 'SUVs and pickups for the road', 'title' => 'Explore Ethiopia in', 'accent' => 'a sturdy 4×4', 'text' => 'SUVs and pickups for the Rift Valley lakes, the highlands and everything in between.', ...self::builtInPhoto('4x4'), 'focus' => '62% center'],
+                // The opening slide gives way to the admin's own hero photo when there is one.
+                ['eyebrow' => 'One company, four sectors', 'note' => 'Addis Ababa, Ethiopia', 'title' => (string) setting('hero_title'), 'accent' => (string) setting('hero_script', ''), 'text' => (string) setting('hero_subtitle', ''), ...($hero['own'] ? [] : $photo('journey/addis-skyline'))],
+                ['eyebrow' => 'Industry plant', 'note' => 'Machinery and automation', 'title' => 'Machinery that keeps', 'accent' => 'industry moving', 'text' => 'Machinery procurement and installation, plant operations and maintenance, automation and workflow optimization.', ...$photo('services/industry-plant')],
+                ['eyebrow' => 'Investment', 'note' => 'Advisory and licensing', 'title' => 'Invest in Ethiopia with', 'accent' => 'confidence', 'text' => 'Market entry and feasibility studies, regulatory navigation and licensing, joint-venture structuring.', ...$photo('services/investment-consultancy')],
+                ['eyebrow' => 'Import & logistics', 'note' => 'Supply chain and customs', 'title' => 'From global suppliers to', 'accent' => 'your door', 'text' => 'Supply chain management, capital goods and equipment import, customs clearance and distribution.', ...$photo('services/import-logistics')],
+                ['eyebrow' => 'Car rent & sales', 'note' => 'Rental, leasing and sales', 'title' => 'Vehicles for every', 'accent' => 'mission', 'text' => 'Corporate car rental, vehicle import and sales, fleet leasing and scheduled maintenance.', ...$photo('services/car-rent-sales')],
             ];
         }
 

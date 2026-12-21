@@ -207,16 +207,21 @@ class AppearanceTest extends TestCase
             ->assertSet('data.brand', '#E31E24');
     }
 
+    // Two tests, one request each: Filament keeps the panel colours for the rest of the process.
     public function test_the_admin_panel_can_follow_the_brand_colour(): void
     {
-        $blue = \Filament\Support\Colors\Color::hex('#2563EB')[600];
-        $admin = $this->admin();
-
         Theme::publish(['brand' => '#2563EB', 'adminBrand' => true]);
-        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee($blue, escape: false);
 
+        $this->actingAs($this->admin())->get('/admin')->assertOk()
+            ->assertSee(\Filament\Support\Colors\Color::hex('#2563EB')[600], escape: false);
+    }
+
+    public function test_the_admin_panel_can_keep_its_own_colour(): void
+    {
         Theme::publish(['brand' => '#2563EB', 'adminBrand' => false]);
-        $this->actingAs($admin)->get('/admin')->assertOk()->assertDontSee($blue, escape: false);
+
+        $this->actingAs($this->admin())->get('/admin')->assertOk()
+            ->assertDontSee(\Filament\Support\Colors\Color::hex('#2563EB')[600], escape: false);
     }
 
     public function test_picking_the_slideshow_applies_its_full_screen_look(): void
@@ -240,7 +245,7 @@ class AppearanceTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('site-header sticky top-0 z-50 is-over', escape: false)
             ->assertSee('min-height: 100svh', escape: false)
-            ->assertSee('Rental plans: daily, weekly and monthly');
+            ->assertSee('Steps from discovery to long-term support');
 
         Theme::flush();
         $this->get('/about')->assertOk()->assertDontSee('is-over -mb-[76px]', escape: false);
@@ -271,10 +276,8 @@ class AppearanceTest extends TestCase
 
         // The opening slide loads first and in the size the screen needs; the others wait for the page.
         $this->get('/')->assertOk()
-            ->assertSee('images/hero/dusk-2160.webp', escape: false)
-            ->assertSee('images/hero/dusk-1440.webp 1440w', escape: false)
-            ->assertSee('images/hero/4x4-1920.webp', escape: false)
-            ->assertSee('data-src="'.asset('images/hero/airport-1400.webp').'"', escape: false)
+            ->assertSee('src="'.asset('images/journey/addis-skyline.jpg').'"', escape: false)
+            ->assertSee('data-src="'.asset('images/services/industry-plant.jpg').'"', escape: false)
             ->assertSee('fetchpriority="low"', escape: false);
 
         foreach (ThemeOptions::HERO_PHOTOS as $name => $photo) {

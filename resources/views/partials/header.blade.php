@@ -1,19 +1,11 @@
 @php
-    $isSale = request()->routeIs('vehicles.index') && request('listing') === 'sale';
+    $sectors = \Illuminate\Support\Facades\Cache::remember('footer.services', 3600, fn () => \App\Models\Service::active()->get(['id', 'title', 'slug', 'icon']));
     $nav = [
         ['label' => 'Home', 'href' => route('home'), 'active' => request()->routeIs('home')],
         ['label' => 'About Us', 'href' => route('about'), 'active' => request()->routeIs('about')],
-        ['label' => 'Car Rental', 'href' => route('vehicles.index'), 'active' => (request()->routeIs('vehicles.*') && ! $isSale) || request()->routeIs('rates', 'how-to-rent', 'chauffeur', 'corporate', 'booking.lookup'),
-            'children' => [
-                ['label' => 'All rental cars', 'text' => 'Browse the fleet and book', 'icon' => 'heroicon-o-squares-2x2', 'href' => route('vehicles.index')],
-                ['label' => 'Rates & pricing', 'text' => 'Daily, weekly and monthly prices', 'icon' => 'heroicon-o-tag', 'href' => route('rates')],
-                ['label' => 'How to rent', 'text' => 'Steps, documents and rules', 'icon' => 'heroicon-o-clipboard-document-check', 'href' => route('how-to-rent')],
-                ['label' => 'Chauffeur & airport', 'text' => 'Cars with driver, Bole transfers', 'icon' => 'heroicon-o-paper-airplane', 'href' => route('chauffeur')],
-                ['label' => 'Corporate rental', 'text' => 'Long-term and fleet contracts', 'icon' => 'heroicon-o-building-office-2', 'href' => route('corporate')],
-                ['label' => 'Check my booking', 'text' => 'See your booking status', 'icon' => 'heroicon-o-magnifying-glass-circle', 'href' => route('booking.lookup')],
-            ]],
-        ['label' => 'Cars for Sale', 'href' => route('vehicles.index', ['listing' => 'sale']), 'active' => $isSale],
-        ['label' => 'Services', 'href' => route('services'), 'active' => request()->routeIs('services')],
+        ['label' => 'Services', 'href' => route('services'),
+            'active' => request()->routeIs('services', 'services.show', 'vehicles.*', 'rates', 'how-to-rent', 'chauffeur', 'corporate', 'booking.lookup'),
+            'children' => $sectors->map(fn ($s) => ['label' => $s->title, 'icon' => $s->icon ?: 'heroicon-o-briefcase', 'href' => route('services.show', $s)])->all()],
         ['label' => 'Contact Us', 'href' => route('contact'), 'active' => request()->routeIs('contact')],
     ];
     $phone = setting('phone');
@@ -60,14 +52,13 @@
                                  class="absolute top-full left-1/2 z-50 w-[560px] -translate-x-1/2 pt-3">
                                 <div class="grid grid-cols-2 gap-1 rounded-3xl bg-white p-3 shadow-[0_30px_60px_-20px_rgb(15_27_56/0.35)] ring-1 ring-navy-100">
                                     @foreach ($item['children'] as $child)
-                                        <a href="{{ $child['href'] }}" wire:navigate class="group flex items-start gap-3 rounded-2xl p-3 transition hover:bg-navy-50">
+                                        <a href="{{ $child['href'] }}" wire:navigate class="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-navy-50">
                                             <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
                                                 <x-dynamic-component :component="$child['icon']" class="size-5" />
                                             </span>
                                             <span>
                                                 <span class="block text-sm font-bold text-navy-900">{{ $child['label'] }}</span>
-                                                <span class="block text-xs text-ink-500">{{ $child['text'] }}</span>
-                                            </span>
+                                                                                            </span>
                                         </a>
                                     @endforeach
                                 </div>
@@ -90,11 +81,8 @@
             </ul>
 
             <div class="hidden items-center gap-2 lg:flex">
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="nav-ink flex size-10 items-center justify-center rounded-full text-navy-900 transition hover:bg-navy-50 hover:text-brand-600" aria-label="Search vehicles">
-                    <x-heroicon-o-magnifying-glass class="size-5" />
-                </a>
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-sm">
-                    Book Now
+                <a href="{{ route('contact') }}" wire:navigate class="btn btn-primary btn-sm">
+                    Contact Us
                 </a>
             </div>
 
@@ -104,10 +92,6 @@
                         <x-heroicon-o-phone class="size-5" />
                     </a>
                 @endif
-                {{-- Narrow phones: "Fleet" in the bottom bar does the same job. --}}
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="nav-ink hidden size-11 items-center justify-center rounded-full text-navy-900 transition active:scale-95 active:bg-navy-50 min-[400px]:flex" aria-label="Search vehicles">
-                    <x-heroicon-o-magnifying-glass class="size-5" />
-                </a>
                 <button type="button" class="nav-ink flex size-11 items-center justify-center rounded-full text-navy-900 transition hover:bg-navy-50 active:scale-95" @click="open = !open"
                         :aria-expanded="open.toString()" aria-controls="mobile-menu" aria-label="Toggle menu">
                     <x-heroicon-o-bars-3 x-show="!open" class="size-6" />
@@ -133,19 +117,19 @@
                         </span>
                         <span class="mt-2 text-xs font-bold text-navy-900">Rent a Car</span>
                     </a>
-                    <a href="{{ route('vehicles.index', ['listing' => 'sale']) }}" wire:navigate @click="open = false"
+                    <a href="{{ route('services') }}" wire:navigate @click="open = false"
                        class="flex flex-col items-center justify-center rounded-2xl bg-navy-50/80 px-2 py-3.5 text-center ring-1 ring-navy-100 transition active:scale-95">
                         <span class="flex size-9 items-center justify-center rounded-xl bg-navy-800 text-white shadow-sm">
-                            <x-heroicon-o-tag class="size-4.5" />
+                            <x-heroicon-o-squares-2x2 class="size-4.5" />
                         </span>
-                        <span class="mt-2 text-xs font-bold text-navy-900">Buy a Car</span>
+                        <span class="mt-2 text-xs font-bold text-navy-900">Services</span>
                     </a>
-                    <a href="{{ route('booking.lookup') }}" wire:navigate @click="open = false"
+                    <a href="{{ route('contact') }}" wire:navigate @click="open = false"
                        class="flex flex-col items-center justify-center rounded-2xl bg-navy-50/80 px-2 py-3.5 text-center ring-1 ring-navy-100 transition active:scale-95">
                         <span class="flex size-9 items-center justify-center rounded-xl bg-white text-brand-600 ring-1 ring-navy-100 shadow-sm">
-                            <x-heroicon-o-clipboard-document-check class="size-4.5" />
+                            <x-heroicon-o-lifebuoy class="size-4.5" />
                         </span>
-                        <span class="mt-2 text-xs font-bold text-navy-900">My Booking</span>
+                        <span class="mt-2 text-xs font-bold text-navy-900">Support</span>
                     </a>
                 </div>
 
@@ -185,7 +169,7 @@
                 </ul>
 
                 <div class="mt-6 grid gap-2.5">
-                    <a href="{{ route('vehicles.index') }}" wire:navigate @click="open = false" class="btn btn-primary btn-lg w-full">Book a Car Now</a>
+                    <a href="{{ route('contact') }}" wire:navigate @click="open = false" class="btn btn-primary btn-lg w-full">Contact Us</a>
                     @if ($phone)
                         <a href="{{ tel_href($phone) }}" class="btn btn-outline btn-lg w-full">
                             <x-heroicon-o-phone class="size-5" /> Call {{ $phone }}

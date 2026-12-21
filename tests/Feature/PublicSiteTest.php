@@ -244,4 +244,32 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('<script>alert(1)</script>', false)
             ->assertDontSee('javascript:alert', false);
     }
+
+    public function test_home_page_presents_every_business_sector(): void
+    {
+        $response = $this->get('/')->assertOk()->assertSee('Government Institutions')->assertSee('Discovery &amp; Analysis', false);
+
+        foreach (Service::active()->get() as $service) {
+            $response->assertSee(route('services.show', $service), false);
+        }
+    }
+
+    public function test_each_sector_has_its_own_page_with_an_enquiry_form(): void
+    {
+        $service = Service::where('slug', 'industry-plant')->firstOrFail();
+
+        $this->get('/services/industry-plant')->assertOk()
+            ->assertSee('Automation &amp; workflow optimization', false)
+            ->assertSee('Our services in detail')
+            ->assertSee('Machinery procurement')
+            ->assertSee('Common questions')
+            ->assertSeeLivewire(ContactForm::class);
+        $this->get('/photo-credits')->assertOk()->assertSee('CC BY');
+        $this->get('/sitemap.xml')->assertSee(route('services.show', $service), false);
+
+        Livewire::test(ContactForm::class, ['service' => $service->slug])->assertSet('interest', 'service:'.$service->id);
+
+        $service->update(['is_active' => false]);
+        $this->get('/services/industry-plant')->assertNotFound();
+    }
 }

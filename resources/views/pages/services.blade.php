@@ -19,7 +19,7 @@
         @foreach ($services as $i => $service)
             @php
                 $cover = $service->getFirstMedia(\App\Models\Service::MEDIA_COVER);
-                $isRental = str_contains($service->slug, 'car') || str_contains($service->slug, 'rent');
+                $isRental = $service->isRental();
             @endphp
             <section id="{{ $service->slug }}" class="scroll-mt-24 py-12 sm:py-16">
                 <div class="container-x grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16">
@@ -68,7 +68,8 @@
                             @if ($isRental)
                                 <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary">Browse vehicles <x-heroicon-m-arrow-right class="size-4" /></a>
                             @endif
-                            <a href="{{ route('contact', ['service' => $service->slug]) }}" wire:navigate class="btn {{ $isRental ? 'btn-light' : 'btn-primary' }}">
+                            <a href="{{ route('services.show', $service) }}" wire:navigate class="btn btn-navy">Learn more</a>
+                            <a href="{{ route('contact', ['service' => $service->slug]) }}" wire:navigate class="btn btn-light">
                                 Ask about this service
                             </a>
                         </div>

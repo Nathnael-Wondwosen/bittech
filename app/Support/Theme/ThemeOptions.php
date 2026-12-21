@@ -139,7 +139,7 @@ final class ThemeOptions
         'heroMotion' => true,
         'heroInterval' => 7,
         'heroChips' => true,
-        'heroSearch' => true,
+        'heroSearch' => false,
         'heroCurve' => true,
         'heroSocial' => true,
         'heroHeader' => 'solid',

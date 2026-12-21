@@ -1,5 +1,5 @@
 @php
-    $services = \Illuminate\Support\Facades\Cache::remember('footer.services', 3600, fn () => \App\Models\Service::active()->get(['id', 'title', 'slug']));
+    $services = \Illuminate\Support\Facades\Cache::remember('footer.services', 3600, fn () => \App\Models\Service::active()->get(['id', 'title', 'slug', 'icon']));
     $social = array_filter((array) setting('social', []));
     $lat = setting('map_latitude');
     $lng = setting('map_longitude');
@@ -32,6 +32,8 @@
                 <h3 class="text-sm font-bold text-white">Navigation</h3>
                 <ul class="mt-4 space-y-2.5 text-sm">
                     <li><a href="{{ route('about') }}" wire:navigate class="transition hover:text-white">About Us</a></li>
+                    <li><a href="{{ route('services') }}" wire:navigate class="transition hover:text-white">Our Services</a></li>
+                    <li><a href="{{ route('contact') }}" wire:navigate class="transition hover:text-white">Contact Us</a></li>
                     <li><a href="{{ route('vehicles.index') }}" wire:navigate class="transition hover:text-white">Car Rental</a></li>
                     <li><a href="{{ route('rates') }}" wire:navigate class="transition hover:text-white">Rates &amp; Pricing</a></li>
                     <li><a href="{{ route('how-to-rent') }}" wire:navigate class="transition hover:text-white">How to Rent</a></li>
@@ -39,7 +41,6 @@
                     <li><a href="{{ route('corporate') }}" wire:navigate class="transition hover:text-white">Corporate Rental</a></li>
                     <li><a href="{{ route('vehicles.index', ['listing' => 'sale']) }}" wire:navigate class="transition hover:text-white">Cars for Sale</a></li>
                     <li><a href="{{ route('booking.lookup') }}" wire:navigate class="transition hover:text-white">Check My Booking</a></li>
-                    <li><a href="{{ route('contact') }}" wire:navigate class="transition hover:text-white">Contact Us</a></li>
                 </ul>
             </div>
 
@@ -47,7 +48,7 @@
                 <h3 class="text-sm font-bold text-white">Our services</h3>
                 <ul class="mt-4 space-y-2.5 text-sm">
                     @foreach ($services as $service)
-                        <li><a href="{{ route('services') }}#{{ $service->slug }}" wire:navigate class="transition hover:text-white">{{ $service->title }}</a></li>
+                        <li><a href="{{ route('services.show', $service) }}" wire:navigate class="transition hover:text-white">{{ $service->title }}</a></li>
                     @endforeach
                 </ul>
             </div>
@@ -81,6 +82,7 @@
             <nav aria-label="Legal" class="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <a href="{{ route('terms') }}" wire:navigate class="transition hover:text-white">Rental terms</a>
                 <a href="{{ route('privacy') }}" wire:navigate class="transition hover:text-white">Privacy policy</a>
+                <a href="{{ route('photo-credits') }}" wire:navigate class="transition hover:text-white">Photo credits</a>
                 <span>Addis Ababa, Ethiopia</span>
             </nav>
         </div>

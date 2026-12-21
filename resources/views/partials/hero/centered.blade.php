@@ -21,11 +21,11 @@
     ]) style="min-height: {{ $heroMinHeight }}">
         <p @class(['inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold tracking-[0.2em] text-white/85 uppercase ring-1 ring-white/20 backdrop-blur-md', $heroAnim])>
             <span class="size-2 rounded-full bg-brand-500"></span>
-            Car rental in Addis Ababa
+            {{ setting('company_name') }}
         </p>
 
         <h1 @class(['mt-6 max-w-4xl text-4xl leading-[1.04] font-extrabold tracking-tight [animation-delay:80ms] sm:text-6xl lg:text-7xl', $heroAnim])>
-            {{ setting('hero_title', 'BitTech Car Rental') }}
+            {{ setting('hero_title') }}
         </h1>
         @if ($script)
             <p @class(['mt-2 font-script text-3xl font-bold text-gold-300 [animation-delay:140ms] sm:text-5xl', $heroAnim])>{{ $script }}</p>
@@ -40,8 +40,8 @@
             </div>
         @else
             <div @class(['mt-10 flex flex-wrap justify-center gap-3 [animation-delay:260ms]', $heroAnim])>
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
-                    Book a car <x-heroicon-m-arrow-right class="size-5" />
+                <a href="{{ route('services') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
+                    Our services <x-heroicon-m-arrow-right class="size-5" />
                 </a>
                 @if ($phone)
                     <a href="{{ tel_href($phone) }}" class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-md hover:bg-white/15">

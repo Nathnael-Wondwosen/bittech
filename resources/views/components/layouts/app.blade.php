@@ -8,7 +8,7 @@
 
 @php
     $company = setting('company_name', config('app.name'));
-    $pageTitle = $title ? $title.' | BitTech Car Rental' : 'Car Rental in Addis Ababa | '.$company;
+    $pageTitle = $title ? $title.' | '.\App\Support\Brand::NAME : $company.' | Industry, Investment, Import & Car Rental';
     $metaDescription = $description ?: setting('hero_subtitle');
     $ogImage = $image;
     $theme = \App\Support\Theme\Theme::current();
@@ -92,7 +92,7 @@
 
     @include('partials.mobile-nav')
 
-    @if ($wa = whatsapp_url('Hello Bittech, I would like to rent a car.'))
+    @if ($wa = whatsapp_url('Hello Bittech, I would like to know more about your services.'))
         <a href="{{ $wa }}" target="_blank" rel="noopener"
            class="whatsapp-float group fixed right-4 bottom-4 z-40 flex size-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lift transition hover:scale-105 active:scale-95 sm:right-6 sm:bottom-6 sm:size-14"
            aria-label="Chat with us on WhatsApp">

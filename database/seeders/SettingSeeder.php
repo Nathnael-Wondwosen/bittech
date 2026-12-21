@@ -16,9 +16,9 @@ class SettingSeeder extends Seeder
     {
         $defaults = [
             'registration_no' => 'YK/AA/2/0014942/2014',
-            'tagline' => 'Reliable cars. Simple booking. Trusted partner.',
-            'hero_title' => 'BitTech Car Rental',
-            'hero_subtitle' => 'Well-maintained SUVs, sedans, pickups and commercial vehicles — with or without a driver. Book in under a minute.',
+            'tagline' => 'Industry. Investment. Import. Mobility.',
+            'hero_title' => 'Your partner for growth in',
+            'hero_subtitle' => 'Industrial plant, investment consultancy, import & logistics, and car rental & vehicle sales from one Addis Ababa company.',
 
             'phone' => '+251 900 000 000',          // TODO: real number
             'whatsapp' => '251900000000',           // TODO: digits only, for wa.me links
@@ -32,14 +32,14 @@ class SettingSeeder extends Seeder
             'map_latitude' => 8.9806,               // TODO: exact pin for Qafir Building
             'map_longitude' => 38.7099,
 
-            'about' => 'Bittech General Trading P.L.C. is an Addis Ababa based company working across industry plant, investment consultancy, import & logistics, and car rental & vehicle sales. We combine local knowledge with dependable service to help individuals, businesses and organisations move forward.',
-            'vision' => 'To be a leading, trusted trading and mobility partner in Ethiopia.',
-            'mission' => 'To deliver dependable vehicles and business services with transparency, fair pricing and responsive customer care.',
+            'about' => 'Bittech General Trading P.L.C. is a multi-sector commercial enterprise headquartered in Addis Ababa, Ethiopia. We deliver industrial, technological, commercial and advisory solutions to accelerate growth and operational efficiency across East Africa.',
+            'vision' => 'To be a premier driver of industrial expansion, trade efficiency, and technological integration across Ethiopia and the broader region.',
+            'mission' => 'To empower public, non-governmental, and commercial entities through sustainable engineering, strategic trade, investment advisory, and digital transformation.',
 
             'booking_notice' => 'A valid ID or passport and driving licence are required at pickup. A refundable security deposit may apply.',
             'social' => ['facebook' => null, 'telegram' => null, 'instagram' => null, 'linkedin' => null],
 
-            'hero_script' => 'Drive with confidence',
+            'hero_script' => 'East Africa',
             'hero_image' => null,
             'about_image' => null,
             'testimonials' => [],

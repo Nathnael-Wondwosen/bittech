@@ -51,13 +51,13 @@ class ContactForm extends Component
     #[Computed(persist: true, seconds: 600)]
     public function services(): Collection
     {
-        return Service::active()->get(['id', 'title']);
+        return Service::active()->get(['id', 'title', 'icon']);
     }
 
     #[Computed(persist: true, seconds: 600)]
     public function vehicles(): Collection
     {
-        return Vehicle::published()->orderBy('make')->orderBy('model')->get(['id', 'make', 'model', 'year']);
+        return Vehicle::published()->with('media')->orderBy('make')->orderBy('model')->get(['id', 'make', 'model', 'year']);
     }
 
     public function submit(): void

@@ -1,8 +1,4 @@
 {{-- Hero: "Signature" — the original BitTech banner. Options from Website → Appearance → Hero. --}}
-@php
-    use Illuminate\Support\Number;
-@endphp
-
 <section @class(['relative overflow-hidden text-white', 'bg-hero' => ! $heroImage, 'bg-navy-950' => $heroImage])
          style="--hero-overlay: {{ $theme['heroOverlay'] / 100 }}">
     @if ($heroImage)
@@ -27,7 +23,7 @@
                 @if ($heroCenter)<span class="h-0.5 w-8 rounded-full bg-brand-500"></span>@endif
             </p>
             <h1 @class([$heroAnim, 'mt-4 text-4xl leading-[1.05] font-extrabold tracking-tight [animation-delay:60ms] sm:text-5xl', 'xl:text-[3.6rem]' => ! $heroCenter, 'lg:text-6xl xl:text-7xl' => $heroCenter])>
-                {{ setting('hero_title', 'BitTech Car Rental') }}
+                {{ setting('hero_title') }}
             </h1>
             @if ($script = setting('hero_script'))
                 <p @class([$heroAnim, 'mt-2 font-script text-3xl font-bold text-gold-300 [animation-delay:120ms] sm:text-4xl'])>{{ $script }}</p>
@@ -47,8 +43,8 @@
             @endif
 
             <div @class([$heroAnim, 'mt-7 flex flex-wrap justify-center gap-2.5 sm:mt-9 sm:gap-3 [animation-delay:240ms]', 'lg:justify-start' => ! $heroCenter])>
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg max-sm:flex-1 shadow-lg shadow-brand-600/30">
-                    Book a car <x-heroicon-m-arrow-right class="size-5" />
+                <a href="{{ route('services') }}" wire:navigate class="btn btn-primary btn-lg max-sm:flex-1 shadow-lg shadow-brand-600/30">
+                    Our services <x-heroicon-m-arrow-right class="size-5" />
                 </a>
                 @if ($phone)
                     <a href="{{ tel_href($phone) }}" class="btn btn-lg max-sm:flex-1 bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-sm hover:bg-white/15">
@@ -68,21 +64,11 @@
             @endif
         </div>
 
-        {{-- Cars (only without a photo) --}}
+        {{-- Company photo (only without a full-width hero photo) --}}
         @if (! $heroImage && ! $heroCenter)
             <div @class([$heroAnim, 'relative [animation-delay:200ms]'])>
-                <div class="absolute inset-x-6 bottom-6 h-1/2 rounded-full bg-navy-500/30 blur-3xl"></div>
-                <x-car-visual :vehicle="$heroVehicle" pair eager dark class="relative mx-auto w-full max-w-xl lg:max-w-none" />
-                @if ($heroVehicle?->hasMedia(\App\Models\Vehicle::MEDIA_GALLERY))
-                    <a href="{{ route('vehicles.show', $heroVehicle) }}" wire:navigate
-                       class="absolute -bottom-3 left-2 flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 text-navy-900 shadow-lift transition hover:-translate-y-0.5 sm:-bottom-5 sm:left-8 sm:gap-3 sm:px-4 sm:py-3">
-                        <span class="flex size-9 items-center justify-center rounded-xl bg-brand-50 text-brand-600 sm:size-10"><x-heroicon-o-key class="size-4.5 sm:size-5" /></span>
-                        <span class="leading-tight">
-                            <span class="block text-xs font-extrabold sm:text-sm">{{ $heroVehicle->make }} {{ $heroVehicle->model }}</span>
-                            <span class="block text-[11px] text-ink-500 sm:text-xs">From <strong class="text-brand-600">{{ Number::format((float) $heroVehicle->daily_rate) }} ETB</strong> / day</span>
-                        </span>
-                    </a>
-                @endif
+                <img src="{{ asset('images/sections/industrial-plant-site.jpg') }}" alt="Industrial plant" fetchpriority="high" decoding="async"
+                     class="aspect-[4/3] w-full rounded-4xl object-cover shadow-lift ring-1 ring-white/15">
             </div>
         @endif
     </div>

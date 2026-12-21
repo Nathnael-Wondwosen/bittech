@@ -224,7 +224,7 @@ class Appearance extends Page
                             ->disabled(fn (Get $get) => $get('heroStyle') === 'classic')
                             ->live(),
                         Toggle::make('heroChips')->label('Feature chips')
-                            ->helperText('Self-drive · With driver · Weekly & monthly rates · Vehicles for sale')->live(),
+                            ->helperText('Industry plant · Investment consultancy · Import & logistics · Car rent & sales')->live(),
                         Toggle::make('heroCurve')->label('Curved bottom edge')
                             ->helperText(fn (Get $get) => in_array($get('heroStyle'), ['classic', 'centered'], true) ? 'The white sweep into the next section.' : 'Not used by this layout.')
                             ->disabled(fn (Get $get) => ! in_array($get('heroStyle'), ['classic', 'centered'], true))
@@ -240,7 +240,7 @@ class Appearance extends Page
                     ]),
 
                 Section::make('Key figures')
-                    ->description('Leave empty to show facts from the site: vehicles ready to rent, vehicle types, rental plans and ways to drive.')
+                    ->description('Leave empty to show facts from the site: business sectors, working steps and vehicles ready to rent.')
                     ->icon(Heroicon::OutlinedChartBar)
                     ->compact()
                     ->visible(fn (Get $get) => (bool) $get('heroFigures'))
@@ -261,7 +261,7 @@ class Appearance extends Page
                     ]),
 
                 Section::make('Slides')
-                    ->description('Leave empty to use the hero text from Website settings plus two journey photos.')
+                    ->description('Leave empty to use the hero text from Website settings plus one slide for each business sector.')
                     ->icon(Heroicon::OutlinedRectangleStack)
                     ->compact()
                     ->visible(fn (Get $get) => $get('heroStyle') === 'slideshow')
