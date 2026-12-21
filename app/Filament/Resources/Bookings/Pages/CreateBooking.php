@@ -3,6 +3,8 @@
 namespace App\Filament\Resources\Bookings\Pages;
 
 use App\Actions\Bookings\CreateBooking as CreateBookingAction;
+use App\Actions\Bookings\TransitionBooking;
+use App\Enums\BookingStatus;
 use App\Exceptions\VehicleUnavailableException;
 use App\Filament\Resources\Bookings\BookingResource;
 use App\Models\Vehicle;
@@ -23,11 +25,17 @@ class CreateBooking extends CreateRecord
         $vehicle = Vehicle::findOrFail($data['vehicle_id']);
 
         try {
-            return app(CreateBookingAction::class)($vehicle, $data, request()->ip());
+            $booking = app(CreateBookingAction::class)($vehicle, $data, request()->ip());
         } catch (VehicleUnavailableException|InvalidArgumentException $e) {
             Notification::make()->danger()->title('Booking not created')->body($e->getMessage())->persistent()->send();
             $this->halt();
         }
+
+        if ($data['confirm_now'] ?? false) {
+            app(TransitionBooking::class)($booking, BookingStatus::Confirmed);
+        }
+
+        return $booking;
     }
 
     protected function getRedirectUrl(): string

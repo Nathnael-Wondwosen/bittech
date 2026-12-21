@@ -18,9 +18,12 @@
                 ['label' => 'Cars for sale', 'text' => 'Commercial and passenger vehicles', 'icon' => 'heroicon-o-banknotes', 'href' => route('vehicles.index', ['listing' => 'sale'])],
                 ['label' => 'Check my booking', 'text' => 'See your booking status', 'icon' => 'heroicon-o-magnifying-glass-circle', 'href' => route('booking.lookup')],
             ]],
-        ['label' => 'Contact Us', 'href' => route('contact'), 'active' => request()->routeIs('contact')],
+        ['label' => 'Contact', 'href' => route('contact'), 'active' => request()->routeIs('contact')],
     ];
     $phone = setting('phone');
+    $account = auth('customer')->check()
+        ? ['label' => 'My account', 'href' => route('account.home')]
+        : ['label' => 'Sign in', 'href' => route('account.login')];
     // Homepage photo heroes can have the header float, see-through, over the photo (Website → Appearance).
     $over = request()->routeIs('home') && \App\Support\Theme\Theme::headerOverHero();
 @endphp
@@ -94,8 +97,11 @@
             </ul>
 
             <div class="hidden items-center gap-2 lg:flex">
-                <a href="{{ route('contact') }}" wire:navigate class="btn btn-primary btn-sm">
-                    Contact Us
+                <a href="{{ $account['href'] }}" class="nav-ink inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-semibold whitespace-nowrap text-navy-900 hover:text-brand-600">
+                    <x-heroicon-o-user-circle class="size-5" /> <span class="sr-only xl:not-sr-only">{{ $account['label'] }}</span>
+                </a>
+                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-sm">
+                    <x-heroicon-o-key class="size-4" /> Book now
                 </a>
             </div>
 
@@ -105,6 +111,9 @@
                         <x-heroicon-o-phone class="size-5" />
                     </a>
                 @endif
+                <a href="{{ $account['href'] }}" class="nav-ink flex size-11 items-center justify-center rounded-full text-navy-900 transition active:scale-95 active:bg-navy-50" aria-label="{{ $account['label'] }}">
+                    <x-heroicon-o-user-circle class="size-6" />
+                </a>
                 <button type="button" class="nav-ink flex size-11 items-center justify-center rounded-full text-navy-900 transition hover:bg-navy-50 active:scale-95" @click="open = !open"
                         :aria-expanded="open.toString()" aria-controls="mobile-menu" aria-label="Toggle menu">
                     <x-heroicon-o-bars-3 x-show="!open" class="size-6" />
@@ -182,7 +191,8 @@
                 </ul>
 
                 <div class="mt-6 grid gap-2.5">
-                    <a href="{{ route('contact') }}" wire:navigate @click="open = false" class="btn btn-primary btn-lg w-full">Contact Us</a>
+                    <a href="{{ $account['href'] }}" class="btn btn-navy btn-lg w-full"><x-heroicon-o-user-circle class="size-5" /> {{ $account['label'] }}</a>
+                    <a href="{{ route('vehicles.index') }}" wire:navigate @click="open = false" class="btn btn-primary btn-lg w-full"><x-heroicon-o-key class="size-5" /> Book now</a>
                     @if ($phone)
                         <a href="{{ tel_href($phone) }}" class="btn btn-outline btn-lg w-full">
                             <x-heroicon-o-phone class="size-5" /> Call {{ $phone }}

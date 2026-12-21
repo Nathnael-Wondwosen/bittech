@@ -44,6 +44,7 @@ class CreateBooking
                 ...$quote->toArray(),
                 'reference' => $this->newReference(),
                 'vehicle_id' => $locked->getKey(),
+                'customer_id' => $data['customer_id'] ?? null,
                 'customer_name' => $data['customer_name'],
                 'customer_phone' => $data['customer_phone'],
                 'customer_email' => $data['customer_email'] ?? null,

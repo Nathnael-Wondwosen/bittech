@@ -147,6 +147,12 @@
                     <button type="button" wire:click="back" class="btn btn-ghost btn-sm text-brand-700">Change</button>
                 </div>
 
+                @guest('customer')
+                    <p class="rounded-xl bg-navy-50 p-3 text-xs text-ink-600">
+                        <a href="{{ route('account.login') }}" class="font-bold text-brand-700">Sign in</a> or
+                        <a href="{{ route('account.register') }}" class="font-bold text-brand-700">create an account</a> to follow your booking. You can also book without one.
+                    </p>
+                @endguest
                 <div>
                     <label for="customer_name" class="label">Full name</label>
                     <input id="customer_name" type="text" wire:model.blur="customer_name" autocomplete="name" placeholder="e.g. Abebe Kebede"

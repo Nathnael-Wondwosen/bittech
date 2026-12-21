@@ -4,6 +4,8 @@
     'image' => null,
     'canonical' => null,
     'noindex' => false,
+    // A page on its own, without the website's header, footer and floating buttons (sign-in screens).
+    'bare' => false,
 ])
 
 @php
@@ -82,17 +84,21 @@
         Skip to content
     </a>
 
-    @include('partials.header')
+    @unless ($bare)
+        @include('partials.header')
+    @endunless
 
     <main id="main">
         {{ $slot }}
     </main>
 
-    @include('partials.footer')
+    @unless ($bare)
+        @include('partials.footer')
 
-    @include('partials.mobile-nav')
+        @include('partials.mobile-nav')
+    @endunless
 
-    @if ($wa = whatsapp_url('Hello Bittech, I would like to know more about your services.'))
+    @if (! $bare && ($wa = whatsapp_url('Hello Bittech, I would like to know more about your services.')))
         <a href="{{ $wa }}" target="_blank" rel="noopener"
            class="whatsapp-float group fixed right-4 bottom-4 z-40 flex size-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lift transition hover:scale-105 active:scale-95 sm:right-6 sm:bottom-6 sm:size-14"
            aria-label="Chat with us on WhatsApp">

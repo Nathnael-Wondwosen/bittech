@@ -19,8 +19,8 @@ use Throwable;
 
 /**
  * Staff use this form to record phone / walk-in bookings.
- * Vehicle, dates and price are fixed after creation (cancel and re-book to change them),
- * so the price snapshot always matches what the customer agreed to.
+ * Vehicle, dates and price are locked on this form; "Change dates or car" on the booking
+ * re-checks availability and re-prices.
  */
 class BookingForm
 {
@@ -71,6 +71,12 @@ class BookingForm
                 Section::make('Customer')
                     ->columns(2)
                     ->schema([
+                        Toggle::make('confirm_now')
+                            ->label('Customer has agreed: confirm now')
+                            ->helperText('Sends the confirmation by SMS (and e-mail if given).')
+                            ->default(true)
+                            ->visibleOn('create')
+                            ->columnSpanFull(),
                         TextInput::make('customer_name')
                             ->label('Full name')
                             ->required()

@@ -38,6 +38,14 @@ return [
         'token' => env('SMS_TOKEN'),
     ],
 
+    // "Continue with Google" for customers: console.cloud.google.com, APIs & Services, Credentials,
+    // an OAuth client of type "Web application" with redirect URI https://<site>/account/google/callback
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', '/account/google/callback'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

@@ -4,17 +4,20 @@ namespace App\Filament\Resources\Bookings\Tables;
 
 use App\Enums\BookingStatus;
 use App\Filament\Resources\Bookings\BookingStatusActions;
+use App\Filament\Resources\Bookings\BookingTools;
 use App\Models\Booking;
+use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
 
 class BookingsTable
 {
@@ -22,29 +25,27 @@ class BookingsTable
     {
         return $table
             ->defaultSort('created_at', 'desc')
+            ->poll('60s')
+            ->stackedOnMobile()
             ->columns([
-                TextColumn::make('reference')
-                    ->searchable()
-                    ->copyable()
-                    ->weight('medium'),
                 TextColumn::make('customer_name')
                     ->label('Customer')
-                    ->description(fn (Booking $record) => $record->customer_phone)
-                    ->searchable(['customer_name', 'customer_phone', 'customer_email']),
+                    ->weight('bold')
+                    ->description(fn (Booking $record) => $record->customer_phone.' · '.$record->reference)
+                    ->searchable(['customer_name', 'customer_phone', 'customer_email', 'reference']),
                 TextColumn::make('vehicle.model')
-                    ->label('Vehicle')
-                    ->formatStateUsing(fn (Booking $record) => $record->vehicle?->name),
+                    ->label('Car')
+                    ->formatStateUsing(fn (Booking $record) => $record->vehicle?->name)
+                    ->description(fn (Booking $record) => trim($record->vehicle?->plate_number.($record->with_driver ? ' · with driver' : ''), ' ·'))
+                    ->searchable(['make', 'model', 'plate_number']),
                 TextColumn::make('pickup_date')
                     ->label('Dates')
-                    ->formatStateUsing(fn (Booking $record) => $record->pickup_date->format('M j').' → '.$record->return_date->format('M j, Y'))
-                    ->description(fn (Booking $record) => $record->days.' day(s)')
+                    ->formatStateUsing(fn (Booking $record) => $record->pickup_date->format('M j').' → '.$record->return_date->format('M j'))
+                    ->description(fn (Booking $record) => new HtmlString(Blade::render(
+                        '<x-filament::badge :color="$color">{{ $text }}</x-filament::badge>',
+                        ['text' => $record->timing()[0], 'color' => $record->timing()[1]],
+                    )))
                     ->sortable(),
-                IconColumn::make('with_driver')
-                    ->label('Driver')
-                    ->boolean()
-                    ->trueIcon('heroicon-o-user')
-                    ->falseIcon('heroicon-o-minus')
-                    ->toggleable(),
                 TextColumn::make('total')
                     ->money('ETB')
                     ->sortable(),
@@ -54,12 +55,9 @@ class BookingsTable
                     ->label('Requested')
                     ->since()
                     ->sortable()
-                    ->toggleable(),
+                    ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('status')
-                    ->options(BookingStatus::class)
-                    ->multiple(),
                 SelectFilter::make('vehicle_id')
                     ->label('Vehicle')
                     ->relationship('vehicle', 'model')
@@ -75,12 +73,20 @@ class BookingsTable
                         ->when($data['until'] ?? null, fn (Builder $q, $d) => $q->whereDate('pickup_date', '<=', $d))),
             ])
             ->recordActions([
+                ...array_map(fn (Action $step) => $step->button()->size('sm'), BookingStatusActions::steps()),
+                BookingTools::call()->iconButton(),
+                BookingTools::whatsapp()->iconButton(),
                 ActionGroup::make([
-                    ViewAction::make(),
-                    ...BookingStatusActions::make(),
-                    EditAction::make(),
-                ]),
+                    ViewAction::make()->label('Open'),
+                    BookingTools::reschedule(),
+                    BookingTools::note(),
+                    EditAction::make()->label('Edit customer details'),
+                    BookingStatusActions::cancel(),
+                ])->color('gray')->label('More'),
             ])
+            ->emptyStateIcon('heroicon-o-check-circle')
+            ->emptyStateHeading('Nothing here')
+            ->emptyStateDescription('On the To do tab this means every request is answered and nothing is due.')
             ->recordUrl(fn (Booking $record) => route('filament.admin.resources.bookings.view', $record));
     }
 }

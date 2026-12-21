@@ -25,23 +25,30 @@ class ListBookings extends ListRecords
 
     public function getTabs(): array
     {
-        $count = fn (BookingStatus $s) => Booking::where('status', $s)->count();
+        $count = fn (Builder $query) => $query->count() ?: null;
 
         return [
-            'all' => Tab::make('All'),
-            'pending' => Tab::make('Pending')
-                ->badge($count(BookingStatus::Pending) ?: null)
+            'todo' => Tab::make('To do')
+                ->icon('heroicon-o-bolt')
+                ->badge($count(Booking::query()->needsAction()))
+                ->badgeColor('danger')
+                ->modifyQueryUsing(fn (Builder $query) => $query->needsAction()->reorder('pickup_date')),
+            'pending' => Tab::make('New requests')
+                ->badge($count(Booking::query()->pending()))
                 ->badgeColor('warning')
-                ->modifyQueryUsing(fn (Builder $q) => $q->where('status', BookingStatus::Pending)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', BookingStatus::Pending)),
             'upcoming' => Tab::make('Confirmed')
-                ->modifyQueryUsing(fn (Builder $q) => $q->where('status', BookingStatus::Confirmed)->reorder('pickup_date')),
+                ->badge($count(Booking::query()->where('status', BookingStatus::Confirmed)))
+                ->badgeColor('info')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', BookingStatus::Confirmed)->reorder('pickup_date')),
             'active' => Tab::make('On rent')
-                ->badge($count(BookingStatus::Active) ?: null)
-                ->modifyQueryUsing(fn (Builder $q) => $q->where('status', BookingStatus::Active)->reorder('return_date')),
+                ->badge($count(Booking::query()->where('status', BookingStatus::Active)))
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', BookingStatus::Active)->reorder('return_date')),
             'completed' => Tab::make('Completed')
-                ->modifyQueryUsing(fn (Builder $q) => $q->where('status', BookingStatus::Completed)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', BookingStatus::Completed)),
             'cancelled' => Tab::make('Cancelled')
-                ->modifyQueryUsing(fn (Builder $q) => $q->where('status', BookingStatus::Cancelled)),
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('status', BookingStatus::Cancelled)),
+            'all' => Tab::make('All'),
         ];
     }
 }

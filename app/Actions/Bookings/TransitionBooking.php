@@ -39,8 +39,7 @@ class TransitionBooking
             };
 
             if (filled($note)) {
-                $booking->admin_notes = trim(($booking->admin_notes ? $booking->admin_notes."\n" : '')
-                    .now()->format('Y-m-d H:i').' — '.$to->getLabel().': '.$note);
+                $booking->addNote($to->getLabel().': '.$note);
             }
 
             $booking->save();

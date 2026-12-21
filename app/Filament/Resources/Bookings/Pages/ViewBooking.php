@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Bookings\Pages;
 
 use App\Filament\Resources\Bookings\BookingResource;
 use App\Filament\Resources\Bookings\BookingStatusActions;
+use App\Filament\Resources\Bookings\BookingTools;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
 
@@ -19,8 +21,15 @@ class ViewBooking extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            ...BookingStatusActions::make(),
-            EditAction::make()->color('gray'),
+            ...BookingStatusActions::steps(),
+            BookingTools::call(),
+            BookingTools::whatsapp(),
+            ActionGroup::make([
+                BookingTools::reschedule(),
+                BookingTools::note(),
+                EditAction::make()->label('Edit customer details')->color('gray'),
+                BookingStatusActions::cancel(),
+            ])->label('More')->button()->color('gray'),
         ];
     }
 }

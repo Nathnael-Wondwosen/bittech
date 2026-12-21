@@ -55,6 +55,12 @@ class BookingForm extends Component
     public function mount(Vehicle $vehicle, ?string $from = null, ?string $to = null): void
     {
         $this->vehicleId = $vehicle->id;
+
+        if ($customer = auth('customer')->user()) {
+            $this->customer_name = $customer->name;
+            $this->customer_phone = $customer->phone;
+            $this->customer_email = $customer->email;
+        }
         $this->with_driver = (bool) $vehicle->driver_required;
 
         $from = $this->safeDate($from);
@@ -156,6 +162,9 @@ class BookingForm extends Component
         $data['customer_email'] = $data['customer_email'] ?: null;
         $data['pickup_location'] = $data['pickup_location'] ? strip_tags($data['pickup_location']) : null;
         $data['notes'] = $data['notes'] ? strip_tags($data['notes']) : null;
+
+        // Taken from the session, never from the form.
+        $data['customer_id'] = auth('customer')->id();
 
         try {
             $booking = app(CreateBooking::class)($this->vehicle, $data, request()->ip());

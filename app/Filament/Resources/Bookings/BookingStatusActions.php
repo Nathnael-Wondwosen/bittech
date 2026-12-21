@@ -19,6 +19,12 @@ class BookingStatusActions
     /** @return array<Action> */
     public static function make(): array
     {
+        return [...self::steps(), self::cancel()];
+    }
+
+    /** The normal way forward. At most one of these applies to a booking. */
+    public static function steps(): array
+    {
         return [
             self::transition('confirm', 'Confirm', BookingStatus::Confirmed, Heroicon::OutlinedCheck, 'info',
                 'Confirm this booking? The customer is sent a confirmation by SMS (and e-mail if they gave one).'),
@@ -26,9 +32,13 @@ class BookingStatusActions
                 'Mark the car as picked up? The vehicle will be shown as Rented.'),
             self::transition('complete', 'Mark returned', BookingStatus::Completed, Heroicon::OutlinedCheckBadge, 'success',
                 'Mark the car as returned and the booking as completed?'),
-            self::transition('cancel', 'Cancel booking', BookingStatus::Cancelled, Heroicon::OutlinedXCircle, 'danger',
-                'Cancel this booking? The dates become available again and the customer is notified. The reason stays internal.', withReason: true),
         ];
+    }
+
+    public static function cancel(): Action
+    {
+        return self::transition('cancel', 'Cancel booking', BookingStatus::Cancelled, Heroicon::OutlinedXCircle, 'danger',
+                'Cancel this booking? The dates become available again and the customer is notified. The reason stays internal.', withReason: true);
     }
 
     private static function transition(

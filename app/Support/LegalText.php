@@ -53,6 +53,8 @@ HTML;
 <h2>What we collect</h2>
 <p>When you book a vehicle or contact us we collect the details you give us: your name, phone number, e-mail address (optional), the dates and vehicle you are interested in, and your message. We also record the IP address of the request to protect the website against abuse.</p>
 
+<p>If you create an account we also keep your name, e-mail, phone number and a scrambled (hashed) form of your password, and link your bookings to it. You can delete the account at any time under My details; booking records are kept as described below.</p>
+
 <h2>How we use it</h2>
 <ul>
 <li>To process and confirm your booking and contact you about it by phone, SMS or e-mail.</li>

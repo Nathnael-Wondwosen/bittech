@@ -16,6 +16,21 @@ class BookingInfolist
         return $schema
             ->columns(3)
             ->components([
+                Section::make()
+                    ->columnSpanFull()
+                    ->columns(3)
+                    ->schema([
+                        TextEntry::make('status')->badge(),
+                        TextEntry::make('timing')
+                            ->label('When')
+                            ->badge()
+                            ->state(fn (Booking $record) => $record->timing()[0])
+                            ->color(fn (Booking $record) => $record->timing()[1]),
+                        TextEntry::make('next_step')
+                            ->label('What to do now')
+                            ->weight('bold')
+                            ->state(fn (Booking $record) => $record->nextStep()),
+                    ]),
                 Group::make()->columnSpan(['lg' => 2])->schema([
                     Section::make('Rental')
                         ->columns(3)
@@ -60,10 +75,9 @@ class BookingInfolist
                         ->collapsible(),
                 ]),
                 Group::make()->columnSpan(['lg' => 1])->schema([
-                    Section::make('Status')
+                    Section::make('History')
                         ->schema([
                             TextEntry::make('reference')->copyable()->weight('bold'),
-                            TextEntry::make('status')->badge(),
                             TextEntry::make('created_at')->label('Requested')->dateTime('M j, Y H:i'),
                             TextEntry::make('confirmed_at')->dateTime('M j, Y H:i')->visible(fn (Booking $r) => $r->confirmed_at),
                             TextEntry::make('completed_at')->dateTime('M j, Y H:i')->visible(fn (Booking $r) => $r->completed_at),

@@ -12,6 +12,11 @@ class BookingController extends Controller
     {
         $booking->load('vehicle.media', 'vehicle.category');
 
+        // So that signing in or registering next, in this browser, keeps the booking.
+        if (! $booking->customer_id) {
+            session(['just_booked' => $booking->id]);
+        }
+
         return view('pages.booking-confirmed', ['booking' => $booking]);
     }
 }
