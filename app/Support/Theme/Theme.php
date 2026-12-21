@@ -508,8 +508,8 @@ final class Theme
                 ['eyebrow' => 'One company, four sectors', 'note' => 'Addis Ababa, Ethiopia', 'title' => (string) setting('hero_title'), 'accent' => (string) setting('hero_script', ''), 'text' => (string) setting('hero_subtitle', ''), ...($hero['own'] ? [] : $photo('slides/addis-sunset-crane', '65% center'))],
                 ['eyebrow' => 'Industry plant', 'note' => 'Machinery and automation', 'title' => 'Machinery that keeps', 'accent' => 'industry moving', 'text' => 'Machinery procurement and installation, plant operations and maintenance, automation and workflow optimization.', ...$photo('slides/cement-plant-night', '75% center')],
                 ['eyebrow' => 'Investment', 'note' => 'Advisory and licensing', 'title' => 'Invest in Ethiopia with', 'accent' => 'confidence', 'text' => 'Market entry and feasibility studies, regulatory navigation and licensing, joint-venture structuring.', ...$photo('services/investment-consultancy')],
-                ['eyebrow' => 'Import & logistics', 'note' => 'Supply chain and customs', 'title' => 'From global suppliers to', 'accent' => 'your door', 'text' => 'Supply chain management, capital goods and equipment import, customs clearance and distribution.', ...$photo('services/import-logistics')],
                 ['eyebrow' => 'Car rent & sales', 'note' => 'Rental, leasing and sales', 'title' => 'Vehicles for every', 'accent' => 'mission', 'text' => 'Corporate car rental, vehicle import and sales, fleet leasing and scheduled maintenance.', ...$photo('services/car-rent-sales')],
+                ['eyebrow' => 'Import & logistics', 'note' => 'Supply chain and customs', 'title' => 'From global suppliers to', 'accent' => 'your door', 'text' => 'Supply chain management, capital goods and equipment import, customs clearance and distribution.', ...$photo('slides/djibouti-port', '70% center')],
             ];
         }
 
