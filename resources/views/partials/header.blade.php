@@ -3,9 +3,21 @@
     $nav = [
         ['label' => 'Home', 'href' => route('home'), 'active' => request()->routeIs('home')],
         ['label' => 'About Us', 'href' => route('about'), 'active' => request()->routeIs('about')],
-        ['label' => 'Services', 'href' => route('services'),
-            'active' => request()->routeIs('services', 'services.show', 'vehicles.*', 'rates', 'how-to-rent', 'chauffeur', 'corporate', 'booking.lookup'),
-            'children' => $sectors->map(fn ($s) => ['label' => $s->title, 'icon' => $s->icon ?: 'heroicon-o-briefcase', 'href' => route('services.show', $s)])->all()],
+        ['label' => 'Services', 'href' => route('services'), 'active' => request()->routeIs('services', 'services.show'),
+            'children' => [
+                ...$sectors->map(fn ($s) => ['label' => $s->title, 'text' => 'Business sector', 'icon' => 'heroicon-o-arrow-right-circle', 'href' => route('services.show', $s)])->all(),
+                ['label' => 'All services', 'text' => 'Everything we offer', 'icon' => 'heroicon-o-squares-2x2', 'href' => route('services')],
+            ]],
+        ['label' => 'Car Rental', 'href' => route('vehicles.index'), 'active' => request()->routeIs('vehicles.*') || request()->routeIs('rates', 'how-to-rent', 'chauffeur', 'corporate', 'booking.lookup'),
+            'children' => [
+                ['label' => 'All rental cars', 'text' => 'Browse the fleet and book', 'icon' => 'heroicon-o-squares-2x2', 'href' => route('vehicles.index')],
+                ['label' => 'Rates & pricing', 'text' => 'Daily, weekly and monthly prices', 'icon' => 'heroicon-o-tag', 'href' => route('rates')],
+                ['label' => 'How to rent', 'text' => 'Steps, documents and rules', 'icon' => 'heroicon-o-clipboard-document-check', 'href' => route('how-to-rent')],
+                ['label' => 'Chauffeur & airport', 'text' => 'Cars with driver, Bole transfers', 'icon' => 'heroicon-o-paper-airplane', 'href' => route('chauffeur')],
+                ['label' => 'Corporate rental', 'text' => 'Long-term and fleet contracts', 'icon' => 'heroicon-o-building-office-2', 'href' => route('corporate')],
+                ['label' => 'Cars for sale', 'text' => 'Commercial and passenger vehicles', 'icon' => 'heroicon-o-banknotes', 'href' => route('vehicles.index', ['listing' => 'sale'])],
+                ['label' => 'Check my booking', 'text' => 'See your booking status', 'icon' => 'heroicon-o-magnifying-glass-circle', 'href' => route('booking.lookup')],
+            ]],
         ['label' => 'Contact Us', 'href' => route('contact'), 'active' => request()->routeIs('contact')],
     ];
     $phone = setting('phone');
@@ -52,12 +64,13 @@
                                  class="absolute top-full left-1/2 z-50 w-[560px] -translate-x-1/2 pt-3">
                                 <div class="grid grid-cols-2 gap-1 rounded-3xl bg-white p-3 shadow-[0_30px_60px_-20px_rgb(15_27_56/0.35)] ring-1 ring-navy-100">
                                     @foreach ($item['children'] as $child)
-                                        <a href="{{ $child['href'] }}" wire:navigate class="group flex items-center gap-3 rounded-2xl p-3 transition hover:bg-navy-50">
+                                        <a href="{{ $child['href'] }}" wire:navigate class="group flex items-start gap-3 rounded-2xl p-3 transition hover:bg-navy-50">
                                             <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
                                                 <x-dynamic-component :component="$child['icon']" class="size-5" />
                                             </span>
                                             <span>
                                                 <span class="block text-sm font-bold text-navy-900">{{ $child['label'] }}</span>
+                                                <span class="block text-xs text-ink-500">{{ $child['text'] }}</span>
                                                                                             </span>
                                         </a>
                                     @endforeach
