@@ -1,6 +1,6 @@
 # Photo sources
 
-The sector and section photos were taken in Ethiopia and are freely licensed. Their authors and
+The hero, sector and section photos were taken in Ethiopia and are freely licensed. Their authors and
 licences are listed in config/photo-credits.php and shown on the website at /photo-credits, which
 the licences require. All were cropped and resized.
 

@@ -276,8 +276,8 @@ class AppearanceTest extends TestCase
 
         // The opening slide loads first and in the size the screen needs; the others wait for the page.
         $this->get('/')->assertOk()
-            ->assertSee('src="'.asset('images/journey/addis-skyline.jpg').'"', escape: false)
-            ->assertSee('data-src="'.asset('images/services/industry-plant.jpg').'"', escape: false)
+            ->assertSee('src="'.asset('images/slides/addis-sunset-crane.jpg').'"', escape: false)
+            ->assertSee('data-src="'.asset('images/slides/cement-plant-night.jpg').'"', escape: false)
             ->assertSee('fetchpriority="low"', escape: false);
 
         foreach (ThemeOptions::HERO_PHOTOS as $name => $photo) {
