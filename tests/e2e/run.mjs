@@ -264,6 +264,20 @@ try {
       expect(html.length < 200000, `HTML is ${html.length} characters`);
       return notes.join(', ') + `, HTML ${Math.round(html.length / 1024)} KB`;
     });
+    await step('Every photo has a blurred preview until it arrives', async () => {
+      const notes = [];
+      await send('Network.setBlockedURLs', { urls: ['*.jpg*', '*.webp*'] });
+      try {
+        for (const p of ['/', '/about', '/services', '/vehicles', `/vehicles/${carA.slug}`, '/chauffeur-airport-transfer', '/rates']) {
+          await goto(p);
+          const r = await js(`(() => { const big = [...document.images].filter((i) => /\\.(jpg|webp)/.test(i.getAttribute('src') || '') && !i.closest('[role=listbox]')); const has = (e) => /data:image\\/webp/.test(getComputedStyle(e).backgroundImage); return { all: big.length, without: big.filter((i) => !has(i) && !has(i.parentElement)).map((i) => i.getAttribute('src').split('/').pop()) }; })()`);
+          expect(!r.without.length, `${p}: no preview for ${r.without.join(', ')}`);
+          notes.push(r.all);
+          if (p === '/') { const s = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1366, height: 1700, scale: 0.7 } }); fs.writeFileSync(path.join(WORK, 'previews.jpg'), Buffer.from(s.data, 'base64')); }
+        }
+      } finally { await send('Network.setBlockedURLs', { urls: [] }); pageErrors = pageErrors.filter((e) => !/ERR_BLOCKED/.test(e)); }
+      return `${notes.reduce((a, b) => a + b, 0)} photos on ${notes.length} pages`;
+    });
     await step('A page starts loading when the pointer rests on its link', async () => {
       await goto('/');
       const box = await js(`(() => { const b = __e2e.byText('header nav a', 'Contact').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);

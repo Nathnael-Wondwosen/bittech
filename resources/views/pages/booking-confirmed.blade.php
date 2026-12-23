@@ -33,7 +33,7 @@
                 <div class="grid grid-cols-1 gap-6 p-6 sm:grid-cols-[180px_1fr] sm:p-8">
                     <div class="overflow-hidden rounded-2xl bg-gradient-to-br from-white to-navy-50">
                         @if ($media)
-                            <img src="{{ $media->getUrl('thumb') }}" width="480" height="320" alt="{{ $v->full_name }}" class="aspect-[3/2] w-full object-cover">
+                            <img style="{{ photo_preview($media->file_name) }}" src="{{ $media->getUrl('thumb') }}" width="480" height="320" alt="{{ $v->full_name }}" class="aspect-[3/2] w-full object-cover">
                         @else
                             <div class="flex aspect-[3/2] items-center justify-center p-4"><x-vehicle-illustration :category="$v?->category" /></div>
                         @endif

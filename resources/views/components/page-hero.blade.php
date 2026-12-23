@@ -13,7 +13,7 @@
     @if ($image)
         <img src="{{ $image }}" @if ($srcset) srcset="{{ $srcset }}" sizes="(max-width: 640px) 65vw, 100vw" @endif alt="" fetchpriority="high" decoding="async"
              class="absolute inset-0 size-full animate-[hero-zoom_14s_ease-out_both] object-cover motion-reduce:animate-none"
-             style="object-position: {{ $position }}">
+             style="object-position: {{ $position }}; {{ photo_preview($image, $position) }}">
         <div class="hero-photo-shade absolute inset-0"></div>
     @else
         <div class="pointer-events-none absolute inset-0 bg-grid-light opacity-[0.12] mask-fade-b"></div>

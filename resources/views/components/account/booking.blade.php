@@ -14,7 +14,7 @@
 <article class="card grid gap-5 p-5 sm:grid-cols-[180px_1fr] sm:p-6">
     <div class="overflow-hidden rounded-2xl bg-navy-50">
         @if ($media)
-            <img src="{{ $media->getUrl('thumb') }}" alt="{{ $v->full_name }}" width="480" height="320" loading="lazy" class="aspect-[3/2] w-full object-cover">
+            <img style="{{ photo_preview($media->file_name) }}" src="{{ $media->getUrl('thumb') }}" alt="{{ $v->full_name }}" width="480" height="320" loading="lazy" class="aspect-[3/2] w-full object-cover">
         @else
             <div class="flex aspect-[3/2] items-center justify-center p-4"><x-vehicle-illustration :category="$v?->category" /></div>
         @endif

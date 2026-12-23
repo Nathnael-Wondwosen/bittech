@@ -26,7 +26,7 @@
                     <div @class(['relative', 'lg:order-2' => $i % 2 === 1]) data-reveal>
                         <div class="relative overflow-hidden rounded-[2rem] shadow-lift">
                             @if ($cover)
-                                <img src="{{ $cover->getUrl('large') }}" srcset="{{ $cover->getUrl('card') }} 800w, {{ $cover->getUrl('large') }} 1600w"
+                                <img style="{{ photo_preview($cover->file_name) }}" src="{{ $cover->getUrl('large') }}" srcset="{{ $cover->getUrl('card') }} 800w, {{ $cover->getUrl('large') }} 1600w"
                                      sizes="(min-width: 1024px) 600px, 65vw" width="1600" height="900" loading="lazy"
                                      alt="{{ $service->title }}" class="aspect-[16/10] w-full object-cover">
                             @else
