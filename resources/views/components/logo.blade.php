@@ -1,7 +1,7 @@
 {{--
     Bit Tech Business logo: vector redraw of the supplied artwork (resources/brand/README.md).
     The letter shapes are in public/images/brand/logo-parts.svg, which the browser downloads once: written into
-    every page twice (header and footer) they were half of the page's size. <use> keeps the colours changeable,
+    every page twice (header and footer) they made each page much bigger. <use> keeps the colours changeable,
     so "Bit Tech" still follows its background:
       - brand blue on light backgrounds;
       - white inside a dark area: the website header while it floats over the hero photo (.is-over),
