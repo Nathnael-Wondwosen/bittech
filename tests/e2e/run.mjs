@@ -660,6 +660,31 @@ try {
       expect(w.stats > 0 && w.charts > 0, `stats ${w.stats}, charts ${w.charts}`);
       return `${w.stats} stat cards, ${w.charts} charts, ${w.widgets} widgets`;
     });
+    await step('Admin sidebar on a desktop: open, shrinks and opens again', async () => {
+      await goto('/admin', { width: 1366, height: 768 });
+      const width = () => js(`Math.round(document.querySelector('.fi-sidebar').getBoundingClientRect().width)`);
+      const labels = () => js(`[...document.querySelectorAll('.fi-sidebar-item-label')].filter((e) => __e2e.visible(e)).length`);
+      const press = (part) => js(`(() => { const b = [...document.querySelectorAll('[class*="${part}-sidebar-btn"]')].find((e) => __e2e.visible(e)); if (!b) return false; b.click(); return true; })()`);
+      const open = [await width(), await labels()];
+      expect(open[0] > 200 && open[1] > 3, `Not open: ${open[0]}px, ${open[1]} menu names`);
+      expect(await press('close-collapse') || await press('collapse'), 'No button to shrink it'); await sleep(900);
+      const small = [await width(), await labels()];
+      expect(small[0] < 120 && small[1] === 0, `Does not shrink: ${small[0]}px, ${small[1]} menu names`);
+      expect(await press('open-collapse') || await press('open'), 'No button to open it'); await sleep(900);
+      expect(await width() === open[0], `Does not open again: ${await width()}px`);
+      return `${open[0]}px → ${small[0]}px → ${open[0]}px, ${open[1]} menu names`;
+    });
+    await step('Every admin script and style loads and is part of the project', async () => {
+      const urls = await js(`[...new Set([...document.querySelectorAll('script[src], link[rel=stylesheet]')].map((e) => e.src || e.href))].filter((u) => u.startsWith(location.origin))`);
+      const tracked = new Set(execFileSync('git', ['ls-files', 'public'], { cwd: ROOT, encoding: 'utf8' }).split('\n'));
+      for (const url of urls) {
+        const { pathname } = new URL(url); const res = await fetch(url);
+        expect(res.status === 200 && !/html/.test(res.headers.get('content-type') || ''), `${pathname}: HTTP ${res.status}`);
+        // A host only gets what is in git, plus the npm build.
+        expect(pathname.startsWith('/build/') || tracked.has('public' + pathname), `${pathname} is not in git, so it would be missing on a host`);
+      }
+      return `${urls.length} files`;
+    });
     await step('Dashboard counts the new booking request', async () => {
       expect(await bodyHas(state.bookingA.reference) || await bodyHas('1 pending') || await bodyHas('pending'), 'No sign of the pending booking');
     });
