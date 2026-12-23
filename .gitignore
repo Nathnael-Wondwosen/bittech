@@ -14,12 +14,11 @@
 /auth.json
 /node_modules
 /public/build
-/public/css/filament
-/public/fonts/filament
 /public/hot
-/public/js/filament
 /public/storage
-/public/vendor/livewire
+# The admin and Livewire scripts ARE committed: some hosts (Wasmer) deploy without running the step that creates them.
+/public/vendor/livewire/*.map
+/public/vendor/livewire/livewire.esm.js
 /storage/*.key
 /storage/pail
 /vendor

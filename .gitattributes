@@ -9,3 +9,9 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Copied from vendor by composer: keep byte for byte.
+/public/js/filament/** -text linguist-generated
+/public/css/filament/** -text linguist-generated
+/public/fonts/filament/** -text linguist-generated
+/public/vendor/livewire/** -text linguist-generated
