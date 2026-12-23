@@ -245,6 +245,75 @@ try {
       expect(res.status === 200 && xml.includes(`/vehicles/${carA.slug}`), `HTTP ${res.status}; vehicle URL missing`);
       return `${(xml.match(/<loc>/g) || []).length} URLs`;
     });
+    await step('Header gets its background on scroll', async () => {
+      await goto('/');
+      const bg = () => js(`(() => { const h = document.querySelector('.site-header'); return { over: h.hasAttribute('data-over'), clear: h.classList.contains('is-over'), bg: getComputedStyle(h.querySelector('.site-header-bar')).backgroundColor }; })()`);
+      const top = await bg();
+      await js('window.scrollTo(0, 900)'); await sleep(700);
+      const down = await bg();
+      expect(top.clear === top.over && !down.clear && down.bg !== 'rgba(0, 0, 0, 0)', JSON.stringify({ top, down }));
+      return `${top.bg} → ${down.bg}`;
+    });
+    await step('Every business sector button shows its own panel', async () => {
+      await goto('/');
+      const count = await js(`document.querySelectorAll('#services [role=tab]').length`);
+      expect(count === seed.services || count > 1, `${count} buttons`);
+      for (let i = 0; i < count; i++) {
+        await js(`document.querySelectorAll('#services [role=tab]')[${i}].click()`); await sleep(250);
+        const r = await js(`(() => { const t = document.querySelectorAll('#services [role=tab]')[${i}]; return [...document.querySelectorAll('#services [role=tabpanel]')].filter((p) => __e2e.visible(p)).map((p) => p.id).join() === t.getAttribute('aria-controls'); })()`);
+        expect(r, `Button ${i + 1} shows the wrong panel`);
+      }
+      return `${count} sectors`;
+    });
+    await step('The interactive script is requested before the photos, once', async () => {
+      const html = await (await fetch(BASE + '/')).text();
+      const early = html.match(/<link rel="preload" as="script" href="([^"]+)"/)?.[1];
+      const used = html.match(/<script src="([^"]*livewire[^"]*)"/)?.[1];
+      expect(early && early === used, `preload ${early}, script ${used}`);
+      expect(html.indexOf(early) < html.indexOf('<img'), 'It comes after a photo');
+    });
+    // The next steps use the slideshow homepage with a see-through header, as on the live website.
+    probe(`App\\Models\\Setting::put('theme', ['heroStyle' => 'slideshow', 'heroHeader' => 'over', 'heroInterval' => 5]); return true;`);
+    await step('See-through header turns white on scroll', async () => {
+      await goto('/');
+      const bg = () => js(`getComputedStyle(document.querySelector('.site-header-bar')).backgroundColor`);
+      const top = await bg(); await js('window.scrollTo(0, 900)'); await sleep(700); const down = await bg();
+      expect(top === 'rgba(0, 0, 0, 0)' && down !== top, `${top} → ${down}`);
+      return `${top} → ${down}`;
+    });
+    await step('Slow connection: header and sector buttons survive a late script', async () => {
+      // Hold back the Livewire script, use the page, then let the script through.
+      const held = [];
+      const hold = (e) => { const m = JSON.parse(e.data); if (m.method === 'Fetch.requestPaused') held.push(m.params.requestId); };
+      ws.addEventListener('message', hold);
+      const release = async () => { for (const requestId of held.splice(0)) await send('Fetch.continueRequest', { requestId }).catch(() => {}); };
+      try {
+        await send('Fetch.enable', { patterns: [{ urlPattern: '*livewire*.js*' }] });
+        await send('Page.navigate', { url: BASE + '/?slow' });
+        await waitFor(`location.search === '?slow' && document.querySelectorAll('#services [role=tab]').length > 2 && !!document.querySelector('.site-header') && document.styleSheets.length > 1`, 'the page without its script', 20000);
+        expect(held.length && !(await js('!!window.Alpine')), 'The script was not held back');
+        await js('window.scrollTo(0, 900)'); await sleep(700);
+        const bg = await js(`getComputedStyle(document.querySelector('.site-header-bar')).backgroundColor`);
+        expect(bg !== 'rgba(0, 0, 0, 0)', 'The header stays see-through');
+        await js(`document.querySelectorAll('#services [role=tab]')[2].click()`);
+        await send('Fetch.disable'); await release();
+        await waitFor(`!!window.Alpine && __e2e.visible(document.querySelectorAll('#services [role=tabpanel]')[2])`, 'the sector picked before the script arrived');
+      } finally {
+        await send('Fetch.disable').catch(() => {}); ws.removeEventListener('message', hold);
+      }
+    });
+    await step('Slideshow loads one photo ahead and moves on', async () => {
+      await goto('/');
+      const n = await js(`document.querySelectorAll('[data-slide-photo]').length`);
+      expect(n > 2, `${n} slides`);
+      const loaded = () => js(`[...document.querySelectorAll('[data-slide-photo]')].filter((i) => i.getAttribute('src')).length`);
+      const first = await loaded();
+      expect(first === 2, `${first} of ${n} photos requested at the start`);
+      await js(`document.querySelectorAll('[aria-label="Slides"] [role=tab]')[1].click()`); await sleep(400);
+      expect(await loaded() === 3, `${await loaded()} photos requested on slide 2`);
+      await waitFor(`document.querySelectorAll('[aria-label="Slides"] [role=tab]')[2].getAttribute('aria-selected') === 'true'`, 'slide 3 by itself', 20000);
+    });
+    probe(`App\\Models\\Setting::where('key', 'theme')->get()->each->delete(); return true;`);
     for (const width of [768, 911, 1024, 1366]) {
       await step(`Desktop menu at ${width}px wide`, async () => {
         await goto('/', { width, height: 800 });

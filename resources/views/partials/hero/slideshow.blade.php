@@ -19,16 +19,33 @@
              reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
              zoom: @js((bool) $theme['heroMotion']),
              touchX: null,
-             // Later photos load once the page has, so the first one gets all the bandwidth.
-             ready: false,
+             // Photos load one ahead of the slide in view, starting once the page itself has loaded.
+             wanted: [0],
+             want(i) {
+                 i = (i + this.count) % this.count
+                 if (! this.wanted.includes(i)) this.wanted.push(i)
+             },
              init() {
-                 if (document.readyState === 'complete') this.ready = true
-                 else window.addEventListener('load', () => this.ready = true, { once: true })
+                 if (document.readyState === 'complete') this.want(1)
+                 else window.addEventListener('load', () => this.want(1), { once: true })
+             },
+             // Autoplay: on a slow connection, stay on this slide until the next photo is there.
+             advance() {
+                 const from = this.active
+                 const move = () => this.active === from && this.go(from + 1)
+                 this.want(from + 1)
+                 this.$nextTick(() => {
+                     const photo = this.$root.querySelectorAll('[data-slide-photo]')[(from + 1) % this.count]
+                     if (! photo || photo.complete) return move()
+                     photo.addEventListener('load', move, { once: true })
+                     photo.addEventListener('error', move, { once: true })
+                 })
              },
              go(i) {
-                 this.ready = true
                  const next = (i + this.count) % this.count
                  if (next === this.active) return
+                 this.want(next)
+                 this.want(next + 1)
                  // The outgoing photo keeps its zoom while it fades out, so it never snaps back.
                  this.previous = this.active
                  this.active = next
@@ -52,12 +69,12 @@
         @foreach ($slides as $i => $slide)
             <div class="absolute inset-0 overflow-hidden transition-opacity duration-[1400ms] ease-out {{ $i === 0 ? 'opacity-100' : 'opacity-0' }}"
                  :class="{ 'opacity-100': active === {{ $i }}, 'opacity-0': active !== {{ $i }} }">
-                <img alt="" decoding="async" @if ($slide['sizes']) sizes="{{ $slide['sizes'] }}" @endif
+                <img alt="" data-slide-photo decoding="async" @if ($slide['sizes']) sizes="{{ $slide['sizes'] }}" @endif
                      @if ($i === 0)
                          src="{{ $slide['url'] }}" @if ($slide['srcset']) srcset="{{ $slide['srcset'] }}" @endif fetchpriority="high"
                      @else
-                         data-src="{{ $slide['url'] }}" :src="ready && $el.dataset.src" fetchpriority="low"
-                         @if ($slide['srcset']) data-srcset="{{ $slide['srcset'] }}" :srcset="ready && $el.dataset.srcset" @endif
+                         data-src="{{ $slide['url'] }}" :src="wanted.includes({{ $i }}) && $el.dataset.src" fetchpriority="low"
+                         @if ($slide['srcset']) data-srcset="{{ $slide['srcset'] }}" :srcset="wanted.includes({{ $i }}) && $el.dataset.srcset" @endif
                      @endif
                      @if ($slide['focus']) style="object-position: {{ $slide['focus'] }}" @endif
                      class="size-full object-cover {{ $i === 0 && $theme['heroMotion'] ? 'animate-ken-burns' : '' }}"
@@ -152,7 +169,7 @@
                                     <span class="hero-progress absolute inset-0 origin-left bg-gold-300"
                                           :class="{ 'is-running': autoplay, 'is-paused': paused }"
                                           style="--hero-progress-ms: {{ $ms }}ms"
-                                          @animationend="autoplay && go(active + 1)"></span>
+                                          @animationend="autoplay && advance()"></span>
                                 </template>
                             </span>
                             <span class="flex items-baseline gap-3">
