@@ -27,7 +27,7 @@
                         <div class="relative overflow-hidden rounded-[2rem] shadow-lift">
                             @if ($cover)
                                 <img src="{{ $cover->getUrl('large') }}" srcset="{{ $cover->getUrl('card') }} 800w, {{ $cover->getUrl('large') }} 1600w"
-                                     sizes="(min-width: 1024px) 600px, 100vw" width="1600" height="900" loading="lazy"
+                                     sizes="(min-width: 1024px) 600px, 65vw" width="1600" height="900" loading="lazy"
                                      alt="{{ $service->title }}" class="aspect-[16/10] w-full object-cover">
                             @else
                                 <div @class([
@@ -66,10 +66,10 @@
                         @endif
                         <div class="mt-9 flex flex-wrap gap-3">
                             @if ($isRental)
-                                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary">Browse vehicles <x-heroicon-m-arrow-right class="size-4" /></a>
+                                <a href="{{ route('vehicles.index') }}" wire:navigate.hover class="btn btn-primary">Browse vehicles <x-heroicon-m-arrow-right class="size-4" /></a>
                             @endif
-                            <a href="{{ route('services.show', $service) }}" wire:navigate class="btn btn-navy">Learn more</a>
-                            <a href="{{ route('contact', ['service' => $service->slug]) }}" wire:navigate class="btn btn-light">
+                            <a href="{{ route('services.show', $service) }}" wire:navigate.hover class="btn btn-navy">Learn more</a>
+                            <a href="{{ route('contact', ['service' => $service->slug]) }}" wire:navigate.hover class="btn btn-light">
                                 Ask about this service
                             </a>
                         </div>

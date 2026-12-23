@@ -52,7 +52,8 @@
     <section id="about" class="section scroll-mt-20">
         <div class="container-x grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div class="relative" data-reveal>
-                <img src="{{ setting_image('about_image') ?: asset('images/sections/industrial-plant-site.jpg') }}" alt="Industrial plant" width="1024" height="683" loading="lazy" decoding="async"
+                @php($aboutImage = setting_image('about_image'))
+                <img src="{{ $aboutImage ?: asset('images/sections/industrial-plant-site.jpg') }}" @unless ($aboutImage) srcset="{{ photo_srcset('images/sections/industrial-plant-site.jpg') }}" sizes="(min-width: 1024px) 600px, (max-width: 640px) 65vw, 100vw" @endunless alt="Industrial plant" width="1024" height="683" loading="lazy" decoding="async"
                      class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-lift">
                 <div class="absolute -bottom-5 left-5 rounded-2xl bg-white px-5 py-3.5 shadow-lift ring-1 ring-navy-100">
                     <p class="text-[11px] font-semibold tracking-wide text-ink-500 uppercase">{{ \App\Support\CompanyProfile::ENTITY }}</p>
@@ -77,7 +78,7 @@
                     @endforeach
                 </ul>
 
-                <a href="{{ route('about') }}" wire:navigate class="btn btn-navy mt-8">About the company <x-heroicon-m-arrow-right class="size-4" /></a>
+                <a href="{{ route('about') }}" wire:navigate.hover class="btn btn-navy mt-8">About the company <x-heroicon-m-arrow-right class="size-4" /></a>
             </div>
         </div>
     </section>
@@ -114,7 +115,7 @@
                              class="mt-5 grid overflow-hidden rounded-[2rem] bg-white shadow-card ring-1 ring-navy-100 lg:grid-cols-2">
                         <div class="relative min-h-56 bg-navy-100 sm:min-h-72 lg:min-h-[26rem]">
                             @if ($cover)
-                                <img src="{{ $cover->getUrl('large') }}" alt="{{ $service->title }}" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover">
+                                <img src="{{ $cover->getUrl('large') }}" srcset="{{ $cover->getUrl('card') }} 800w, {{ $cover->getUrl('large') }} 1600w" sizes="(min-width: 1024px) 640px, 65vw" alt="{{ $service->title }}" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover">
                             @endif
                         </div>
                         <div class="p-6 sm:p-10">
@@ -126,8 +127,8 @@
                                 @endforeach
                             </ul>
                             <div class="mt-8 flex flex-wrap gap-3">
-                                <a href="{{ route('services.show', $service) }}" wire:navigate class="btn btn-navy">Explore this sector <x-heroicon-m-arrow-right class="size-4" /></a>
-                                <a href="{{ route('contact', ['service' => $service->slug]) }}" wire:navigate class="btn btn-outline">Send an enquiry</a>
+                                <a href="{{ route('services.show', $service) }}" wire:navigate.hover class="btn btn-navy">Explore this sector <x-heroicon-m-arrow-right class="size-4" /></a>
+                                <a href="{{ route('contact', ['service' => $service->slug]) }}" wire:navigate.hover class="btn btn-outline">Send an enquiry</a>
                             </div>
                         </div>
                     </article>
@@ -145,7 +146,7 @@
                     <h2 class="h-section mt-4">Need a vehicle?</h2>
                     <p class="mt-3 max-w-xl text-ink-500">Rent by the day or for a whole project, from {{ etb($lowestRate) }} a day.</p>
                 </div>
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-outline shrink-0">View all {{ $fleetCount }} vehicles <x-heroicon-m-arrow-right class="size-4" /></a>
+                <a href="{{ route('vehicles.index') }}" wire:navigate.hover class="btn btn-outline shrink-0">View all {{ $fleetCount }} vehicles <x-heroicon-m-arrow-right class="size-4" /></a>
             </div>
 
             @unless ($heroHasSearch)
@@ -166,7 +167,7 @@
     <section class="bg-navy-band py-14 text-white sm:py-20">
         <div class="container-x grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($plans as $i => $plan)
-                <a href="{{ $plan['href'] }}" wire:navigate class="group rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 transition hover:bg-white/[0.12]" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
+                <a href="{{ $plan['href'] }}" wire:navigate.hover class="group rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 transition hover:bg-white/[0.12]" data-reveal style="--reveal-delay: {{ $i * 90 }}ms">
                     <span class="flex size-11 items-center justify-center rounded-xl bg-brand-600 text-on-brand shadow-glow"><x-dynamic-component :component="$plan['icon']" class="size-5" /></span>
                     <h3 class="mt-5 font-extrabold">{{ $plan['title'] }}</h3>
                     <p class="mt-2 text-sm leading-relaxed text-navy-200">{{ $plan['text'] }}</p>
@@ -241,14 +242,14 @@
     <section class="section">
         <div class="container-x">
             <div class="relative overflow-hidden rounded-[2rem] bg-navy-950 text-white shadow-lift" data-reveal>
-                <img src="{{ asset('images/journey/addis-skyline.jpg') }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover opacity-50">
+                <x-photo path="images/journey/addis-skyline.jpg" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover opacity-50" />
                 <div class="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/85 to-navy-950/40"></div>
                 <div class="relative grid grid-cols-1 gap-8 px-7 py-12 sm:px-12 sm:py-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
                     <div>
                         <h2 class="text-3xl font-extrabold text-balance sm:text-4xl">Tell us about your project</h2>
                         <p class="mt-4 max-w-lg text-white/75">Industrial equipment, an investment, a shipment or a fleet: send us the details and we'll get back to you.</p>
                         <div class="mt-8 flex flex-wrap gap-3">
-                            <a href="{{ route('contact') }}" wire:navigate class="btn btn-primary btn-lg">Contact us</a>
+                            <a href="{{ route('contact') }}" wire:navigate.hover class="btn btn-primary btn-lg">Contact us</a>
                             @if ($wa)
                                 <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">WhatsApp us</a>
                             @endif

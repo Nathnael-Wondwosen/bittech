@@ -502,7 +502,13 @@ final class Theme
         ], $t['heroSlides']);
 
         if ($slides === []) {
-            $photo = fn (string $path, string $focus = 'center') => ['url' => asset("images/{$path}.jpg"), 'focus' => $focus];
+            $photo = fn (string $path, string $focus = 'center') => [
+                'url' => asset("images/{$path}.jpg"),
+                // Full-screen photos: never under 1200px, or a tall phone screen would show them blurred.
+                'srcset' => photo_srcset("images/{$path}.jpg", 1200),
+                'sizes' => '(max-width: 640px) 400px, 100vw',
+                'focus' => $focus,
+            ];
             $slides = [
                 // The opening slide gives way to the admin's own hero photo when there is one.
                 ['eyebrow' => 'One company, four sectors', 'note' => 'Addis Ababa, Ethiopia', 'title' => (string) setting('hero_title'), 'accent' => (string) setting('hero_script', ''), 'text' => (string) setting('hero_subtitle', ''), ...($hero['own'] ? [] : $photo('slides/addis-sunset-crane', '65% center'))],

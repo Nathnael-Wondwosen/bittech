@@ -245,6 +245,35 @@ try {
       expect(res.status === 200 && xml.includes(`/vehicles/${carA.slug}`), `HTTP ${res.status}; vehicle URL missing`);
       return `${(xml.match(/<loc>/g) || []).length} URLs`;
     });
+    await step('Pages stay light: small HTML, shared logo, phone-sized photos', async () => {
+      const notes = [];
+      for (const [name, view, limit] of [['phone', { width: 390, height: 844, mobile: true }, 900], ['desktop', { width: 1366, height: 900 }, 1600]]) {
+        await goto('/', view);
+        await js(`(async () => { for (let y = 0; y < document.body.scrollHeight; y += 600) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } })()`); await sleep(600);
+        const r = await js(`({
+          big: [...document.images].filter((i) => __e2e.visible(i) && i.complete && /images\\/|storage\\//.test(i.currentSrc) && Number((i.currentSrc.match(/-(\\d+)\\.webp/) || [])[1] || 0) > ${limit}).map((i) => i.currentSrc),
+          jpg: [...document.images].filter((i) => __e2e.visible(i) && /images\\/(journey|sections|services|slides)\\/.*jpg$/.test(i.currentSrc)).map((i) => i.currentSrc),
+          kb: Math.round([...new Set([...document.images].filter((i) => i.currentSrc).map((i) => i.currentSrc))].reduce((t, u) => t + (performance.getEntriesByName(u)[0]?.encodedBodySize || 0), 0) / 1024),
+          logo: ['header', 'footer'].map((q) => Math.round(document.querySelector(q + ' svg use').getBoundingClientRect().width)),
+          html: document.documentElement.outerHTML.length })`);
+        expect(!r.big.length && !r.jpg.length, `${name}: too large ` + [...r.big, ...r.jpg].join(', '));
+        expect(r.logo.every((w) => w > 60), 'The logo does not show: ' + r.logo);
+        notes.push(`${name} photos ${r.kb} KB`);
+      }
+      const html = await (await fetch(BASE + '/')).text();
+      expect(html.length < 200000, `HTML is ${html.length} characters`);
+      return notes.join(', ') + `, HTML ${Math.round(html.length / 1024)} KB`;
+    });
+    await step('A page starts loading when the pointer rests on its link', async () => {
+      await goto('/');
+      const box = await js(`(() => { const b = __e2e.byText('header nav a', 'Contact').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: box.x, y: box.y });
+      await waitFor(`performance.getEntriesByType('resource').some((r) => new URL(r.name).pathname === '/contact')`, 'the early request');
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
+      await waitFor(`location.pathname === '/contact' && !!document.querySelector('#c-name')`, 'the contact page');
+      expect(await js(`document.querySelector('header svg use').getBoundingClientRect().width > 60`), 'The logo is gone after moving to another page');
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 700 });
+    });
     await step('Header gets its background on scroll', async () => {
       await goto('/');
       const bg = () => js(`(() => { const h = document.querySelector('.site-header'); return { over: h.hasAttribute('data-over'), clear: h.classList.contains('is-over'), bg: getComputedStyle(h.querySelector('.site-header-bar')).backgroundColor }; })()`);

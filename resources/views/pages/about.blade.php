@@ -20,7 +20,7 @@
         title="Building industry, trade and mobility in Ethiopia"
         :subtitle="$company.' is a multi-sector company serving government, NGOs, investors and businesses from Addis Ababa.'"
         :crumbs="['About Us' => null]"
-        :image="asset('images/journey/addis-skyline.jpg')"
+        photo="images/journey/addis-skyline.jpg"
         position="center 65%"
     />
 
@@ -32,11 +32,11 @@
                 <div class="absolute -top-6 -left-6 size-40 rounded-[2rem] bg-brand-50" aria-hidden="true"></div>
                 <div class="absolute -right-4 bottom-0 size-56 rounded-full bg-navy-50" aria-hidden="true"></div>
 
-                <img src="{{ asset('images/sections/industrial-plant-site.jpg') }}" alt="Industrial plant" loading="lazy" decoding="async"
-                     class="relative aspect-[4/3] w-[88%] rounded-[2rem] object-cover shadow-lift">
+                <x-photo path="images/sections/industrial-plant-site.jpg" sizes="(max-width: 640px) 65vw, 510px" alt="Industrial plant" loading="lazy" decoding="async"
+                     class="relative aspect-[4/3] w-[88%] rounded-[2rem] object-cover shadow-lift" />
 
-                <img src="{{ asset('images/sections/addis-business-district.jpg') }}" alt="Addis Ababa business district" loading="lazy" decoding="async"
-                     class="absolute right-0 bottom-0 aspect-[4/3] w-[52%] rounded-[1.5rem] object-cover shadow-lift ring-8 ring-white">
+                <x-photo path="images/sections/addis-business-district.jpg" sizes="(max-width: 640px) 40vw, 300px" alt="Addis Ababa business district" loading="lazy" decoding="async"
+                     class="absolute right-0 bottom-0 aspect-[4/3] w-[52%] rounded-[1.5rem] object-cover shadow-lift ring-8 ring-white" />
 
                 @if ($reg = setting('registration_no'))
                     <div class="absolute top-8 -right-2 hidden items-center gap-3 rounded-2xl bg-white/95 px-4 py-3 shadow-lift ring-1 ring-navy-100 backdrop-blur sm:flex lg:-right-6">
@@ -70,8 +70,8 @@
                 </dl>
 
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('services') }}" wire:navigate class="btn btn-primary">Our services <x-heroicon-m-arrow-right class="size-4" /></a>
-                    <a href="{{ route('contact') }}" wire:navigate class="btn btn-outline">Contact us</a>
+                    <a href="{{ route('services') }}" wire:navigate.hover class="btn btn-primary">Our services <x-heroicon-m-arrow-right class="size-4" /></a>
+                    <a href="{{ route('contact') }}" wire:navigate.hover class="btn btn-outline">Contact us</a>
                 </div>
             </div>
         </div>
@@ -177,13 +177,13 @@
                         <p class="eyebrow">Our business</p>
                         <h2 class="h-section mt-4">Four sectors, one standard of service</h2>
                     </div>
-                    <a href="{{ route('services') }}" wire:navigate class="btn btn-outline shrink-0">All services <x-heroicon-m-arrow-right class="size-4" /></a>
+                    <a href="{{ route('services') }}" wire:navigate.hover class="btn btn-outline shrink-0">All services <x-heroicon-m-arrow-right class="size-4" /></a>
                 </div>
 
                 <div class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
                     @foreach ($services as $i => $service)
                         @php($cover = $service->getFirstMedia(\App\Models\Service::MEDIA_COVER))
-                        <a href="{{ route('services.show', $service) }}" wire:navigate data-reveal style="--reveal-delay: {{ ($i % 2) * 100 }}ms"
+                        <a href="{{ route('services.show', $service) }}" wire:navigate.hover data-reveal style="--reveal-delay: {{ ($i % 2) * 100 }}ms"
                            class="group flex flex-col items-stretch overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-navy-100 transition duration-500 hover:-translate-y-1 hover:shadow-lift min-[460px]:flex-row">
                             <div class="relative aspect-[16/9] shrink-0 overflow-hidden bg-navy-50 min-[460px]:aspect-auto min-[460px]:w-2/5">
                                 @if ($cover)
@@ -212,8 +212,8 @@
     <section class="pb-20 sm:pb-28">
         <div class="container-x">
             <div class="relative overflow-hidden rounded-[2rem] bg-navy-950 text-white shadow-lift" data-reveal>
-                <img src="{{ asset('images/journey/entoto-highlands.jpg') }}" alt="" loading="lazy" decoding="async"
-                     class="absolute inset-0 size-full object-cover opacity-60">
+                <x-photo path="images/journey/entoto-highlands.jpg" alt="" loading="lazy" decoding="async"
+                     class="absolute inset-0 size-full object-cover opacity-60" />
                 <div class="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/85 to-navy-950/30"></div>
 
                 <div class="relative grid grid-cols-1 gap-10 px-7 py-12 sm:px-12 sm:py-16 lg:grid-cols-[1.3fr_1fr] lg:items-center">
@@ -222,7 +222,7 @@
                         <h2 class="mt-2 text-3xl font-extrabold text-balance sm:text-4xl">Visit us, call us, or write to us</h2>
                         <p class="mt-4 max-w-lg text-white/75">Tell us about your project, shipment, investment or trip and we'll point you to the right team.</p>
                         <div class="mt-8 flex flex-wrap gap-3">
-                            <a href="{{ route('contact') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">Contact us</a>
+                            <a href="{{ route('contact') }}" wire:navigate.hover class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">Contact us</a>
                             @if ($wa)
                                 <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">WhatsApp us</a>
                             @endif

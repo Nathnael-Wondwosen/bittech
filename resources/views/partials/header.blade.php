@@ -43,7 +43,7 @@
             {{-- On phones the logo takes the room the buttons leave (up to its full size), so the bar never
                  gets wider than the screen, even on 280px folding phones. --}}
             <div class="min-w-0 flex-1 md:flex-none">
-                <a href="{{ route('home') }}" wire:navigate class="block max-w-[12.75rem] sm:max-w-[14.75rem] md:max-w-none"
+                <a href="{{ route('home') }}" wire:navigate.hover class="block max-w-[12.75rem] sm:max-w-[14.75rem] md:max-w-none"
                    aria-label="{{ \App\Support\Brand::NAME }}, home">
                     <x-logo class="h-auto w-full md:h-[1.85rem] md:w-auto min-[1100px]:h-[2.625rem] xl:h-[2.95rem]" />
                 </a>
@@ -70,7 +70,7 @@
                                  class="absolute top-full left-1/2 z-50 w-[560px] -translate-x-1/2 pt-3">
                                 <div class="grid grid-cols-2 gap-1 rounded-3xl bg-white p-3 shadow-[0_30px_60px_-20px_rgb(15_27_56/0.35)] ring-1 ring-navy-100">
                                     @foreach ($item['children'] as $child)
-                                        <a href="{{ $child['href'] }}" wire:navigate class="group flex items-start gap-3 rounded-2xl p-3 transition hover:bg-navy-50">
+                                        <a href="{{ $child['href'] }}" wire:navigate.hover class="group flex items-start gap-3 rounded-2xl p-3 transition hover:bg-navy-50">
                                             <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white">
                                                 <x-dynamic-component :component="$child['icon']" class="size-5" />
                                             </span>
@@ -86,7 +86,7 @@
                     @else
                         {{-- Between 768 and 1024px there is no room for "Home"; the logo goes there. --}}
                         <li @class(['max-lg:hidden' => $item['label'] === 'Home'])>
-                            <a href="{{ $item['href'] }}" wire:navigate
+                            <a href="{{ $item['href'] }}" wire:navigate.hover
                                @class([
                                    'inline-flex items-center rounded-full px-2 py-2 text-[13px] font-semibold whitespace-nowrap transition lg:px-3.5 lg:text-[13.5px] xl:px-4',
                                    'nav-active text-brand-600' => $item['active'],
@@ -104,7 +104,7 @@
                 <a href="{{ $account['href'] }}" class="nav-ink inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-semibold whitespace-nowrap text-navy-900 hover:text-brand-600">
                     <x-heroicon-o-user-circle class="size-5" /> <span class="sr-only xl:not-sr-only">{{ $account['label'] }}</span>
                 </a>
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-sm">
+                <a href="{{ route('vehicles.index') }}" wire:navigate.hover class="btn btn-primary btn-sm">
                     <x-heroicon-o-key class="size-4" /> Book now
                 </a>
             </div>
@@ -136,21 +136,21 @@
             <div class="container-x flex min-h-full flex-col pt-4 pb-28">
                 {{-- Quick app action tiles --}}
                 <div class="grid grid-cols-3 gap-2.5 pb-5">
-                    <a href="{{ route('vehicles.index') }}" wire:navigate @click="open = false"
+                    <a href="{{ route('vehicles.index') }}" wire:navigate.hover @click="open = false"
                        class="flex flex-col items-center justify-center rounded-2xl bg-brand-50/70 px-2 py-3.5 text-center ring-1 ring-brand-100 transition active:scale-95">
                         <span class="flex size-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
                             <x-heroicon-o-key class="size-4.5" />
                         </span>
                         <span class="mt-2 text-xs font-bold text-navy-900">Rent a Car</span>
                     </a>
-                    <a href="{{ route('services') }}" wire:navigate @click="open = false"
+                    <a href="{{ route('services') }}" wire:navigate.hover @click="open = false"
                        class="flex flex-col items-center justify-center rounded-2xl bg-navy-50/80 px-2 py-3.5 text-center ring-1 ring-navy-100 transition active:scale-95">
                         <span class="flex size-9 items-center justify-center rounded-xl bg-navy-800 text-white shadow-sm">
                             <x-heroicon-o-squares-2x2 class="size-4.5" />
                         </span>
                         <span class="mt-2 text-xs font-bold text-navy-900">Services</span>
                     </a>
-                    <a href="{{ route('contact') }}" wire:navigate @click="open = false"
+                    <a href="{{ route('contact') }}" wire:navigate.hover @click="open = false"
                        class="flex flex-col items-center justify-center rounded-2xl bg-navy-50/80 px-2 py-3.5 text-center ring-1 ring-navy-100 transition active:scale-95">
                         <span class="flex size-9 items-center justify-center rounded-xl bg-white text-brand-600 ring-1 ring-navy-100 shadow-sm">
                             <x-heroicon-o-lifebuoy class="size-4.5" />
@@ -172,7 +172,7 @@
                                 <ul x-show="sub" x-collapse class="mb-3 grid gap-1 rounded-2xl bg-navy-50/70 p-2">
                                     @foreach ($item['children'] as $child)
                                         <li>
-                                            <a href="{{ $child['href'] }}" wire:navigate @click="open = false" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-navy-900 transition hover:bg-white active:scale-[0.99]">
+                                            <a href="{{ $child['href'] }}" wire:navigate.hover @click="open = false" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-navy-900 transition hover:bg-white active:scale-[0.99]">
                                                 <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 shadow-xs ring-1 ring-navy-100">
                                                     <x-dynamic-component :component="$child['icon']" class="size-4" />
                                                 </span>
@@ -184,7 +184,7 @@
                             </li>
                         @else
                             <li class="px-4">
-                                <a href="{{ $item['href'] }}" wire:navigate @click="open = false"
+                                <a href="{{ $item['href'] }}" wire:navigate.hover @click="open = false"
                                    @class(['flex items-center justify-between py-3.5 text-[15px] font-bold', 'text-brand-600' => $item['active'], 'text-navy-900' => ! $item['active']])>
                                     {{ $item['label'] }}
                                     <x-heroicon-m-chevron-right class="size-4 text-ink-300" />
@@ -196,7 +196,7 @@
 
                 <div class="mt-6 grid gap-2.5">
                     <a href="{{ $account['href'] }}" class="btn btn-navy btn-lg w-full"><x-heroicon-o-user-circle class="size-5" /> {{ $account['label'] }}</a>
-                    <a href="{{ route('vehicles.index') }}" wire:navigate @click="open = false" class="btn btn-primary btn-lg w-full"><x-heroicon-o-key class="size-5" /> Book now</a>
+                    <a href="{{ route('vehicles.index') }}" wire:navigate.hover @click="open = false" class="btn btn-primary btn-lg w-full"><x-heroicon-o-key class="size-5" /> Book now</a>
                     @if ($phone)
                         <a href="{{ tel_href($phone) }}" class="btn btn-outline btn-lg w-full">
                             <x-heroicon-o-phone class="size-5" /> Call {{ $phone }}

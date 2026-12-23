@@ -53,6 +53,25 @@ if (! function_exists('setting_image')) {
     }
 }
 
+if (! function_exists('photo_srcset')) {
+    /**
+     * The smaller copies of a photo that comes with the code, for <img srcset>:
+     * images/journey/addis-skyline.jpg → images/sized/addis-skyline-{480,800,1200…}.webp. Null when there are none.
+     */
+    function photo_srcset(string $path, int $minWidth = 0): ?string
+    {
+        static $found = [];
+
+        $name = pathinfo($path, PATHINFO_FILENAME);
+        $found[$name] ??= array_values(array_filter([480, 800, 1200, 1280, 1600], fn (int $w) => is_file(public_path("images/sized/{$name}-{$w}.webp"))));
+
+        return implode(', ', array_map(
+            fn (int $w) => asset("images/sized/{$name}-{$w}.webp")." {$w}w",
+            array_filter($found[$name], fn (int $w) => $w >= $minWidth),
+        )) ?: null;
+    }
+}
+
 if (! function_exists('tel_href')) {
     function tel_href(?string $phone): string
     {

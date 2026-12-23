@@ -24,7 +24,7 @@
         title="Vehicles for your organisation, handled for you"
         subtitle="Monthly and long-term rentals for NGOs, embassies, companies and projects, with or without drivers and with one team taking care of it all."
         :crumbs="['Car Rental' => route('vehicles.index'), 'Corporate Rental' => null]"
-        :image="asset('images/services/investment-consultancy.jpg')"
+        photo="images/services/investment-consultancy.jpg"
         position="center 45%"
     >
         <div class="mt-8 flex animate-fade-up flex-wrap gap-3 [animation-delay:180ms]">

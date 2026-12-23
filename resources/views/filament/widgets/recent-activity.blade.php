@@ -14,7 +14,7 @@
         <x-slot name="heading">Team activity</x-slot>
         <x-slot name="description">Who changed what, newest first.</x-slot>
         <x-slot name="afterHeader">
-            <x-filament::link :href="$url" icon="heroicon-m-arrow-right" icon-position="after" size="sm" wire:navigate>
+            <x-filament::link :href="$url" icon="heroicon-m-arrow-right" icon-position="after" size="sm" wire:navigate.hover>
                 Full log
             </x-filament::link>
         </x-slot>

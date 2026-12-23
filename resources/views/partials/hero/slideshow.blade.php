@@ -130,10 +130,10 @@
             </div>
         @else
             <div @class(['mt-10 flex flex-wrap items-center gap-3 [animation-delay:300ms]', 'justify-center' => $heroCenter, $heroAnim])>
-                <a href="{{ route('services') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
+                <a href="{{ route('services') }}" wire:navigate.hover class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
                     Our services <x-heroicon-m-arrow-right class="size-5" />
                 </a>
-                <a href="{{ route('contact') }}" wire:navigate class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-md hover:bg-white/15">
+                <a href="{{ route('contact') }}" wire:navigate.hover class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-md hover:bg-white/15">
                     Contact us
                 </a>
                 @if ($phone)

@@ -36,7 +36,7 @@
     </div>
 
     {{-- Picture --}}
-    <a href="{{ $url }}" wire:navigate class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-b from-white to-navy-50" tabindex="-1" aria-hidden="true">
+    <a href="{{ $url }}" wire:navigate.hover class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-b from-white to-navy-50" tabindex="-1" aria-hidden="true">
         @if ($media)
             <img src="{{ $media->getUrl('card') }}"
                  srcset="{{ $media->getUrl('thumb') }} 480w, {{ $media->getUrl('card') }} 800w"
@@ -73,7 +73,7 @@
     {{-- Name, price, actions --}}
     <div class="flex flex-1 flex-col px-5 pt-4 pb-5 text-center">
         <h3 class="text-lg font-extrabold text-navy-900">
-            <a href="{{ $url }}" wire:navigate class="hover:text-brand-600">{{ $vehicle->name }}</a>
+            <a href="{{ $url }}" wire:navigate.hover class="hover:text-brand-600">{{ $vehicle->name }}</a>
         </h3>
         <p class="mt-0.5 text-xs text-ink-500">
             {{ $vehicle->year }}
@@ -93,7 +93,7 @@
         </p>
 
         <div class="mt-4 grid grid-cols-2 gap-2">
-            <a href="{{ $url }}" wire:navigate class="btn btn-primary btn-xs py-2.5">
+            <a href="{{ $url }}" wire:navigate.hover class="btn btn-primary btn-xs py-2.5">
                 {{ $forRent ? 'Book Now' : 'Details' }}
             </a>
             @if ($wa)

@@ -40,7 +40,7 @@
             </div>
         @else
             <div @class(['mt-10 flex flex-wrap justify-center gap-3 [animation-delay:260ms]', $heroAnim])>
-                <a href="{{ route('services') }}" wire:navigate class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
+                <a href="{{ route('services') }}" wire:navigate.hover class="btn btn-primary btn-lg shadow-lg shadow-brand-600/30">
                     Our services <x-heroicon-m-arrow-right class="size-5" />
                 </a>
                 @if ($phone)

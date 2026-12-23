@@ -53,8 +53,8 @@
         <div class="container-x pt-8 pb-6">
             <nav aria-label="Breadcrumb">
                 <ol class="flex flex-wrap items-center gap-1.5 text-sm text-ink-500">
-                    <li><a href="{{ route('home') }}" wire:navigate class="hover:text-ink-900">Home</a></li>
-                    <li class="flex items-center gap-1.5"><x-heroicon-m-chevron-right class="size-4 text-ink-300" /><a href="{{ route('vehicles.index') }}" wire:navigate class="hover:text-ink-900">Vehicles</a></li>
+                    <li><a href="{{ route('home') }}" wire:navigate.hover class="hover:text-ink-900">Home</a></li>
+                    <li class="flex items-center gap-1.5"><x-heroicon-m-chevron-right class="size-4 text-ink-300" /><a href="{{ route('vehicles.index') }}" wire:navigate.hover class="hover:text-ink-900">Vehicles</a></li>
                     <li class="flex items-center gap-1.5"><x-heroicon-m-chevron-right class="size-4 text-ink-300" /><span class="font-semibold text-ink-800" aria-current="page">{{ $vehicle->name }}</span></li>
                 </ol>
             </nav>
@@ -75,7 +75,7 @@
                                 @foreach ($gallery as $i => $media)
                                     <img src="{{ $media->getUrl('large') }}"
                                          srcset="{{ $media->getUrl('card') }} 800w, {{ $media->getUrl('large') }} 1600w"
-                                         sizes="(min-width: 1024px) 760px, 100vw" width="1600" height="1067"
+                                         sizes="(min-width: 1024px) 760px, 65vw" width="1600" height="1067"
                                          @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async"
                                          alt="{{ $vehicle->full_name }} — photo {{ $i + 1 }}"
                                          class="size-full shrink-0 snap-center object-cover">
@@ -201,7 +201,7 @@
                             </div>
                             <div class="p-6">
                                 <p class="text-sm text-ink-600">Interested in buying this vehicle? Send us an inquiry and we'll arrange a viewing.</p>
-                                <a href="{{ route('contact', ['vehicle' => $vehicle->slug]) }}" wire:navigate class="btn btn-dark btn-lg mt-5 w-full">Inquire about this vehicle</a>
+                                <a href="{{ route('contact', ['vehicle' => $vehicle->slug]) }}" wire:navigate.hover class="btn btn-dark btn-lg mt-5 w-full">Inquire about this vehicle</a>
                             </div>
                         </div>
                     @endif
@@ -228,7 +228,7 @@
             <section class="mt-14 border-t border-ink-100 pt-12 sm:mt-20 sm:pt-16">
                 <div class="flex items-end justify-between gap-4">
                     <h2 class="h-section text-2xl sm:text-3xl">Similar vehicles</h2>
-                    <a href="{{ route('vehicles.index', ['category' => $vehicle->category?->slug]) }}" wire:navigate class="shrink-0 text-sm font-bold text-brand-700 hover:text-brand-800">See all {{ $vehicle->category?->name }}</a>
+                    <a href="{{ route('vehicles.index', ['category' => $vehicle->category?->slug]) }}" wire:navigate.hover class="shrink-0 text-sm font-bold text-brand-700 hover:text-brand-800">See all {{ $vehicle->category?->name }}</a>
                 </div>
                 {{-- Phones: a swipe row (the next card peeks in), instead of a long stack of full cards. --}}
                 <div class="mt-6 relative flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3 no-scrollbar max-sm:-mx-4 max-sm:px-4 max-sm:scroll-px-4 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:pb-0 lg:grid-cols-3">

@@ -39,7 +39,7 @@
 
                 <div class="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-3 2xl:grid-cols-5">
                     @foreach ($tiles as $tile)
-                        <a href="{{ $tile['url'] }}" wire:navigate
+                        <a href="{{ $tile['url'] }}" wire:navigate.hover
                            class="group relative flex flex-col rounded-xl bg-white/[0.06] p-3.5 ring-1 ring-white/10 backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white/[0.11] hover:ring-white/20">
                             <div class="flex items-center justify-between">
                                 <span @class(['flex size-8 items-center justify-center rounded-lg ring-1', $chips[$tile['tone']]])>
@@ -64,7 +64,7 @@
             <div class="flex min-w-0 flex-col rounded-xl bg-white/[0.05] ring-1 ring-white/10">
                 <div class="flex items-center justify-between border-b border-white/10 px-4 py-3">
                     <h3 class="text-sm font-semibold">Today's schedule</h3>
-                    <a href="{{ $calendarUrl }}" wire:navigate class="inline-flex items-center gap-1 text-xs font-semibold text-white/70 transition hover:text-white">
+                    <a href="{{ $calendarUrl }}" wire:navigate.hover class="inline-flex items-center gap-1 text-xs font-semibold text-white/70 transition hover:text-white">
                         Fleet calendar <x-filament::icon icon="heroicon-m-arrow-right" class="size-3.5" />
                     </a>
                 </div>
@@ -88,7 +88,7 @@
                                 <span @class(['inline-flex w-[6.5rem] shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-[10px] font-bold tracking-wide uppercase ring-1', $tone])>
                                     <x-filament::icon :icon="$icon" class="size-3" /> {{ $label }}
                                 </span>
-                                <a href="{{ $item['url'] }}" wire:navigate class="min-w-0 flex-1">
+                                <a href="{{ $item['url'] }}" wire:navigate.hover class="min-w-0 flex-1">
                                     <span class="block truncate text-sm font-semibold group-hover:underline">{{ $b->vehicle?->name ?? 'Vehicle removed' }}</span>
                                     <span class="block truncate text-xs text-white/55">{{ $b->customer_name }} · {{ $item['detail'] }}</span>
                                 </a>
@@ -104,7 +104,7 @@
                         @endforeach
                     </ul>
                     @if ($more)
-                        <a href="{{ $calendarUrl }}" wire:navigate class="border-t border-white/10 px-4 py-2.5 text-center text-xs font-semibold text-white/70 transition hover:text-white">
+                        <a href="{{ $calendarUrl }}" wire:navigate.hover class="border-t border-white/10 px-4 py-2.5 text-center text-xs font-semibold text-white/70 transition hover:text-white">
                             + {{ $more }} more today
                         </a>
                     @endif

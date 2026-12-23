@@ -92,8 +92,8 @@
                 url.searchParams.set('theme-preview', '1');
                 a.href = url.toString();
             };
-            // Before Livewire's wire:navigate reads the link (it starts on pointer down).
-            ['pointerdown', 'mousedown', 'click'].forEach((type) => document.addEventListener(type, keepPreview, true));
+            // Before Livewire's wire:navigate.hover reads the link (it starts when the pointer rests on it).
+            ['pointerover', 'pointerdown', 'mousedown', 'click'].forEach((type) => document.addEventListener(type, keepPreview, true));
             window.parent?.postMessage({ type: 'bittech:preview-ready', path: window.location.pathname }, window.location.origin);
         </script>
     @endif
