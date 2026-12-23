@@ -35,6 +35,7 @@
     @keydown.escape.window="open = false"
     @class(['site-header sticky top-0 z-50', 'is-over -mb-16 lg:-mb-[76px]' => $over])
     :class="{ 'is-over': over && ! scrolled && ! open }"
+    @if ($over) data-over @endif
 >
     <div :class="scrolled || open ? 'bg-white/95 backdrop-blur-xl shadow-[0_8px_24px_-16px_rgb(15_27_56/0.35)]' : 'bg-white'"
          class="site-header-bar transition-[background-color,box-shadow] duration-300">

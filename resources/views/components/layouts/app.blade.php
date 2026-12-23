@@ -14,6 +14,8 @@
     $metaDescription = $description ?: setting('hero_subtitle');
     $ogImage = $image ? url($image) : null; // share previews need the full address
     $theme = \App\Support\Theme\Theme::current();
+    // The menus, sector buttons, slideshow and forms all wait for this one script (Livewire with Alpine).
+    $livewireScript = str(\Livewire\Mechanisms\FrontendAssets\FrontendAssets::js([]))->match('/<script src="([^"]+)"/')->toString();
 @endphp
 
 <!DOCTYPE html>
@@ -40,6 +42,27 @@
     @endif
 
     <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+
+    {{-- On a slow server the script at the end of the page would queue behind the photos, so ask for it first. --}}
+    @if ($livewireScript)
+        <link rel="preload" as="script" href="{{ $livewireScript }}" fetchpriority="high">
+    @endif
+    {{-- Until that script arrives: keep the header readable while scrolling, and remember the last button pressed. --}}
+    <script>
+        (() => {
+            let pressed = null;
+            const onScroll = () => document.querySelector('.site-header')?.classList.toggle('is-over',
+                document.querySelector('.site-header').hasAttribute('data-over') && window.scrollY <= 8);
+            const onClick = (event) => { pressed = event.target.closest?.('button[type="button"]') || pressed; };
+            window.addEventListener('scroll', onScroll, { passive: true });
+            document.addEventListener('click', onClick, true);
+            document.addEventListener('alpine:initialized', () => {
+                window.removeEventListener('scroll', onScroll);
+                document.removeEventListener('click', onClick, true);
+                if (pressed?.isConnected) pressed.click();
+            }, { once: true });
+        })();
+    </script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js', ...\App\Support\Theme\Theme::fontEntries()])
     {{-- Website → Appearance. Values are whitelisted in Theme::sanitize(), so this is safe to print raw. --}}

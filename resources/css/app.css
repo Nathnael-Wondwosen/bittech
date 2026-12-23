@@ -219,6 +219,10 @@ body {
 
 /* ------------------------------------------------------------------ Components */
 @layer components {
+    /* White from the first paint: Alpine's own background classes only arrive with the script. */
+    .site-header-bar {
+        background-color: #fff;
+    }
     .container-x {
         @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
     }
