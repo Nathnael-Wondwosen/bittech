@@ -41,20 +41,22 @@
         <nav class="container-x flex h-16 items-center justify-between gap-3 lg:h-[76px] lg:gap-6" aria-label="Main">
             {{-- On phones the logo takes the room the buttons leave (up to its full size), so the bar never
                  gets wider than the screen, even on 280px folding phones. --}}
-            <div class="min-w-0 flex-1 lg:flex-none">
-                <a href="{{ route('home') }}" wire:navigate class="block max-w-[12.75rem] sm:max-w-[14.75rem] lg:max-w-none"
+            <div class="min-w-0 flex-1 md:flex-none">
+                <a href="{{ route('home') }}" wire:navigate class="block max-w-[12.75rem] sm:max-w-[14.75rem] md:max-w-none"
                    aria-label="{{ \App\Support\Brand::NAME }}, home">
-                    <x-logo class="h-auto w-full lg:h-[1.85rem] lg:w-auto min-[1100px]:h-[2.625rem] xl:h-[2.95rem]" />
+                    <x-logo class="h-auto w-full md:h-[1.85rem] md:w-auto min-[1100px]:h-[2.625rem] xl:h-[2.95rem]" />
                 </a>
             </div>
 
-            <ul class="hidden items-center gap-0.5 lg:flex">
+            {{-- The full menu starts at 768px, not 1024px: a laptop with Windows display scaling or browser zoom
+                 (1366px at 150% is 911px) is still a desktop. Below 1024px the links sit closer together. --}}
+            <ul class="hidden items-center gap-0.5 *:flex md:flex">
                 @foreach ($nav as $item)
                     @if (! empty($item['children']))
-                        <li class="relative" x-data="{ sub: false }" @mouseenter="sub = true" @mouseleave="sub = false" @keydown.escape="sub = false">
+                        <li class="relative" x-data="{ sub: false }" @pointerenter="if ($event.pointerType === 'mouse') sub = true" @pointerleave="if ($event.pointerType === 'mouse') sub = false" @keydown.escape="sub = false">
                             <button type="button" @click="sub = !sub" :aria-expanded="sub.toString()" aria-haspopup="true"
                                     @class([
-                                        'inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition xl:px-4',
+                                        'inline-flex items-center gap-1 rounded-full px-2 py-2 text-[13px] font-semibold whitespace-nowrap transition lg:px-3.5 lg:text-[13.5px] xl:px-4',
                                         'nav-active text-brand-600' => $item['active'],
                                         'nav-ink text-navy-900 hover:text-brand-600' => ! $item['active'],
                                     ])>
@@ -81,10 +83,11 @@
                             </div>
                         </li>
                     @else
-                        <li>
+                        {{-- Between 768 and 1024px there is no room for "Home"; the logo goes there. --}}
+                        <li @class(['max-lg:hidden' => $item['label'] === 'Home'])>
                             <a href="{{ $item['href'] }}" wire:navigate
                                @class([
-                                   'rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition xl:px-4',
+                                   'inline-flex items-center rounded-full px-2 py-2 text-[13px] font-semibold whitespace-nowrap transition lg:px-3.5 lg:text-[13.5px] xl:px-4',
                                    'nav-active text-brand-600' => $item['active'],
                                    'nav-ink text-navy-900 hover:text-brand-600' => ! $item['active'],
                                ])
@@ -96,7 +99,7 @@
                 @endforeach
             </ul>
 
-            <div class="hidden items-center gap-2 lg:flex">
+            <div class="hidden shrink-0 items-center gap-1 md:flex lg:gap-2">
                 <a href="{{ $account['href'] }}" class="nav-ink inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-semibold whitespace-nowrap text-navy-900 hover:text-brand-600">
                     <x-heroicon-o-user-circle class="size-5" /> <span class="sr-only xl:not-sr-only">{{ $account['label'] }}</span>
                 </a>
@@ -105,7 +108,7 @@
                 </a>
             </div>
 
-            <div class="-mr-2 flex shrink-0 items-center lg:hidden">
+            <div class="-mr-2 flex shrink-0 items-center md:hidden">
                 @if ($phone)
                     <a href="{{ tel_href($phone) }}" class="nav-ink flex size-11 items-center justify-center rounded-full text-navy-900 transition active:scale-95 active:bg-navy-50" aria-label="Call {{ $phone }}">
                         <x-heroicon-o-phone class="size-5" />
@@ -127,7 +130,7 @@
     <div id="mobile-menu" x-show="open" x-cloak x-trap.noscroll="open"
          x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-2"
          x-transition:leave="transition duration-200 ease-in" x-transition:leave-end="opacity-0 -translate-y-2"
-         class="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-navy-50/40 backdrop-blur-xl lg:hidden">
+         class="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-navy-50/40 backdrop-blur-xl md:hidden">
         <div class="min-h-full bg-white">
             <div class="container-x flex min-h-full flex-col pt-4 pb-28">
                 {{-- Quick app action tiles --}}

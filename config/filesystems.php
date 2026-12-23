@@ -33,6 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
+            // Its own address: the default is /storage, which belongs to the public disk below.
+            'url' => '/private-files',
             'serve' => true,
             'throw' => false,
             'report' => false,
@@ -41,7 +43,8 @@ return [
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
-            'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
+            // No domain, so photos load on whatever address the site is opened from, even if APP_URL is wrong.
+            'url' => '/storage',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

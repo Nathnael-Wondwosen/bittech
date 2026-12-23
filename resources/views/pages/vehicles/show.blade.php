@@ -29,7 +29,7 @@
     <x-slot:head>
         <script type="application/ld+json">
             {!! json_encode(array_filter([
-                '@context' => 'https://schema.org',
+                '@@context' => 'https://schema.org',
                 '@type' => 'Car',
                 'name' => $vehicle->full_name,
                 'brand' => ['@type' => 'Brand', 'name' => $vehicle->make],
@@ -38,7 +38,7 @@
                 'vehicleTransmission' => $vehicle->transmission->getLabel(),
                 'fuelType' => $vehicle->fuel_type->getLabel(),
                 'seatingCapacity' => $vehicle->seats,
-                'image' => $cover?->getUrl('large'),
+                'image' => $cover ? url($cover->getUrl('large')) : null,
                 'offers' => [
                     '@type' => 'Offer',
                     'priceCurrency' => 'ETB',
