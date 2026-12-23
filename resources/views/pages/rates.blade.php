@@ -84,7 +84,7 @@
                                             <a href="{{ route('vehicles.show', $v) }}" wire:navigate.hover class="group flex items-center gap-4">
                                                 <span class="block h-12 w-18 shrink-0 overflow-hidden rounded-xl bg-navy-50">
                                                     @if ($thumb)
-                                                        <img src="{{ $thumb->getUrl('thumb') }}" alt="" width="72" height="48" loading="lazy" class="size-full object-cover">
+                                                        <img style="{{ photo_preview($thumb->file_name) }}" src="{{ $thumb->getUrl('thumb') }}" alt="" width="72" height="48" loading="lazy" class="size-full object-cover">
                                                     @endif
                                                 </span>
                                                 <span>

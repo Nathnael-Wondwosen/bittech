@@ -45,7 +45,7 @@
             <div class="min-w-0 flex-1 md:flex-none">
                 <a href="{{ route('home') }}" wire:navigate.hover class="block max-w-[12.75rem] sm:max-w-[14.75rem] md:max-w-none"
                    aria-label="{{ \App\Support\Brand::NAME }}, home">
-                    <x-logo class="h-auto w-full md:h-[1.85rem] md:w-auto min-[1100px]:h-[2.625rem] xl:h-[2.95rem]" />
+                    <x-logo :inline="true" class="h-auto w-full md:h-[1.85rem] md:w-auto min-[1100px]:h-[2.625rem] xl:h-[2.95rem]" />
                 </a>
             </div>
 

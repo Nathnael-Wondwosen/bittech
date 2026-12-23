@@ -72,6 +72,23 @@ if (! function_exists('photo_srcset')) {
     }
 }
 
+if (! function_exists('photo_preview')) {
+    /**
+     * CSS that shows a tiny blurred copy of a photo behind the <img> until the real one arrives, or '' when there is
+     * none (photos uploaded in the admin). Takes any path or URL of the photo: only its file name counts.
+     */
+    function photo_preview(?string $path, string $position = 'center'): string
+    {
+        static $previews = null;
+        $previews ??= require resource_path('photo-previews.php');
+
+        $name = pathinfo((string) $path, PATHINFO_FILENAME);
+        $data = $previews[$name] ?? $previews[preg_replace('/-(\d{3,4}|thumb|card|large)$/', '', $name)] ?? null;
+
+        return $data ? "background:url(data:image/webp;base64,{$data}) {$position}/cover no-repeat" : '';
+    }
+}
+
 if (! function_exists('tel_href')) {
     function tel_href(?string $phone): string
     {

@@ -8,7 +8,7 @@
 
 <section class="relative isolate overflow-hidden bg-navy-950 text-white" style="--hero-overlay: {{ $theme['heroOverlay'] / 100 }}">
     <img src="{{ $photo['url'] }}" @if ($photo['srcset']) srcset="{{ $photo['srcset'] }}" sizes="{{ $photo['sizes'] }}" @endif
-         alt="" fetchpriority="high" decoding="async" style="object-position: {{ $focus }}"
+         alt="" fetchpriority="high" decoding="async" style="object-position: {{ $focus }}; {{ photo_preview($photo['url'], $focus) }}"
          @class(['absolute inset-0 -z-10 size-full object-cover', 'animate-ken-burns' => $theme['heroMotion']])>
     <div class="hero-photo-shade-center absolute inset-0 -z-10"></div>
 

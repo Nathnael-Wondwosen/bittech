@@ -187,7 +187,7 @@
                            class="group flex flex-col items-stretch overflow-hidden rounded-3xl bg-white shadow-card ring-1 ring-navy-100 transition duration-500 hover:-translate-y-1 hover:shadow-lift min-[460px]:flex-row">
                             <div class="relative aspect-[16/9] shrink-0 overflow-hidden bg-navy-50 min-[460px]:aspect-auto min-[460px]:w-2/5">
                                 @if ($cover)
-                                    <img src="{{ $cover->getUrl('card') }}" alt="{{ $service->title }}" loading="lazy" decoding="async"
+                                    <img style="{{ photo_preview($cover->file_name) }}" src="{{ $cover->getUrl('card') }}" alt="{{ $service->title }}" loading="lazy" decoding="async"
                                          class="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105">
                                 @endif
                             </div>

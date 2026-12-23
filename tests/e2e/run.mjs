@@ -254,7 +254,7 @@ try {
           big: [...document.images].filter((i) => __e2e.visible(i) && i.complete && /images\\/|storage\\//.test(i.currentSrc) && Number((i.currentSrc.match(/-(\\d+)\\.webp/) || [])[1] || 0) > ${limit}).map((i) => i.currentSrc),
           jpg: [...document.images].filter((i) => __e2e.visible(i) && /images\\/(journey|sections|services|slides)\\/.*jpg$/.test(i.currentSrc)).map((i) => i.currentSrc),
           kb: Math.round([...new Set([...document.images].filter((i) => i.currentSrc).map((i) => i.currentSrc))].reduce((t, u) => t + (performance.getEntriesByName(u)[0]?.encodedBodySize || 0), 0) / 1024),
-          logo: ['header', 'footer'].map((q) => Math.round(document.querySelector(q + ' svg use').getBoundingClientRect().width)),
+          logo: ['header', 'footer'].map((q) => Math.round(document.querySelector(q === 'header' ? 'header svg[role=img] path' : 'footer svg use').getBoundingClientRect().width)),
           html: document.documentElement.outerHTML.length })`);
         expect(!r.big.length && !r.jpg.length, `${name}: too large ` + [...r.big, ...r.jpg].join(', '));
         expect(r.logo.every((w) => w > 60), 'The logo does not show: ' + r.logo);
@@ -264,6 +264,20 @@ try {
       expect(html.length < 200000, `HTML is ${html.length} characters`);
       return notes.join(', ') + `, HTML ${Math.round(html.length / 1024)} KB`;
     });
+    await step('Every photo has a blurred preview until it arrives', async () => {
+      const notes = [];
+      await send('Network.setBlockedURLs', { urls: ['*.jpg*', '*.webp*'] });
+      try {
+        for (const p of ['/', '/about', '/services', '/vehicles', `/vehicles/${carA.slug}`, '/chauffeur-airport-transfer', '/rates']) {
+          await goto(p);
+          const r = await js(`(() => { const big = [...document.images].filter((i) => /\\.(jpg|webp)/.test(i.getAttribute('src') || '') && !i.closest('[role=listbox]')); const has = (e) => /data:image\\/webp/.test(getComputedStyle(e).backgroundImage); return { all: big.length, without: big.filter((i) => !has(i) && !has(i.parentElement)).map((i) => i.getAttribute('src').split('/').pop()) }; })()`);
+          expect(!r.without.length, `${p}: no preview for ${r.without.join(', ')}`);
+          notes.push(r.all);
+          if (p === '/') { const s = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, captureBeyondViewport: true, clip: { x: 0, y: 0, width: 1366, height: 1700, scale: 0.7 } }); fs.writeFileSync(path.join(WORK, 'previews.jpg'), Buffer.from(s.data, 'base64')); }
+        }
+      } finally { await send('Network.setBlockedURLs', { urls: [] }); pageErrors = pageErrors.filter((e) => !/ERR_BLOCKED/.test(e)); }
+      return `${notes.reduce((a, b) => a + b, 0)} photos on ${notes.length} pages`;
+    });
     await step('A page starts loading when the pointer rests on its link', async () => {
       await goto('/');
       const box = await js(`(() => { const b = __e2e.byText('header nav a', 'Contact').getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; })()`);
@@ -271,7 +285,7 @@ try {
       await waitFor(`performance.getEntriesByType('resource').some((r) => new URL(r.name).pathname === '/contact')`, 'the early request');
       for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: box.x, y: box.y, button: 'left', clickCount: 1 });
       await waitFor(`location.pathname === '/contact' && !!document.querySelector('#c-name')`, 'the contact page');
-      expect(await js(`document.querySelector('header svg use').getBoundingClientRect().width > 60`), 'The logo is gone after moving to another page');
+      expect(await js(`document.querySelector('header svg[role=img] path').getBoundingClientRect().width > 60`), 'The logo is gone after moving to another page');
       await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 700 });
     });
     await step('Header gets its background on scroll', async () => {

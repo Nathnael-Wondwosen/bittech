@@ -38,7 +38,7 @@
     {{-- Picture --}}
     <a href="{{ $url }}" wire:navigate.hover class="relative block aspect-[16/10] overflow-hidden bg-gradient-to-b from-white to-navy-50" tabindex="-1" aria-hidden="true">
         @if ($media)
-            <img src="{{ $media->getUrl('card') }}"
+            <img style="{{ photo_preview($media->file_name) }}" src="{{ $media->getUrl('card') }}"
                  srcset="{{ $media->getUrl('thumb') }} 480w, {{ $media->getUrl('card') }} 800w"
                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
                  width="800" height="533" loading="lazy" decoding="async"

@@ -68,6 +68,7 @@
     <div class="absolute inset-0 -z-10" aria-hidden="true">
         @foreach ($slides as $i => $slide)
             <div class="absolute inset-0 overflow-hidden transition-opacity duration-[1400ms] ease-out {{ $i === 0 ? 'opacity-100' : 'opacity-0' }}"
+                 style="{{ photo_preview($slide['url'], $slide['focus'] ?? 'center') }}"
                  :class="{ 'opacity-100': active === {{ $i }}, 'opacity-0': active !== {{ $i }} }">
                 <img alt="" data-slide-photo decoding="async" @if ($slide['sizes']) sizes="{{ $slide['sizes'] }}" @endif
                      @if ($i === 0)

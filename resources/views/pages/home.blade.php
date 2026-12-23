@@ -53,7 +53,7 @@
         <div class="container-x grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-16">
             <div class="relative" data-reveal>
                 @php($aboutImage = setting_image('about_image'))
-                <img src="{{ $aboutImage ?: asset('images/sections/industrial-plant-site.jpg') }}" @unless ($aboutImage) srcset="{{ photo_srcset('images/sections/industrial-plant-site.jpg') }}" sizes="(min-width: 1024px) 600px, (max-width: 640px) 65vw, 100vw" @endunless alt="Industrial plant" width="1024" height="683" loading="lazy" decoding="async"
+                <img style="{{ $aboutImage ? '' : photo_preview('industrial-plant-site.jpg') }}" src="{{ $aboutImage ?: asset('images/sections/industrial-plant-site.jpg') }}" @unless ($aboutImage) srcset="{{ photo_srcset('images/sections/industrial-plant-site.jpg') }}" sizes="(min-width: 1024px) 600px, (max-width: 640px) 65vw, 100vw" @endunless alt="Industrial plant" width="1024" height="683" loading="lazy" decoding="async"
                      class="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-lift">
                 <div class="absolute -bottom-5 left-5 rounded-2xl bg-white px-5 py-3.5 shadow-lift ring-1 ring-navy-100">
                     <p class="text-[11px] font-semibold tracking-wide text-ink-500 uppercase">{{ \App\Support\CompanyProfile::ENTITY }}</p>
@@ -115,7 +115,7 @@
                              class="mt-5 grid overflow-hidden rounded-[2rem] bg-white shadow-card ring-1 ring-navy-100 lg:grid-cols-2">
                         <div class="relative min-h-56 bg-navy-100 sm:min-h-72 lg:min-h-[26rem]">
                             @if ($cover)
-                                <img src="{{ $cover->getUrl('large') }}" srcset="{{ $cover->getUrl('card') }} 800w, {{ $cover->getUrl('large') }} 1600w" sizes="(min-width: 1024px) 640px, 65vw" alt="{{ $service->title }}" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover">
+                                <img style="{{ photo_preview($cover->file_name) }}" src="{{ $cover->getUrl('large') }}" srcset="{{ $cover->getUrl('card') }} 800w, {{ $cover->getUrl('large') }} 1600w" sizes="(min-width: 1024px) 640px, 65vw" alt="{{ $service->title }}" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover">
                             @endif
                         </div>
                         <div class="p-6 sm:p-10">

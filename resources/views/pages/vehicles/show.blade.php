@@ -73,7 +73,7 @@
                             <div x-ref="track" class="relative flex aspect-[3/2] snap-x snap-mandatory overflow-x-auto no-scrollbar"
                                  @scroll.debounce.80ms="active = Math.round($el.scrollLeft / $el.clientWidth)">
                                 @foreach ($gallery as $i => $media)
-                                    <img src="{{ $media->getUrl('large') }}"
+                                    <img style="{{ photo_preview($media->file_name) }}" src="{{ $media->getUrl('large') }}"
                                          srcset="{{ $media->getUrl('card') }} 800w, {{ $media->getUrl('large') }} 1600w"
                                          sizes="(min-width: 1024px) 760px, 65vw" width="1600" height="1067"
                                          @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async"
@@ -104,7 +104,7 @@
                             @foreach ($gallery as $i => $media)
                                 <button type="button" @click="go({{ $i }})" class="relative aspect-[3/2] w-24 shrink-0 overflow-hidden rounded-xl ring-2 transition sm:w-28"
                                         :class="active === {{ $i }} ? 'ring-brand-600' : 'ring-transparent opacity-70 hover:opacity-100'" aria-label="Show photo {{ $i + 1 }}">
-                                    <img src="{{ $media->getUrl('thumb') }}" width="480" height="320" loading="lazy" alt="" class="size-full object-cover">
+                                    <img style="{{ photo_preview($media->file_name) }}" src="{{ $media->getUrl('thumb') }}" width="480" height="320" loading="lazy" alt="" class="size-full object-cover">
                                 </button>
                             @endforeach
                         </div>
