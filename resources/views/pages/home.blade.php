@@ -29,7 +29,7 @@
     <x-slot:head>
         <script type="application/ld+json">
             {!! json_encode([
-                '@context' => 'https://schema.org',
+                '@@context' => 'https://schema.org',
                 '@type' => 'Organization',
                 'name' => setting('company_name'),
                 'description' => setting('about'),

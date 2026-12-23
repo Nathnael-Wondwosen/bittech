@@ -12,7 +12,7 @@
     $company = setting('company_name', config('app.name'));
     $pageTitle = $title ? $title.' | '.\App\Support\Brand::NAME : $company.' | Industry, Investment, Import & Car Rental';
     $metaDescription = $description ?: setting('hero_subtitle');
-    $ogImage = $image;
+    $ogImage = $image ? url($image) : null; // share previews need the full address
     $theme = \App\Support\Theme\Theme::current();
 @endphp
 

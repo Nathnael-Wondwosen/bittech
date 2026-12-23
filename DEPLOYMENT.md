@@ -166,6 +166,22 @@ This creates `releases\bittech-<date>-<commit>.zip`. It contains the committed c
 3. Extract the new zip **over** the existing folder. Your `.env` and the uploaded photos in `storage/app/public` aren't in the zip, so they are kept.
 4. Run `php artisan migrate --force && php artisan optimize && php artisan up` in Terminal, or as a one-time cron job (remove it afterwards).
 
+## Demo on Wasmer
+
+For showing the site to the client. In the Wasmer dashboard open the app → *Environment Variables*, set these and press *Save and redeploy*. Type only the value: no spaces or comments after it.
+
+| Key | Value |
+|---|---|
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` (with `true`, every error shows source code to visitors) |
+| `APP_URL` | `https://<app>.wasmer.app` |
+| `LOG_LEVEL` | `warning` |
+| `SESSION_SECURE_COOKIE` | `true` |
+
+- Run `npm run build` before deploying and include `public/build` and `vendor`.
+- **Photos uploaded in the admin** need a persistent volume mounted on the app's `storage/app/public` folder; without one they can disappear. The starting photos come with the code and always show.
+- Scheduled jobs, real e-mail and SMS need the same setup as on any other host (sections 3 and 5).
+
 ## 5. E-mail
 
 Booking requests, booking receipts and contact messages are sent to the e-mail address set under Website settings, and to the customer when they gave one. Use any SMTP provider (the company mail host, Gmail Workspace, Brevo, Mailgun and so on):

@@ -49,7 +49,10 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="pickup_date" class="label">Pickup</label>
-                        <input id="pickup_date" type="date" wire:model.live="pickup_date" min="{{ today()->toDateString() }}"
+                        {{-- Moves a return date that is now too early right away. Left to the server alone, its answer would
+                             overwrite a return date chosen in the meantime on a slow connection. --}}
+                        <input id="pickup_date" type="date" wire:model.live="pickup_date"
+                               x-on:input.capture="const v = $event.target.value; if (v.length === 10 && $wire.return_date < v) $wire.return_date = new Date(Date.parse(v + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10)" min="{{ today()->toDateString() }}"
                                @class(['input px-3', 'input-error' => $errors->has('pickup_date')])>
                     </div>
                     <div>

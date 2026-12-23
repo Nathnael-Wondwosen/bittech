@@ -17,7 +17,7 @@
             @endforeach
         </div>
 
-        <div class="relative -mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
+        <div class="relative -mx-4 flex gap-2 overflow-x-auto px-4 py-1 no-scrollbar sm:-mx-1 sm:px-1">
             <button type="button" wire:click="$set('category', '')"
                     @class(['chip shrink-0 px-4 py-2 text-sm ring-1 transition', 'bg-navy-800 text-white ring-navy-800' => ! $category, 'bg-white text-ink-700 ring-ink-200 hover:ring-ink-300' => $category])>
                 All types

@@ -6,7 +6,7 @@
     $isSupport = request()->routeIs('contact');
 @endphp
 
-<nav class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-ink-100/90 bg-white/95 shadow-[0_-10px_30px_-15px_rgb(15_27_56/0.18)] backdrop-blur-xl lg:hidden pb-[env(safe-area-inset-bottom)]"
+<nav class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-ink-100/90 bg-white/95 shadow-[0_-10px_30px_-15px_rgb(15_27_56/0.18)] backdrop-blur-xl md:hidden pb-[env(safe-area-inset-bottom)]"
      aria-label="Mobile navigation">
     <div class="mx-auto grid h-16 max-w-lg grid-cols-5 items-center px-1">
         <a href="{{ route('home') }}" wire:navigate

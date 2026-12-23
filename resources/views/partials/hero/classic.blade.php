@@ -17,7 +17,7 @@
         'lg:grid-cols-[1.05fr_1fr]' => ! $heroImage && ! $heroCenter,
     ]) @if ($heroImage) style="min-height: {{ $heroMinHeight }}" @endif>
         {{-- Copy --}}
-        <div @class(['text-center', 'mx-auto max-w-3xl' => $heroCenter, 'max-w-xl lg:text-left' => ! $heroCenter])>
+        <div @class(['text-center', 'mx-auto max-w-3xl' => $heroCenter, 'mx-auto max-w-xl lg:mx-0 lg:text-left' => ! $heroCenter])>
             <p @class([$heroAnim, 'inline-flex items-center gap-3 text-xs font-bold tracking-[0.3em] text-white/75 uppercase sm:text-sm'])>
                 <span class="h-0.5 w-8 rounded-full bg-brand-500"></span>Welcome to
                 @if ($heroCenter)<span class="h-0.5 w-8 rounded-full bg-brand-500"></span>@endif

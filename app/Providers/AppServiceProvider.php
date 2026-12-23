@@ -6,6 +6,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleCategory;
+use App\Support\CompressResponse;
 use App\Support\SiteCache;
 use App\Support\Sms\LogSmsGateway;
 use App\Support\Sms\NullSmsGateway;
@@ -13,6 +14,7 @@ use App\Support\Sms\SmsGateway;
 use InvalidArgumentException;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Http\Events\RequestHandled;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -53,6 +55,9 @@ class AppServiceProvider extends ServiceProvider
             $model::saved(fn () => SiteCache::flush());
             $model::deleted(fn () => SiteCache::flush());
         }
+
+        // After every package has started, so it runs after Livewire has added its scripts to the page.
+        $this->app->booted(fn () => Event::listen(RequestHandled::class, CompressResponse::class.'@__invoke'));
 
         Event::listen(Login::class, function (Login $event) {
             if ($event->user instanceof User) {

@@ -140,11 +140,13 @@
     color: var(--color-gold-300);
 }
 
-/* On mobile/tablet, lift the WhatsApp button above the bottom app bar; on pages with a sticky booking bar, hide the app bar and lift WhatsApp above the booking bar. */
-@media (width < 64rem) {
+/* On phones, lift the WhatsApp button above the bottom app bar; on pages with a sticky booking bar, hide the app bar and lift WhatsApp above the booking bar. */
+@media (width < 48rem) {
     .whatsapp-float {
         bottom: calc(5.25rem + env(safe-area-inset-bottom));
     }
+}
+@media (width < 64rem) {
     body:has(.sticky-cta) .mobile-bottom-nav {
         display: none;
     }

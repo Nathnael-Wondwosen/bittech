@@ -5,6 +5,7 @@ use App\Http\Controllers\Account\AuthController;
 use App\Http\Controllers\Account\GoogleController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\PublicFileController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
@@ -30,6 +31,9 @@ Route::get('/vehicles/{vehicle:slug}', [VehicleController::class, 'show'])->name
 Route::get('/booking/{booking:reference}/confirmed', [BookingController::class, 'confirmed'])
     ->middleware('signed')
     ->name('booking.confirmed');
+
+// Uploaded photos on hosts without the public/storage link (where the link exists, the web server answers first).
+Route::get('/storage/{path}', PublicFileController::class)->where('path', '.*')->withoutMiddleware('web')->name('public-file');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 

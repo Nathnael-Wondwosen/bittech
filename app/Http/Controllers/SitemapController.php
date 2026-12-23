@@ -34,7 +34,9 @@ class SitemapController extends Controller
                 $urls[] = ['loc' => route('vehicles.show', $v), 'priority' => '0.8', 'lastmod' => $v->updated_at?->toAtomString()];
             });
 
-            return view('sitemap', ['urls' => $urls])->render();
+            // The declaration is added here, not in the view: on hosts with PHP's short_open_tag on,
+            // "<?xml" inside a compiled view is read as PHP code and the page crashes.
+            return '<?xml version="1.0" encoding="UTF-8"?>'."\n".view('sitemap', ['urls' => $urls])->render();
         });
 
         return response($xml, 200, ['Content-Type' => 'application/xml']);
