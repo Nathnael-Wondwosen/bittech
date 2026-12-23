@@ -40,7 +40,7 @@
         <div class="flex min-w-0 flex-col">
             <div class="flex items-center justify-between gap-4 px-5 pt-5 sm:px-8 lg:justify-end">
                 <a href="{{ route('home') }}" class="min-w-0 lg:hidden" aria-label="{{ \App\Support\Brand::NAME }}, home">
-                    <x-logo class="h-auto w-full max-w-44 sm:max-w-52" />
+                    <x-logo :inline="true" class="h-auto w-full max-w-44 sm:max-w-52" />
                 </a>
                 <a href="{{ route('home') }}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-ink-600 ring-1 ring-ink-200 transition hover:text-brand-600">
                     <x-heroicon-m-arrow-left class="size-4" /> <span class="hidden sm:inline">Back to website</span><span class="sm:hidden">Home</span>

@@ -16,12 +16,18 @@
     and 265px from xl. Between 1024 and 1100px the full menu appears beside it, so it drops to 165px
     wide there to keep every menu item on one line.
 --}}
-@props(['onDark' => false, 'tagline' => true])
+@props(['onDark' => false, 'tagline' => true, 'inline' => false])
 
 @php
     $label = $tagline ? 'Bit Tech Business, '.\App\Support\Brand::TAGLINE : 'Bit Tech Business';
     // Without the domain: a browser refuses <use> from another address (www or not, http or https).
     $parts = parse_url(asset('images/brand/logo-parts.svg'), PHP_URL_PATH).'?v=1';
+    // Inline: the letters come with the page, so the name shows at once on a slow connection (used at the top of pages).
+    $shapes = [];
+    if ($inline) {
+        preg_match_all('/id="(\w+)" d="([^"]+)"/', (string) file_get_contents(public_path('images/brand/logo-parts.svg')), $found);
+        $shapes = array_combine($found[1], $found[2]);
+    }
     $sized = ! $attributes->has('class');
     $inkClass = $onDark
         ? 'fill-white'
@@ -36,9 +42,9 @@
      ]) }}>
     <title>{{ $label }}</title>
     <circle cx="314" cy="-59" r="314" fill="#fe1a14"/>
-    <use href="{{ $parts }}#ink" class="transition-[fill] duration-300 {{ $inkClass }}"/>
-    <use href="{{ $parts }}#business" fill="#f06815"/>
+    @if ($shapes) <path d="{{ $shapes['ink'] }}" class="transition-[fill] duration-300 {{ $inkClass }}"/> @else <use href="{{ $parts }}#ink" class="transition-[fill] duration-300 {{ $inkClass }}"/> @endif
+    @if ($shapes) <path d="{{ $shapes['business'] }}" fill="#f06815"/> @else <use href="{{ $parts }}#business" fill="#f06815"/> @endif
     @if ($tagline)
-        <use href="{{ $parts }}#tagline" class="transition-[fill] duration-300 {{ $inkClass }}"/>
+        @if ($shapes) <path d="{{ $shapes['tagline'] }}" class="transition-[fill] duration-300 {{ $inkClass }}"/> @else <use href="{{ $parts }}#tagline" class="transition-[fill] duration-300 {{ $inkClass }}"/> @endif
     @endif
 </svg>
