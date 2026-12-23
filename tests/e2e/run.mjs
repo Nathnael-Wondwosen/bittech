@@ -274,7 +274,7 @@ try {
       expect(res.status === 200 && /^image\//.test(res.headers.get('content-type')), `HTTP ${res.status} ${res.headers.get('content-type')}`);
       for (const bad of ['/storage/.gitignore', '/storage/..%2f..%2flogs%2flaravel.log']) expect((await fetch(`${BASE}${bad}?via-app`)).status === 404, `${bad} is readable`);
       const lost = await fetch(`${BASE}/storage/999/conversions/prado-card.webp?via-app`);
-      expect(lost.status === 200 && lost.headers.get('content-type') === 'image/jpeg', `A starting photo the host lost: HTTP ${lost.status}`);
+      expect(lost.status === 200 && lost.headers.get('content-type') === 'image/webp', `A starting photo the host lost: HTTP ${lost.status}`);
       expect((await fetch(`${BASE}/storage/999/conversions/unknown-card.webp?via-app`)).status === 404, 'An unknown photo is not a 404');
       return src;
     });
