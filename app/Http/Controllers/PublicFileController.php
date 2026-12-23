@@ -35,11 +35,18 @@ class PublicFileController extends Controller
         ]);
     }
 
-    /** "1/conversions/prado-card.webp" → public/images/fleet/prado.jpg, when that photo came with the code. */
+    /**
+     * "1/conversions/prado-card.webp" → public/images/ready/prado-card.webp (a small ready-made copy), or else
+     * public/images/fleet/prado.jpg, when that photo came with the code.
+     */
     private function bundledOriginal(string $path): ?string
     {
-        if (! preg_match('~^\d+/(?:conversions/)?([a-z0-9-]+?)(?:-(?:thumb|card|large))?\.(?:jpg|webp)$~', $path, $m)) {
+        if (! preg_match('~^\d+/(?:conversions/)?([a-z0-9-]+?)(?:-(thumb|card|large))?\.(?:jpg|webp)$~', $path, $m)) {
             return null;
+        }
+
+        if (isset($m[2]) && is_file($file = public_path("images/ready/{$m[1]}-{$m[2]}.webp"))) {
+            return $file;
         }
 
         foreach (['fleet', 'services'] as $folder) {
