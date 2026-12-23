@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => env('APP_TIMEZONE', 'Africa/Addis_Ababa'),
+    // A misspelled zone would crash every request just after its page is sent, so it falls back to Addis Ababa.
+    'timezone' => in_array($zone = trim((string) env('APP_TIMEZONE')), timezone_identifiers_list(DateTimeZone::ALL_WITH_BC), true) ? $zone : 'Africa/Addis_Ababa',
 
     /*
     | Proxies whose X-Forwarded-* headers are trusted: "*" or a comma-separated
