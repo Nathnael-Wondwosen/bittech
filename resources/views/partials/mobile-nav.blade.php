@@ -9,7 +9,7 @@
 <nav class="mobile-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-ink-100/90 bg-white/95 shadow-[0_-10px_30px_-15px_rgb(15_27_56/0.18)] backdrop-blur-xl md:hidden pb-[env(safe-area-inset-bottom)]"
      aria-label="Mobile navigation">
     <div class="mx-auto grid h-16 max-w-lg grid-cols-5 items-center px-1">
-        <a href="{{ route('home') }}" wire:navigate
+        <a href="{{ route('home') }}" wire:navigate.hover
            @class([
                'group relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold transition active:scale-95',
                'text-brand-600 font-bold' => $isHome,
@@ -23,7 +23,7 @@
             <span>Home</span>
         </a>
 
-        <a href="{{ route('services') }}" wire:navigate
+        <a href="{{ route('services') }}" wire:navigate.hover
            @class([
                'group relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold transition active:scale-95',
                'text-brand-600 font-bold' => $isServices,
@@ -37,7 +37,7 @@
             <span>Services</span>
         </a>
 
-        <a href="{{ route('vehicles.index') }}" wire:navigate
+        <a href="{{ route('vehicles.index') }}" wire:navigate.hover
            class="group relative -mt-4 flex flex-col items-center justify-center transition active:scale-95"
            aria-label="Rent a car" @if ($isRent) aria-current="page" @endif>
             <span class="flex size-12 items-center justify-center rounded-2xl bg-brand-600 text-on-brand shadow-glow ring-4 ring-white transition group-hover:bg-brand-700">
@@ -46,7 +46,7 @@
             <span class="mt-0.5 text-[10.5px] font-bold text-navy-900">Rent</span>
         </a>
 
-        <a href="{{ auth('customer')->check() ? route('account.home') : route('account.register') }}" wire:navigate
+        <a href="{{ auth('customer')->check() ? route('account.home') : route('account.register') }}" wire:navigate.hover
            @class([
                'group relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold transition active:scale-95',
                'text-brand-600 font-bold' => $isBookings,
@@ -60,7 +60,7 @@
             <span>Bookings</span>
         </a>
 
-        <a href="{{ route('contact') }}" wire:navigate
+        <a href="{{ route('contact') }}" wire:navigate.hover
            @class([
                'group relative flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold transition active:scale-95',
                'text-brand-600 font-bold' => $isSupport,

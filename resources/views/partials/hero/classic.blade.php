@@ -43,7 +43,7 @@
             @endif
 
             <div @class([$heroAnim, 'mt-7 flex flex-wrap justify-center gap-2.5 sm:mt-9 sm:gap-3 [animation-delay:240ms]', 'lg:justify-start' => ! $heroCenter])>
-                <a href="{{ route('services') }}" wire:navigate class="btn btn-primary btn-lg max-sm:flex-1 shadow-lg shadow-brand-600/30">
+                <a href="{{ route('services') }}" wire:navigate.hover class="btn btn-primary btn-lg max-sm:flex-1 shadow-lg shadow-brand-600/30">
                     Our services <x-heroicon-m-arrow-right class="size-5" />
                 </a>
                 @if ($phone)
@@ -67,8 +67,8 @@
         {{-- Company photo (only without a full-width hero photo) --}}
         @if (! $heroImage && ! $heroCenter)
             <div @class([$heroAnim, 'relative [animation-delay:200ms]'])>
-                <img src="{{ asset('images/sections/industrial-plant-site.jpg') }}" alt="Industrial plant" fetchpriority="high" decoding="async"
-                     class="aspect-[4/3] w-full rounded-4xl object-cover shadow-lift ring-1 ring-white/15">
+                <x-photo path="images/sections/industrial-plant-site.jpg" sizes="(min-width: 1024px) 600px, (max-width: 640px) 65vw, 100vw" alt="Industrial plant" fetchpriority="high" decoding="async"
+                     class="aspect-[4/3] w-full rounded-4xl object-cover shadow-lift ring-1 ring-white/15" />
             </div>
         @endif
     </div>

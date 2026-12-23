@@ -1,12 +1,17 @@
 {{--
     Header band at the top of inner pages. Deep navy, matching the home hero;
-    pass $image (a URL) to show a photo behind it, darkened on the left for the text.
+    pass $photo (a path in public/images) or $image (a URL) to show a photo behind it, darkened on the left for the text.
 --}}
-@props(['eyebrow' => null, 'title', 'subtitle' => null, 'crumbs' => [], 'image' => null, 'position' => 'center'])
+@props(['eyebrow' => null, 'title', 'subtitle' => null, 'crumbs' => [], 'image' => null, 'photo' => null, 'srcset' => null, 'position' => 'center'])
+
+@php
+    $image = $photo ? asset($photo) : $image;
+    $srcset = $photo ? photo_srcset($photo) : $srcset;
+@endphp
 
 <section @class(['relative overflow-hidden text-white', 'bg-hero' => ! $image, 'bg-navy-950' => $image])>
     @if ($image)
-        <img src="{{ $image }}" alt="" fetchpriority="high" decoding="async"
+        <img src="{{ $image }}" @if ($srcset) srcset="{{ $srcset }}" sizes="(max-width: 640px) 65vw, 100vw" @endif alt="" fetchpriority="high" decoding="async"
              class="absolute inset-0 size-full animate-[hero-zoom_14s_ease-out_both] object-cover motion-reduce:animate-none"
              style="object-position: {{ $position }}">
         <div class="hero-photo-shade absolute inset-0"></div>
@@ -18,12 +23,12 @@
         @if ($crumbs)
             <nav aria-label="Breadcrumb" class="mb-6 animate-fade-up">
                 <ol class="flex flex-wrap items-center gap-1.5 text-sm text-white/70">
-                    <li><a href="{{ route('home') }}" wire:navigate class="transition hover:text-white">Home</a></li>
+                    <li><a href="{{ route('home') }}" wire:navigate.hover class="transition hover:text-white">Home</a></li>
                     @foreach ($crumbs as $label => $url)
                         <li class="flex items-center gap-1.5">
                             <x-heroicon-m-chevron-right class="size-4 text-white/40" />
                             @if ($url)
-                                <a href="{{ $url }}" wire:navigate class="transition hover:text-white">{{ $label }}</a>
+                                <a href="{{ $url }}" wire:navigate.hover class="transition hover:text-white">{{ $label }}</a>
                             @else
                                 <span class="font-semibold text-white" aria-current="page">{{ $label }}</span>
                             @endif

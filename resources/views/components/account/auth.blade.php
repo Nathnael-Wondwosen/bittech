@@ -4,7 +4,7 @@
 <x-layouts.app :title="$title" noindex bare>
     <div class="grid min-h-dvh bg-white lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1fr)]">
         <aside class="relative isolate hidden lg:block">
-            <img src="{{ asset('images/slides/addis-sunset-crane.jpg') }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-20 size-full object-cover">
+            <x-photo path="images/slides/addis-sunset-crane.jpg" sizes="(min-width: 1024px) 50vw, 100vw" alt="" loading="lazy" decoding="async" class="absolute inset-0 -z-20 size-full object-cover" />
             <div class="absolute inset-0 -z-10 bg-gradient-to-t from-navy-900 via-navy-900/85 to-navy-900/60"></div>
 
             <div class="sticky top-0 flex h-dvh flex-col justify-between gap-8 overflow-y-auto p-10 text-white xl:p-14">

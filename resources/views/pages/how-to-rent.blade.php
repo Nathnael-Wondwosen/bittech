@@ -26,7 +26,7 @@
         title="Renting a car, step by step"
         subtitle="Everything you need to know before you book: what to bring, how payment works and the few rules that keep every trip smooth."
         :crumbs="['Car Rental' => route('vehicles.index'), 'How to Rent' => null]"
-        :image="asset('images/sections/corolla-interior.jpg')"
+        photo="images/sections/corolla-interior.jpg"
         position="center 40%"
     />
 
@@ -100,7 +100,7 @@
                     <p class="eyebrow">During your rental</p>
                     <h2 class="h-section mt-4">A few simple rules</h2>
                 </div>
-                <a href="{{ route('terms') }}" wire:navigate class="btn btn-outline shrink-0">Read the full terms</a>
+                <a href="{{ route('terms') }}" wire:navigate.hover class="btn btn-outline shrink-0">Read the full terms</a>
             </div>
 
             <div class="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-3xl bg-navy-100 ring-1 ring-navy-100 sm:grid-cols-2 lg:grid-cols-3">
@@ -126,8 +126,8 @@
                         <p class="mt-3 max-w-lg text-white/75">Check prices for your dates in seconds, or ask us anything first.</p>
                     </div>
                     <div class="flex flex-wrap gap-3 lg:justify-end">
-                        <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-primary btn-lg">Find a car</a>
-                        <a href="{{ route('rates') }}" wire:navigate class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 hover:bg-white/15">See all rates</a>
+                        <a href="{{ route('vehicles.index') }}" wire:navigate.hover class="btn btn-primary btn-lg">Find a car</a>
+                        <a href="{{ route('rates') }}" wire:navigate.hover class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 hover:bg-white/15">See all rates</a>
                         @if ($wa)
                             <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-lg">WhatsApp</a>
                         @endif

@@ -31,16 +31,16 @@
             <div class="lg:col-span-2">
                 <h3 class="text-sm font-bold text-white">Navigation</h3>
                 <ul class="mt-4 space-y-2.5 text-sm">
-                    <li><a href="{{ route('about') }}" wire:navigate class="transition hover:text-white">About Us</a></li>
-                    <li><a href="{{ route('services') }}" wire:navigate class="transition hover:text-white">Our Services</a></li>
-                    <li><a href="{{ route('contact') }}" wire:navigate class="transition hover:text-white">Contact Us</a></li>
-                    <li><a href="{{ route('vehicles.index') }}" wire:navigate class="transition hover:text-white">Car Rental</a></li>
-                    <li><a href="{{ route('rates') }}" wire:navigate class="transition hover:text-white">Rates &amp; Pricing</a></li>
-                    <li><a href="{{ route('how-to-rent') }}" wire:navigate class="transition hover:text-white">How to Rent</a></li>
-                    <li><a href="{{ route('chauffeur') }}" wire:navigate class="transition hover:text-white">Chauffeur &amp; Airport</a></li>
-                    <li><a href="{{ route('corporate') }}" wire:navigate class="transition hover:text-white">Corporate Rental</a></li>
-                    <li><a href="{{ route('vehicles.index', ['listing' => 'sale']) }}" wire:navigate class="transition hover:text-white">Cars for Sale</a></li>
-                    <li><a href="{{ route('booking.lookup') }}" wire:navigate class="transition hover:text-white">Check My Booking</a></li>
+                    <li><a href="{{ route('about') }}" wire:navigate.hover class="transition hover:text-white">About Us</a></li>
+                    <li><a href="{{ route('services') }}" wire:navigate.hover class="transition hover:text-white">Our Services</a></li>
+                    <li><a href="{{ route('contact') }}" wire:navigate.hover class="transition hover:text-white">Contact Us</a></li>
+                    <li><a href="{{ route('vehicles.index') }}" wire:navigate.hover class="transition hover:text-white">Car Rental</a></li>
+                    <li><a href="{{ route('rates') }}" wire:navigate.hover class="transition hover:text-white">Rates &amp; Pricing</a></li>
+                    <li><a href="{{ route('how-to-rent') }}" wire:navigate.hover class="transition hover:text-white">How to Rent</a></li>
+                    <li><a href="{{ route('chauffeur') }}" wire:navigate.hover class="transition hover:text-white">Chauffeur &amp; Airport</a></li>
+                    <li><a href="{{ route('corporate') }}" wire:navigate.hover class="transition hover:text-white">Corporate Rental</a></li>
+                    <li><a href="{{ route('vehicles.index', ['listing' => 'sale']) }}" wire:navigate.hover class="transition hover:text-white">Cars for Sale</a></li>
+                    <li><a href="{{ route('booking.lookup') }}" wire:navigate.hover class="transition hover:text-white">Check My Booking</a></li>
                 </ul>
             </div>
 
@@ -48,7 +48,7 @@
                 <h3 class="text-sm font-bold text-white">Our services</h3>
                 <ul class="mt-4 space-y-2.5 text-sm">
                     @foreach ($services as $service)
-                        <li><a href="{{ route('services.show', $service) }}" wire:navigate class="transition hover:text-white">{{ $service->title }}</a></li>
+                        <li><a href="{{ route('services.show', $service) }}" wire:navigate.hover class="transition hover:text-white">{{ $service->title }}</a></li>
                     @endforeach
                 </ul>
             </div>
@@ -80,9 +80,9 @@
         <div class="mt-14 flex flex-col gap-3 border-t border-white/10 pt-8 text-xs text-navy-300 sm:flex-row sm:items-center sm:justify-between">
             <p>&copy; {{ date('Y') }} {{ rtrim((string) setting('company_name'), '.') }}. All rights reserved.</p>
             <nav aria-label="Legal" class="flex flex-wrap items-center gap-x-5 gap-y-2">
-                <a href="{{ route('terms') }}" wire:navigate class="transition hover:text-white">Rental terms</a>
-                <a href="{{ route('privacy') }}" wire:navigate class="transition hover:text-white">Privacy policy</a>
-                <a href="{{ route('photo-credits') }}" wire:navigate class="transition hover:text-white">Photo credits</a>
+                <a href="{{ route('terms') }}" wire:navigate.hover class="transition hover:text-white">Rental terms</a>
+                <a href="{{ route('privacy') }}" wire:navigate.hover class="transition hover:text-white">Privacy policy</a>
+                <a href="{{ route('photo-credits') }}" wire:navigate.hover class="transition hover:text-white">Photo credits</a>
                 <span>Addis Ababa, Ethiopia</span>
             </nav>
         </div>

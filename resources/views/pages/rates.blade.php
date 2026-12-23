@@ -81,7 +81,7 @@
                                     @php($thumb = $v->getFirstMedia(\App\Models\Vehicle::MEDIA_GALLERY))
                                     <tr class="transition hover:bg-navy-50/40">
                                         <td class="px-6 py-4">
-                                            <a href="{{ route('vehicles.show', $v) }}" wire:navigate class="group flex items-center gap-4">
+                                            <a href="{{ route('vehicles.show', $v) }}" wire:navigate.hover class="group flex items-center gap-4">
                                                 <span class="block h-12 w-18 shrink-0 overflow-hidden rounded-xl bg-navy-50">
                                                     @if ($thumb)
                                                         <img src="{{ $thumb->getUrl('thumb') }}" alt="" width="72" height="48" loading="lazy" class="size-full object-cover">
@@ -108,7 +108,7 @@
                                         </td>
                                         <td class="px-4 py-4 text-right whitespace-nowrap text-ink-600">{{ (float) $v->deposit_amount > 0 ? $fmt($v->deposit_amount) : '—' }}</td>
                                         <td class="px-6 py-4 text-right">
-                                            <a href="{{ route('vehicles.show', $v) }}" wire:navigate class="btn btn-primary btn-xs">Book</a>
+                                            <a href="{{ route('vehicles.show', $v) }}" wire:navigate.hover class="btn btn-primary btn-xs">Book</a>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -119,7 +119,7 @@
                     {{-- Mobile cards --}}
                     <div class="mt-5 grid gap-4 md:hidden">
                         @foreach ($vehicles as $v)
-                            <a href="{{ route('vehicles.show', $v) }}" wire:navigate class="block rounded-2xl bg-white p-5 shadow-card ring-1 ring-navy-100">
+                            <a href="{{ route('vehicles.show', $v) }}" wire:navigate.hover class="block rounded-2xl bg-white p-5 shadow-card ring-1 ring-navy-100">
                                 <div class="flex items-start justify-between gap-3">
                                     <div>
                                         <p class="font-bold text-navy-900">{{ $v->make }} {{ $v->model }}</p>
@@ -181,7 +181,7 @@
                     @if ($quote->depositAmount > 0)
                         <p class="mt-4 text-xs text-white/60">Plus a refundable deposit of {{ $fmt($quote->depositAmount) }} ETB.</p>
                     @endif
-                    <a href="{{ route('vehicles.show', $example) }}" wire:navigate class="btn btn-primary mt-8">Check your own dates <x-heroicon-m-arrow-right class="size-4" /></a>
+                    <a href="{{ route('vehicles.show', $example) }}" wire:navigate.hover class="btn btn-primary mt-8">Check your own dates <x-heroicon-m-arrow-right class="size-4" /></a>
                 </div>
             @endif
 
@@ -202,13 +202,13 @@
                         <li>Traffic fines during the rental.</li>
                         <li>Trips outside Addis Ababa must be agreed in advance.</li>
                     </ul>
-                    <a href="{{ route('terms') }}" wire:navigate class="mt-5 inline-flex items-center gap-1 text-sm font-bold text-brand-600">Full rental terms <x-heroicon-m-arrow-right class="size-4" /></a>
+                    <a href="{{ route('terms') }}" wire:navigate.hover class="mt-5 inline-flex items-center gap-1 text-sm font-bold text-brand-600">Full rental terms <x-heroicon-m-arrow-right class="size-4" /></a>
                 </div>
                 <div class="rounded-3xl bg-brand-600 p-7 text-white shadow-glow sm:col-span-2">
                     <h3 class="text-lg font-extrabold">Need several cars or a long-term contract?</h3>
                     <p class="mt-1 text-sm text-white/85">We prepare tailored offers for companies, NGOs and projects.</p>
                     <div class="mt-5 flex flex-wrap gap-3">
-                        <a href="{{ route('corporate') }}" wire:navigate class="btn btn-sm bg-white text-brand-700 hover:bg-brand-50">Corporate rental</a>
+                        <a href="{{ route('corporate') }}" wire:navigate.hover class="btn btn-sm bg-white text-brand-700 hover:bg-brand-50">Corporate rental</a>
                         @if ($wa)
                             <a href="{{ $wa }}" target="_blank" rel="noopener" class="btn btn-sm bg-white/15 text-white ring-1 ring-white/40 hover:bg-white/25">Ask on WhatsApp</a>
                         @endif

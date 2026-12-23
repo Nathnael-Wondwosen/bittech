@@ -25,10 +25,10 @@
             </p>
 
             <div @class(['mt-9 flex flex-wrap items-center gap-3 [animation-delay:240ms]', $heroAnim])>
-                <a href="{{ route('services') }}" wire:navigate class="btn btn-primary btn-lg">
+                <a href="{{ route('services') }}" wire:navigate.hover class="btn btn-primary btn-lg">
                     Our services <x-heroicon-m-arrow-right class="size-5" />
                 </a>
-                <a href="{{ route('contact') }}" wire:navigate class="btn btn-outline btn-lg">Contact us</a>
+                <a href="{{ route('contact') }}" wire:navigate.hover class="btn btn-outline btn-lg">Contact us</a>
                 @if ($phone)
                     <a href="{{ tel_href($phone) }}" class="inline-flex items-center gap-2 px-2 py-2 text-sm font-bold text-navy-800 transition hover:text-brand-600">
                         <x-heroicon-o-phone class="size-4" /> {{ $phone }}
@@ -49,7 +49,7 @@
         <div @class(['relative lg:col-span-6 [animation-delay:120ms]', $heroAnim])>
             <div class="absolute -inset-4 -z-10 rotate-2 rounded-[2.5rem] bg-navy-900/[0.04] ring-1 ring-navy-100" aria-hidden="true"></div>
             <div class="relative overflow-hidden rounded-4xl bg-navy-900 shadow-lift ring-1 ring-navy-800">
-                <img src="{{ $photo }}" alt="Bittech industrial projects" fetchpriority="high" decoding="async"
+                <img src="{{ $photo }}" @unless ($heroImage) srcset="{{ photo_srcset('images/sections/industrial-plant-site.jpg') }}" sizes="(min-width: 1024px) 600px, (max-width: 640px) 65vw, 100vw" @endunless alt="Bittech industrial projects" fetchpriority="high" decoding="async"
                      @class(['aspect-[4/3] w-full object-cover', 'animate-ken-burns' => $theme['heroMotion']])>
                 <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/10 to-transparent" style="opacity: var(--hero-overlay)"></div>
 

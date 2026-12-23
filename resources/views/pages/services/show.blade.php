@@ -10,11 +10,12 @@
         :subtitle="$service->summary"
         :crumbs="['Services' => route('services'), $service->title => null]"
         :image="$cover?->getUrl('large')"
+        :srcset="$cover ? $cover->getUrl('card').' 800w, '.$cover->getUrl('large').' 1600w' : null"
     >
         <div class="mt-8 flex animate-fade-up flex-wrap gap-3 [animation-delay:180ms]">
             <a href="#enquiry" class="btn btn-primary btn-lg">Request a consultation</a>
             @if ($service->isRental())
-                <a href="{{ route('vehicles.index') }}" wire:navigate class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-sm hover:bg-white/15">Browse vehicles</a>
+                <a href="{{ route('vehicles.index') }}" wire:navigate.hover class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-sm hover:bg-white/15">Browse vehicles</a>
             @elseif ($phone)
                 <a href="{{ tel_href($phone) }}" class="btn btn-lg bg-white/[0.08] text-white ring-1 ring-white/25 backdrop-blur-sm hover:bg-white/15"><x-heroicon-o-phone class="size-5" /> {{ $phone }}</a>
             @endif
@@ -29,7 +30,7 @@
                     'Chauffeur & airport' => route('chauffeur'), 'Corporate rental' => route('corporate'),
                     'Cars for sale' => route('vehicles.index', ['listing' => 'sale']), 'Check my booking' => route('booking.lookup'),
                 ] as $label => $href)
-                    <li><a href="{{ $href }}" wire:navigate class="chip bg-navy-50 px-4 py-2 text-sm text-navy-800 ring-1 ring-navy-100 transition hover:text-brand-600">{{ $label }}</a></li>
+                    <li><a href="{{ $href }}" wire:navigate.hover class="chip bg-navy-50 px-4 py-2 text-sm text-navy-800 ring-1 ring-navy-100 transition hover:text-brand-600">{{ $label }}</a></li>
                 @endforeach
             </ul>
         </nav>
@@ -156,7 +157,7 @@
                     <ul class="mt-3 grid gap-2">
                         @foreach ($others as $other)
                             <li>
-                                <a href="{{ route('services.show', $other) }}" wire:navigate class="flex items-center gap-3 rounded-2xl bg-navy-50/70 px-4 py-3 text-sm font-semibold text-navy-900 ring-1 ring-navy-100 transition hover:text-brand-600">
+                                <a href="{{ route('services.show', $other) }}" wire:navigate.hover class="flex items-center gap-3 rounded-2xl bg-navy-50/70 px-4 py-3 text-sm font-semibold text-navy-900 ring-1 ring-navy-100 transition hover:text-brand-600">
                                     <x-dynamic-component :component="$other->icon ?: 'heroicon-o-briefcase'" class="size-5 text-brand-600" />
                                     <span class="flex-1">{{ $other->title }}</span>
                                     <x-heroicon-m-arrow-right class="size-4" />

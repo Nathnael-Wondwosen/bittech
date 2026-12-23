@@ -28,7 +28,7 @@
                         @unless ($check['done'])
                             <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{{ $check['hint'] }}</p>
                             @if ($check['url'])
-                                <a href="{{ $check['url'] }}" wire:navigate class="mt-1.5 inline-block text-xs font-semibold text-primary-600 hover:underline">Fix it &rarr;</a>
+                                <a href="{{ $check['url'] }}" wire:navigate.hover class="mt-1.5 inline-block text-xs font-semibold text-primary-600 hover:underline">Fix it &rarr;</a>
                             @endif
                         @endunless
                     </div>

@@ -10,7 +10,7 @@
         title="Sit back. We'll do the driving."
         subtitle="Airport transfers to and from Bole International Airport, and cars with professional drivers by the day, for business, events and trips across Ethiopia."
         :crumbs="['Car Rental' => route('vehicles.index'), 'Chauffeur & Airport' => null]"
-        :image="asset('images/journey/bole-airport.jpg')"
+        photo="images/journey/bole-airport.jpg"
         position="center 55%"
     >
         <div class="mt-8 flex animate-fade-up flex-wrap gap-3 [animation-delay:180ms]">
@@ -40,7 +40,7 @@
             ] as $i => $service)
                 <article class="group flex flex-col overflow-hidden rounded-[2rem] bg-white shadow-card ring-1 ring-navy-100" data-reveal style="--reveal-delay: {{ $i * 120 }}ms">
                     <div class="relative aspect-[16/9] overflow-hidden">
-                        <img src="{{ asset('images/'.$service['img']) }}" alt="" loading="lazy" decoding="async" class="size-full object-cover transition duration-700 group-hover:scale-105">
+                        <x-photo :path="'images/'.$service['img']" sizes="(min-width: 1024px) 600px, (max-width: 640px) 65vw, 100vw" alt="" loading="lazy" decoding="async" class="size-full object-cover transition duration-700 group-hover:scale-105" />
                         <div class="absolute inset-0 bg-gradient-to-t from-navy-950/70 to-transparent"></div>
                         <span class="absolute bottom-5 left-6 rounded-full bg-brand-600 px-3.5 py-1 text-xs font-bold text-white shadow-glow">{{ $service['tag'] }}</span>
                     </div>
@@ -95,7 +95,7 @@
                         <h2 class="h-section mt-4">Choose your vehicle</h2>
                         <p class="mt-3 max-w-xl text-ink-500">Prices shown are per day for the vehicle. The driver fee is added when you switch on "Add a driver" while booking.</p>
                     </div>
-                    <a href="{{ route('rates') }}" wire:navigate class="btn btn-outline shrink-0">See driver prices</a>
+                    <a href="{{ route('rates') }}" wire:navigate.hover class="btn btn-outline shrink-0">See driver prices</a>
                 </div>
                 <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($vehicles as $i => $vehicle)
@@ -110,7 +110,7 @@
     <section class="pb-20 sm:pb-28">
         <div class="container-x">
             <div class="relative overflow-hidden rounded-[2rem] bg-navy-950 text-white shadow-lift" data-reveal>
-                <img src="{{ asset('images/journey/ethiopia-highlands.jpg') }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover opacity-50">
+                <x-photo path="images/journey/ethiopia-highlands.jpg" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover opacity-50" />
                 <div class="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/85 to-navy-950/30"></div>
                 <div class="relative px-7 py-12 sm:px-12 sm:py-16">
                     <p class="font-script text-3xl text-gold-300 sm:text-4xl">Going further?</p>
